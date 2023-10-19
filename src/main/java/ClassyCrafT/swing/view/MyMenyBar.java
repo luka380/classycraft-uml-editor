@@ -3,6 +3,7 @@ package ClassyCrafT.swing.view;
 import ClassyCrafT.controller.ExitAction;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 public class MyMenyBar extends JMenuBar {
