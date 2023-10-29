@@ -18,6 +18,6 @@ public class LogPackage {
 
     @Override
     public String toString() {
-        return "[" + notificationType.name() + "] " +  " [" + new Date().toString() + "] " + exception.getMessage() + "\n";
+        return "[" + notificationType.name() + "] " +  " [" + new Date() + "] " + exception.getMessage() + "\n";
     }
 }

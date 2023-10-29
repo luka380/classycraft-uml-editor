@@ -1,8 +1,10 @@
 package ClassyCrafT.core;
 
+import ClassyCrafT.logger.LogPackage;
+import ClassyCrafT.subscriber_Publisher.Subscriber;
 import ClassyCrafT.swing.view.MainFrame;
 
-public class ApplicationFramework {
+public class ApplicationFramework implements Subscriber<LogPackage> {
 
     private static ApplicationFramework instance;
 
@@ -21,5 +23,10 @@ public class ApplicationFramework {
             instance = new ApplicationFramework();
         }
         return instance;
+    }
+
+    @Override
+    public void update(LogPackage message) {
+        //napravi novi prozor sa obavestenjem
     }
 }

@@ -15,6 +15,7 @@ public class MessageGenerator{
     public MessageGenerator() {
         publisher.addSubscriber(new FileLogger("log.txt"));
         publisher.addSubscriber(new ConsoleLogger());
+        publisher.addSubscriber(ApplicationFramework.getInstance());
     }
 
     public void publishException(Exception e){
