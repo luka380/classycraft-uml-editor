@@ -1,17 +1,19 @@
 package ClassyCrafT.core;
 
-import ClassyCrafT.logger.LogPackage;
-import ClassyCrafT.subscriber_Publisher.Subscriber;
-import ClassyCrafT.swing.view.MainFrame;
+import ClassyCrafT.gui.swing.model.Settings;
+import ClassyCrafT.Logger.Message;
+import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
+import ClassyCrafT.gui.swing.view.MainFrame;
 
-public class ApplicationFramework implements Subscriber<LogPackage> {
+import static ClassyCrafT.gui.swing.controller.Utils.loadSettings;
 
+public class ApplicationFramework implements Subscriber<Message> {
+
+    public static Settings settings;
     private static ApplicationFramework instance;
 
-    //buduca polja za model celog projekta
-
     private ApplicationFramework(){
-
+        settings = loadSettings();
     }
 
     public void initialize(){
@@ -26,7 +28,7 @@ public class ApplicationFramework implements Subscriber<LogPackage> {
     }
 
     @Override
-    public void update(LogPackage message) {
+    public void update(Message message) {
         //napravi novi prozor sa obavestenjem
     }
 }
