@@ -2,18 +2,18 @@ package ClassyCrafT.Project_Explorer;
 
 import ClassyCrafT.Patterns.Composite.Component;
 
-import javax.swing.tree.TreeModel;
+import javax.swing.tree.TreeNode;
 import java.util.Optional;
 import java.util.function.Function;
 
-public interface PComponent extends Component<CustomJTreeNode>, TreeModel {
+public interface PComponent extends Component<CJTreeNode>, TreeNode {
     String getLocation();
 
-    Optional<CustomJTreeNode> getComponentByName(String Name);
+    Optional<CJTreeNode> getComponentByName(String Name);
 
-    Optional<CustomJTreeNode> search(Function<CustomJTreeNode, Boolean> requirement);
+    Optional<CJTreeNode> search(Function<CJTreeNode, Boolean> requirement);
 
-    void changeParent(CustomJTreeNode newParent);
+    void changeParent(CJTreeNode newParent);
 
     default void doSomething(){
         return;

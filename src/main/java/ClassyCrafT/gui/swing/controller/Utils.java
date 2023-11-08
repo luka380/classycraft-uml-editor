@@ -55,9 +55,9 @@ public class Utils {
         File file = new File(location);
 
         if (!file.exists())
-            throw new ResourceNotFound("CustomFile could not be found ", new Throwable("CustomFile at " + location + " could not be found"));
+            throw new ResourceNotFound("CFile could not be found ", new Throwable("CFile at " + location + " could not be found"));
         else
-            getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CustomFile got from " + location, new Date()));
+            getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CFile got from " + location, new Date()));
 
         return file;
     }
@@ -69,7 +69,7 @@ public class Utils {
         try {
             properties.load(new FileInputStream("src/main/java/ClassyCrafT/config.properties"));
         } catch (IOException e) {
-            throw new ResourceNotFound("config.properties file cannot be found ", new Throwable("CustomFile could not be found at " + "src/main/java/ClassyCrafT/config.properties"));
+            throw new ResourceNotFound("config.properties file cannot be found ", new Throwable("CFile could not be found at " + "src/main/java/ClassyCrafT/config.properties"));
         }
 
         for (String key : properties.stringPropertyNames()) {
@@ -95,7 +95,7 @@ public class Utils {
             properties.load(new FileInputStream("src/main/java/ClassyCrafT/config.properties"));
             properties.clear();
         } catch (IOException e) {
-            throw new ResourceNotFound("config.properties file cannot be found ", new Throwable("CustomFile could not be found at " + "src/main/java/ClassyCrafT/config.properties"));
+            throw new ResourceNotFound("config.properties file cannot be found ", new Throwable("CFile could not be found at " + "src/main/java/ClassyCrafT/config.properties"));
         }
 
         for (Field key : settings.getClass().getFields()) {

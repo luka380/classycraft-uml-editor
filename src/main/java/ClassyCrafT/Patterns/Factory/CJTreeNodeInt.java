@@ -1,5 +1,5 @@
 package ClassyCrafT.Patterns.Factory;
 
-public interface CustomJTreeNode {
+public interface CJTreeNodeInt {
     void build();
 }

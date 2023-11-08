@@ -4,7 +4,6 @@ import ClassyCrafT.Logger.Message;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.Settings;
-import org.jetbrains.annotations.NotNull;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -23,24 +22,24 @@ import java.util.zip.ZipOutputStream;
 
 public class FolderFileEditor {
 
-    private final List<Project> openProjects = new ArrayList<>();
-    private final List<Project> projects = new ArrayList<>();
+    private final List<CProject> openCProjects = new ArrayList<>();
+    private final List<CProject> CProjects = new ArrayList<>();
     public List<ActionListener> listeners = new ArrayList<>();
     private Settings settings = ApplicationFramework.settings;
-    private CustomJTreeNode root;
+    private CJTreeNode root;
     private final String extension = ".zip";
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
-    public CustomJTreeNode getRoot() {
+    public CJTreeNode getRoot() {
         return root;
     }
 
     public FolderFileEditor() {
     }
 
-    public void createZip(Project project) {
-        String path = project.parent.getLocation() + "/" + project.name + extension;
-        project.file = new File(path);
+    public void createZip(CProject CProject) {
+        String path = CProject.parent.getLocation() + "/" + CProject.name + extension;
+        CProject.file = new File(path);
         //check for the file with the same name
 
         try (FileOutputStream fos = new FileOutputStream(path); ZipOutputStream zipOut = new ZipOutputStream(fos)) {
@@ -55,6 +54,8 @@ public class FolderFileEditor {
 
         try (FileOutputStream fos = new FileOutputStream(path + extension); ZipOutputStream zos = new ZipOutputStream(fos)) {
             zipFolder(path, path, zos);
+            createUnZip(new File(path + extension));
+            //TODO add something
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -91,18 +92,18 @@ public class FolderFileEditor {
         }
     }
 
-    public void openProject(Project project) {
-//        if(openProjects.contains(project))
+    public void openProject(CProject CProject) {
+//        if(openCProjects.contains(CProject))
 //            return;
-//        openProjects.add(project);
-        createUnZip(project.file);
+//        openCProjects.add(CProject);
+        createUnZip(CProject.file);
     }
 
-    public void closeProject(Project project) {
-        openProjects.remove(project);
+    public void closeProject(CProject CProject) {
+        openCProjects.remove(CProject);
 
-        String targetPath = project.file.getAbsolutePath();
-        deleteFile(project.file);
+        String targetPath = CProject.file.getAbsolutePath();
+        deleteFile(CProject.file);
         File folder = new File(getNameWithoutExtension(targetPath));
         if (folder.exists() && folder.isDirectory()) {
             if (folder.listFiles() != null) {
@@ -172,43 +173,43 @@ public class FolderFileEditor {
         }
     }
 
-    public boolean createFile(CustomJTreeNode node) {
+    public boolean createFile(CJTreeNode node) {
 
         File file = new File(node.getLocation());
         boolean check;
 
         try {
-            if (node instanceof CustomFile) {
+            if (node instanceof CFile) {
                 file = new File(node.getParent().getLocation() + "/" + node.name + ".txt");
                 check = file.createNewFile();
                 node.file = file;
                 return check;
-            } else if (node instanceof CustomFolder) {
+            } else if (node instanceof CFolder) {
                 file = new File(node.getParent().getLocation() + "/" + node.name);
                 check = file.mkdir();
                 node.file = file;
                 return check;
-            } else if (node instanceof Project) {
-                createZip((Project) node);
+            } else if (node instanceof CProject) {
+                createZip((CProject) node);
                 node.file = new File(file.getAbsolutePath() + extension);
                 return true;
-            } else if (node instanceof Package) {
+            } else if (node instanceof CPackage) {
 
-                CustomJTreeNode parent = node.parent;
-                if (!(parent instanceof Project) && !(parent instanceof Package))
+                CJTreeNode parent = node.parent;
+                if (!(parent instanceof CProject) && !(parent instanceof CPackage))
                     return false;
 
-                while (!(parent instanceof Project))
+                while (!(parent instanceof CProject))
                     parent = parent.parent;
 
-//                if (!openProjects.contains(parent))
+//                if (!openCProjects.contains(parent))
 //                    return false;
 
                 file = new File(node.getParent().getLocation() + "/" + node.name);
                 check = file.mkdir();
                 node.file = file;
                 return check;
-            } else if (node instanceof Diagram) {
+            } else if (node instanceof CDiagram) {
                 file = new File(node.getParent().getLocation() + "/" + node.name + ".txt");
                 check = file.createNewFile();
                 node.file = file;
@@ -220,10 +221,10 @@ public class FolderFileEditor {
         return false;
     }
 
-    private void print(CustomJTreeNode node){
+    private void print(CJTreeNode node){
         System.out.println(node.name);
         if(node.getChildren() != null || !node.getChildren().isEmpty())
-            for (CustomJTreeNode nodes : node.getChildren()) {
+            for (CJTreeNode nodes : node.getChildren()) {
                 print(nodes);
             }
     }
@@ -244,19 +245,19 @@ public class FolderFileEditor {
             Utils.saveSettings(settings);
         }
 
-        CustomFolder temproot = new CustomFolder(f.getName());
+        CFolder temproot = new CFolder(f.getName(), null);
 
-        openProjects.clear();
-        projects.clear();
+        openCProjects.clear();
+        CProjects.clear();
         getFromFolder(f, temproot);
 
         if (!temproot.equals(root)) {
 
             root = temproot;
             listeners.forEach((l) -> l.actionPerformed(new ActionEvent(this, 0, "root changed")));
-            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CustomFile structure changed, creating new structure", new Date()));
+            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CFile structure changed, creating new structure", new Date()));
         } else
-            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CustomFile structure not changed", new Date()));
+            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CFile structure not changed", new Date()));
 
         Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Checking finished", new Date()));
     }
@@ -273,24 +274,24 @@ public class FolderFileEditor {
     }
 
     private boolean isOpened(String folderName){
-        for (Project project : projects) {
-            String name = getNameWithoutExtension(project.file.getName());
+        for (CProject CProject : CProjects) {
+            String name = getNameWithoutExtension(CProject.file.getName());
             if(name.equals(folderName))
                 return true;
         }
         return false;
     }
 
-    private void getFromFolder(File folder, CustomFolder current) {
+    private void getFromFolder(File folder, CFolder current) {
         if (folder.listFiles() == null) return;
 
         for (File fileEntry : folder.listFiles()) {
             if (getExtension(fileEntry).equals(extension)) {
-                Project project = new Project(getNameWithoutExtension(fileEntry.getName()), "");
-                project.file = fileEntry;
-                current.addChild(project);
-                projects.add(project);
-                openProject(project);
+                CProject CProject = new CProject(getNameWithoutExtension(fileEntry.getName()), "", null);
+                CProject.file = fileEntry;
+                current.addChild(CProject);
+                CProjects.add(CProject);
+                openProject(CProject);
             }
         }
 
@@ -300,34 +301,34 @@ public class FolderFileEditor {
             if (fileEntry.isDirectory()) {
                 if(isOpened(fileEntry.getName()))
                 {
-                    Project project = projects.stream().filter((p)->(fileEntry.getAbsolutePath() + extension).equals(p.file.getAbsolutePath())).findFirst().get();
-                    openLikeProject(fileEntry, project);
+                    CProject CProject = CProjects.stream().filter((p)->(fileEntry.getAbsolutePath() + extension).equals(p.file.getAbsolutePath())).findFirst().get();
+                    openLikeProject(fileEntry, CProject);
                     continue;
                 }
-                CustomFolder p = new CustomFolder(fileEntry.getName());
+                CFolder p = new CFolder(fileEntry.getName(), null);
                 p.file = fileEntry;
                 current.addChild(p);
                 getFromFolder(fileEntry, p);
             } else if(!getExtension(fileEntry).equals(extension)){
-                current.addChild(new CustomFile(fileEntry.getName(), fileEntry));
+                current.addChild(new CFile(fileEntry.getName(), fileEntry));
             }
         }
     }
 
-    private void openLikeProject(File folder, CustomJTreeNode current) {
+    private void openLikeProject(File folder, CJTreeNode current) {
         if (folder.listFiles() == null) return;
 
         for (File fileEntry : folder.listFiles()) {
             if (fileEntry.isHidden())
                 continue;
             if (fileEntry.isDirectory()) {
-                Package p = new Package(fileEntry.getName());
+                CPackage p = new CPackage(fileEntry.getName(), null);
                 p.file = fileEntry;
                 current.addChild(p);
                 openLikeProject(fileEntry, p);
             }
            else {
-                current.addChild(new Diagram(fileEntry.getName(), fileEntry));
+                current.addChild(new CDiagram(fileEntry.getName(), fileEntry));
             }
         }
     }

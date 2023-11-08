@@ -6,7 +6,7 @@ import javax.swing.*;
 import javax.swing.tree.TreeCellRenderer;
 import java.awt.*;
 
-public class CustomCellRenderer extends JLabel implements TreeCellRenderer {
+public class CCellRenderer extends JLabel implements TreeCellRenderer {
 
     protected boolean selected;
     protected boolean hasFocus;
@@ -49,15 +49,15 @@ public class CustomCellRenderer extends JLabel implements TreeCellRenderer {
         setForeground(fg);
 
         Icon icon = null;
-        if (value instanceof Diagram) {
+        if (value instanceof CDiagram) {
             icon = Utils.getAndScale("/images/flow-chart.png", size, size);
-        } else if (value instanceof Package) {
+        } else if (value instanceof CPackage) {
             icon = Utils.getAndScale("/images/box.png", size, size);
-        } else if (value instanceof  Project){
+        } else if (value instanceof CProject){
             icon = Utils.getAndScale("/images/project.png", size, size);
-        } else if (value instanceof CustomFolder){
+        } else if (value instanceof CFolder){
             icon = Utils.getAndScale("/images/folder.png", size, size);
-        } else if (value instanceof CustomFile){
+        } else if (value instanceof CFile){
             icon = Utils.getAndScale("/images/file.png", size, size);
         }
 

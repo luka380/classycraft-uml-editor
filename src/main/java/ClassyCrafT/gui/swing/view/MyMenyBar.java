@@ -11,7 +11,7 @@ import java.awt.event.KeyEvent;
 public class MyMenyBar extends JMenuBar {
 
     public MyMenyBar(){
-        JMenu fileMenu = new JMenu("CustomFile");
+        JMenu fileMenu = new JMenu("CFile");
         fileMenu.setMnemonic(KeyEvent.VK_F);
         ExitAction ea = new ExitAction();
         fileMenu.add(ea);

@@ -1,9 +1,9 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Project_Explorer.CustomJTree;
-import ClassyCrafT.Project_Explorer.CustomJTreeModel;
+import ClassyCrafT.Project_Explorer.CJTree;
+import ClassyCrafT.Project_Explorer.CJTreeModel;
 
-public class ProjectExplorerView extends CustomJTree {
+public class ProjectExplorerView extends CJTree {
 
     private final Thread periodicCheck = new Thread(() -> {
         while (!Thread.interrupted()) {
@@ -19,13 +19,13 @@ public class ProjectExplorerView extends CustomJTree {
     public ProjectExplorerView() {
         editor.listeners.add((p) -> changeDetected());
         editor.discover();
-        CustomJTreeModel pa = (CustomJTreeModel) this.getModel();
+        CJTreeModel pa = (CJTreeModel) this.getModel();
         pa.setRoot(editor.getRoot());
         this.updateUI();
     }
 
     private void changeDetected() {
-        CustomJTreeModel pa = (CustomJTreeModel) this.getModel();
+        CJTreeModel pa = (CJTreeModel) this.getModel();
         pa.setRoot(editor.getRoot());
         this.updateUI();
     }
