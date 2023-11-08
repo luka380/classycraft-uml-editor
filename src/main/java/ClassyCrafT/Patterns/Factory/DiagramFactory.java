@@ -1,4 +1,8 @@
 package ClassyCrafT.Patterns.Factory;
 
-public class DiagramFactory {
+public class DiagramFactory implements CustomJTreeNode {
+    @Override
+    public void build() {
+
+    }
 }

@@ -1,4 +1,8 @@
 package ClassyCrafT.Patterns.Factory;
 
-public class ProjectExplorerFactory {
+public class ProjectExplorerFactory implements CustomJTreeNode {
+    @Override
+    public void build() {
+
+    }
 }

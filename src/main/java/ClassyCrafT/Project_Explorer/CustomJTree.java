@@ -37,8 +37,8 @@ public class CustomJTree extends JTree {
 //                TreePath path = event.getPath();
 //                CustomJTreeNode node = (CustomJTreeNode) path.getLastPathComponent();
 //
-//                if (node instanceof Project) {
-//                    editor.openProject((Project) node);
+//                if (node instanceof ProjectFactory) {
+//                    editor.openProject((ProjectFactory) node);
 //                }
             }
 
@@ -46,8 +46,8 @@ public class CustomJTree extends JTree {
             public void treeCollapsed(TreeExpansionEvent event) {
 //                TreePath path = event.getPath();
 //                CustomJTreeNode node = (CustomJTreeNode) path.getLastPathComponent();
-//                if (node instanceof Project) {
-//                    editor.closeProject((Project) node);
+//                if (node instanceof ProjectFactory) {
+//                    editor.closeProject((ProjectFactory) node);
 //                }
             }
         });
@@ -153,22 +153,22 @@ public class CustomJTree extends JTree {
         CustomJTreeNode node = (CustomJTreeNode) treeNode;
 
         if (treeNode instanceof Package) {
-            menu.add(getJMenuItem("Add Diagram", node, this::getDiagram, true));
-            menu.add(getJMenuItem("Add Package", node, this::getPackage, true));
-            menu.add(getJMenuItem("Delete Package", node, null, false));
+            menu.add(getJMenuItem("Add DiagramFactory", node, this::getDiagram, true));
+            menu.add(getJMenuItem("Add PackageFactory", node, this::getPackage, true));
+            menu.add(getJMenuItem("Delete PackageFactory", node, null, false));
         } else if (treeNode instanceof Project) {
-            menu.add(getJMenuItem("Add Diagram", node, this::getDiagram, true));
-            menu.add(getJMenuItem("Add Package", node, this::getPackage, true));
-            menu.add(getJMenuItem("Delete Project", node, null, false));
+            menu.add(getJMenuItem("Add DiagramFactory", node, this::getDiagram, true));
+            menu.add(getJMenuItem("Add PackageFactory", node, this::getPackage, true));
+            menu.add(getJMenuItem("Delete ProjectFactory", node, null, false));
         } else if (treeNode instanceof CustomFolder) {
-            menu.add(getJMenuItem("Add Project", node, this::getProject, true));
+            menu.add(getJMenuItem("Add ProjectFactory", node, this::getProject, true));
             menu.add(getJMenuItem("Add File", node, this::getCustomFile, true));
             menu.add(getJMenuItem("Add Folder", node, this::getCustomFolder, true));
             menu.add(getJMenuItem("Delete Folder", node, null, false));
         } else if (treeNode instanceof CustomFile) {
             menu.add(getJMenuItem("Delete File", node, null, false));
         } else if (treeNode instanceof Diagram) {
-            menu.add(getJMenuItem("Delete Diagram", node, null, false));
+            menu.add(getJMenuItem("Delete DiagramFactory", node, null, false));
         }
 
         JMenuItem item = new JMenuItem("Refresh");

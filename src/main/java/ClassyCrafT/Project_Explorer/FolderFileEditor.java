@@ -44,7 +44,7 @@ public class FolderFileEditor {
         //check for the file with the same name
 
         try (FileOutputStream fos = new FileOutputStream(path); ZipOutputStream zipOut = new ZipOutputStream(fos)) {
-            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Project created", new Date()));
+            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "ProjectFactory created", new Date()));
         } catch (IOException e) {
             Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, e, new Date()));
         }
@@ -236,7 +236,7 @@ public class FolderFileEditor {
 
         if (!f.exists()) {
             JFileChooser chooser = new JFileChooser("C:\\");
-            chooser.setDialogTitle("Select default Project save location");
+            chooser.setDialogTitle("Select default ProjectFactory save location");
             chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             chooser.showDialog(null, "Open");
             settings.projectSaveLocation = chooser.getSelectedFile().getAbsolutePath();
