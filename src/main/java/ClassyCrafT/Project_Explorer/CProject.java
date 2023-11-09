@@ -4,14 +4,13 @@ import ClassyCrafT.Patterns.Factory.CJTreeNodeInt;
 
 import java.io.File;
 
-public class CProject extends CJTreeNode implements CJTreeNodeInt {
+public class CProject extends CTreeNodeComposite implements CJTreeNodeInt {
 
     public String projectCreator;
 
-    public CProject(String name, String creator, File file) {
+    public CProject(String name, String creator) {
         super(name);
         this.projectCreator = creator;
-        this.file = file;
     }
 
     @Override
@@ -19,30 +18,7 @@ public class CProject extends CJTreeNode implements CJTreeNodeInt {
         if(!(obj instanceof CProject))
             return false;
 
-        if(!this.name.equals(((CProject) obj).name))
-            return false;
-
-        for (CJTreeNode com: ((CProject) obj).getChildren()) {
-            if(!this.getChildren().contains(com))
-                return false;
-        }
-
-        for (CJTreeNode com: this.getChildren()) {
-            if(!((CProject) obj).getChildren().contains(com))
-                return false;
-        }
-
-        return true;
-    }
-
-    @Override
-    public boolean getAllowsChildren() {
-        return true;
-    }
-
-    @Override
-    public boolean isLeaf() {
-        return false;
+        return this.name.equals(((CProject) obj).name);
     }
 
     @Override

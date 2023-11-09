@@ -1,7 +1,5 @@
 package ClassyCrafT.Patterns.Factory;
 
-import ClassyCrafT.Project_Explorer.CJTreeNode;
-
 public class MainFactory {
 
     public enum Type{

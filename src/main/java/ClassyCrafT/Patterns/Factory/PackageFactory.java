@@ -12,6 +12,6 @@ public class PackageFactory extends AbstractCJTreeNodeFactory {
         String name = JOptionPane.showInputDialog(null, "Enter package name: ", "Package creation", JOptionPane.PLAIN_MESSAGE);
         if(name == null)
             return null;
-        return new CPackage(name, null);
+        return new CPackage(name);
     }
 }

@@ -5,10 +5,9 @@ import ClassyCrafT.Patterns.Factory.CJTreeNodeInt;
 
 import java.io.File;
 
-public class CDiagram extends CJTreeNode implements Leaf<CJTreeNode>, CJTreeNodeInt {
-    public CDiagram(String name, File file) {
+public class CDiagram extends CTreeNode implements CJTreeNodeInt {
+    public CDiagram(String name) {
         super(name);
-        this.file = file;
     }
 
     @Override
@@ -16,24 +15,7 @@ public class CDiagram extends CJTreeNode implements Leaf<CJTreeNode>, CJTreeNode
         if(!(obj instanceof CDiagram))
             return false;
 
-        CDiagram CDiagram = (CDiagram) obj;
-
-        if(file != CDiagram.file)
-            return false;
-        if(CDiagram.file == null)
-            return false;
-
-        return this.file.equals(CDiagram.file);
-    }
-
-    @Override
-    public boolean getAllowsChildren() {
-        return false;
-    }
-
-    @Override
-    public boolean isLeaf() {
-        return true;
+        return this.name.equals(((CDiagram) obj).name);
     }
 
     @Override

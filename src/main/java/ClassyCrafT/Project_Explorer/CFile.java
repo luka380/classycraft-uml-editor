@@ -5,7 +5,7 @@ import ClassyCrafT.Patterns.Factory.CJTreeNodeInt;
 
 import java.io.File;
 
-public class CFile extends CJTreeNode implements Leaf<CJTreeNode>, CJTreeNodeInt {
+public class CFile extends CTreeNode implements CJTreeNodeInt {
 
     public CFile(String name, File file) {
         super(name);
@@ -17,27 +17,7 @@ public class CFile extends CJTreeNode implements Leaf<CJTreeNode>, CJTreeNodeInt
         if (!(obj instanceof CFile))
             return false;
 
-        CFile cFile = (CFile) obj;
-
-        if(!this.name.equals(cFile.name))
-            return false;
-
-        if(file != cFile.file)
-            return false;
-        if(cFile.file == null)
-            return false;
-
-        return this.file.equals(((CFile) obj).file);
-    }
-
-    @Override
-    public boolean getAllowsChildren() {
-        return false;
-    }
-
-    @Override
-    public boolean isLeaf() {
-        return true;
+        return this.name.equals(((CFile)obj).name);
     }
 
     @Override

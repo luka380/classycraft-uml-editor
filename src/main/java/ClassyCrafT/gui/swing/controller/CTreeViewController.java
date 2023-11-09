@@ -1,0 +1,98 @@
+package ClassyCrafT.gui.swing.controller;
+
+import ClassyCrafT.Patterns.Factory.MainFactory;
+import ClassyCrafT.Project_Explorer.*;
+
+import javax.swing.*;
+import java.awt.event.ActionListener;
+import java.util.function.Supplier;
+
+public class CTreeViewController {
+
+    public CTreeViewController() {
+    }
+
+    JMenuItem getJMenuItem(String text, CTreeItem parentNode, Supplier<CTreeItem> childNode, boolean mode) {
+        JMenuItem item = new JMenuItem(text);
+
+        if (mode) {
+            item.addActionListener(getAddNodeActionListener(parentNode, childNode));
+        } else
+            item.addActionListener(getDeleteNodeActionListener(parentNode));
+
+        return item;
+    }
+
+    public JPopupMenu getMenuForTreeNode(JPopupMenu menu, Object treeNode) {
+        if (menu == null) menu = new JPopupMenu("Menu:");
+        menu.removeAll();
+
+        CTreeItem node = (CTreeItem) treeNode;
+
+        MainFactory factory = new MainFactory();
+
+        if (((CTreeItem) treeNode).getNode() instanceof CPackage) {
+            menu.add(getJMenuItem("Add Diagram", node, () -> new CTreeItem((CDiagram) factory.getFactory(MainFactory.Type.DIAGRAM).create()), true));
+            menu.add(getJMenuItem("Add Package", node, () -> new CTreeItem((CPackage) factory.getFactory(MainFactory.Type.PACKAGE).create()), true));
+            menu.add(getJMenuItem("Delete Package", node, null, false));
+
+        } else if (((CTreeItem) treeNode).getNode() instanceof CProject) {
+            menu.add(getJMenuItem("Add Diagram", node, () -> new CTreeItem((CDiagram) factory.getFactory(MainFactory.Type.DIAGRAM).create()), true));
+            menu.add(getJMenuItem("Add Package", node, () -> new CTreeItem((CPackage) factory.getFactory(MainFactory.Type.PACKAGE).create()), true));
+            menu.add(getJMenuItem("Delete Project", node, null, false));
+
+        } else if (((CTreeItem) treeNode).getNode() instanceof CFolder) {
+            menu.add(getJMenuItem("Add Project", node, () -> new CTreeItem((CProject) factory.getFactory(MainFactory.Type.PROJECT).create()), true));
+            menu.add(getJMenuItem("Add File", node, () -> new CTreeItem((CFile) factory.getFactory(MainFactory.Type.FILE).create()), true));
+            menu.add(getJMenuItem("Add Folder", node, () -> new CTreeItem((CFolder) factory.getFactory(MainFactory.Type.FOLDER).create()), true));
+            menu.add(getJMenuItem("Delete Folder", node, null, false));
+
+        } else if (((CTreeItem) treeNode).getNode() instanceof CFile) {
+            menu.add(getJMenuItem("Delete File", node, null, false));
+
+        } else if (((CTreeItem) treeNode).getNode() instanceof CDiagram) {
+            menu.add(getJMenuItem("Delete Diagram", node, null, false));
+
+        } else if (((CTreeItem) treeNode).getNode() instanceof ProjectExplorer) {
+            menu.add(getJMenuItem("Add Project", node, () -> new CTreeItem((CProject) factory.getFactory(MainFactory.Type.PROJECT).create()), true));
+            menu.add(getJMenuItem("Add File", node, () -> new CTreeItem((CFile) factory.getFactory(MainFactory.Type.FILE).create()), true));
+            menu.add(getJMenuItem("Add Folder", node, () -> new CTreeItem((CFolder) factory.getFactory(MainFactory.Type.FOLDER).create()), true));
+
+        }
+
+        JMenuItem item = new JMenuItem("Refresh");
+//        item.addActionListener(new AbstractAction() {
+//            @Override
+//            public void actionPerformed(ActionEvent e) {
+//                editor.discover();
+//            }
+//        });
+        menu.add(item);
+
+        return menu;
+    }
+
+    private ActionListener getAddNodeActionListener(CTreeItem node, Supplier<CTreeItem> newNode) {
+        return e -> {
+            CTreeItem child = newNode.get();
+            node.add(child);
+            CTreeNode childNode = child.getNode();
+            CTreeNodeComposite parent = (CTreeNodeComposite) node.getNode();
+//                editor.createFile(childNode);
+            parent.addChild(childNode);
+        };
+    }
+
+    private ActionListener getDeleteNodeActionListener(CTreeItem node) {
+        return e -> {
+            if (node != null) {
+                CTreeItem parent = (CTreeItem) node.getParent();
+                parent.remove(node);
+                CTreeNode nodi = node.getNode();
+                ((CTreeNodeComposite) (parent.getNode())).removeChild(nodi);
+//                File file = node.file;
+//                editor.deleteFile(file);
+            }
+        };
+    }
+}

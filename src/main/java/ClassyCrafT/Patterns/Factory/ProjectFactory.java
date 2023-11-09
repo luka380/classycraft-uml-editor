@@ -15,6 +15,6 @@ public class ProjectFactory extends AbstractCJTreeNodeFactory {
         String creator = JOptionPane.showInputDialog(null, "Enter creator name: ", "Project creation", JOptionPane.PLAIN_MESSAGE);
         if (creator == null)
             return null;
-        return new CProject(name, creator, null);
+        return new CProject(name, creator);
     }
 }

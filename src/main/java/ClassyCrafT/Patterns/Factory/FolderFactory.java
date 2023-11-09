@@ -12,6 +12,6 @@ public class FolderFactory extends AbstractCJTreeNodeFactory{
         String name = JOptionPane.showInputDialog(null, "Enter folder name: ", "Folder creation", JOptionPane.PLAIN_MESSAGE);
         if(name == null)
             return null;
-        return new CFolder(name, null);
+        return new CFolder(name);
     }
 }

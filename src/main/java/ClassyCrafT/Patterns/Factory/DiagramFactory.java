@@ -13,6 +13,6 @@ public class DiagramFactory extends AbstractCJTreeNodeFactory {
         String name = JOptionPane.showInputDialog(null, "Enter diagram name: ", "Diagram creation", JOptionPane.PLAIN_MESSAGE);
         if(name == null)
             return null;
-        return new CDiagram(name, null);
+        return new CDiagram(name);
     }
 }

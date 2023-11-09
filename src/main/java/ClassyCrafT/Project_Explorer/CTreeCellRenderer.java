@@ -3,10 +3,11 @@ package ClassyCrafT.Project_Explorer;
 import ClassyCrafT.gui.swing.controller.Utils;
 
 import javax.swing.*;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreeCellRenderer;
 import java.awt.*;
 
-public class CCellRenderer extends JLabel implements TreeCellRenderer {
+public class CTreeCellRenderer extends DefaultTreeCellRenderer {
 
     protected boolean selected;
     protected boolean hasFocus;
@@ -48,16 +49,19 @@ public class CCellRenderer extends JLabel implements TreeCellRenderer {
 
         setForeground(fg);
 
+        CTreeItem item = (CTreeItem) value;
+        CTreeNode node = item.getNode();
+
         Icon icon = null;
-        if (value instanceof CDiagram) {
+        if (node instanceof CDiagram) {
             icon = Utils.getAndScale("/images/flow-chart.png", size, size);
-        } else if (value instanceof CPackage) {
+        } else if (node instanceof CPackage) {
             icon = Utils.getAndScale("/images/box.png", size, size);
-        } else if (value instanceof CProject){
+        } else if (node instanceof CProject){
             icon = Utils.getAndScale("/images/project.png", size, size);
-        } else if (value instanceof CFolder){
+        } else if (node instanceof CFolder){
             icon = Utils.getAndScale("/images/folder.png", size, size);
-        } else if (value instanceof CFile){
+        } else if (node instanceof CFile){
             icon = Utils.getAndScale("/images/file.png", size, size);
         }
 
