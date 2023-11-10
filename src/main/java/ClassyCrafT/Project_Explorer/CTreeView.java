@@ -5,6 +5,8 @@ import ClassyCrafT.gui.swing.controller.CTreeCellEditor;
 import ClassyCrafT.gui.swing.controller.CTreeViewController;
 
 import javax.swing.*;
+import javax.swing.event.TreeExpansionEvent;
+import javax.swing.event.TreeExpansionListener;
 import javax.swing.tree.TreePath;
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -13,10 +15,12 @@ import java.util.function.Supplier;
 
 public class CTreeView extends JTree {
 
-    CTreeViewController controller = new CTreeViewController();
+    private CTreeViewController controller;
 
-    public CTreeView(CTreeModel model) {
+    public CTreeView(CTreeModel model, CTreeViewController viewController) {
         super(new CTreeModel(new CTreeItem(new CPackage("root"))));
+        if(viewController == null)
+            controller = new CTreeViewController(this);
         this.setModel(model);
         this.setCellRenderer(new CTreeCellRenderer());
         this.showsRootHandles = false;
@@ -24,7 +28,11 @@ public class CTreeView extends JTree {
         this.setComponentPopupMenu(controller.getMenuForTreeNode(null, this.treeModel.getRoot()));
         this.setEditable(true);
         this.setCellEditor(new CTreeCellEditor(this, new CTreeCellRenderer()));
+        controller.updateTree((p)->updateUI());
+
+        init();
     }
+
 
     @Override
     public String convertValueToText(Object value, boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
@@ -41,4 +49,7 @@ public class CTreeView extends JTree {
         return e.getPoint();
     }
 
+    private void init() {
+        this.addTreeExpansionListener(controller.getExpandListener());
+    }
 }

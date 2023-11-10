@@ -1,5 +1,7 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.controller.CTreeViewController;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 
 import javax.swing.*;
@@ -27,8 +29,8 @@ public class MainFrame extends JFrame {
         MyToolBar toolBar = new MyToolBar();
         add(toolBar, BorderLayout.NORTH);
 
-        WorkingAreaController controller = new WorkingAreaController();
-        WorkingAreaView workingAreaView = new WorkingAreaView(controller);
+        WorkingAreaView workingAreaView = new WorkingAreaView();
+        ApplicationFramework.workingAreaView = workingAreaView;
 
         add(workingAreaView, BorderLayout.WEST);
     }

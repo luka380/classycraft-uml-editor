@@ -17,6 +17,5 @@ public class ProjectExplorer extends CTreeNodeComposite implements CJTreeNodeInt
 
     @Override
     public void build() {
-
     }
 }

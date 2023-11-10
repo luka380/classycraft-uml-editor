@@ -1,5 +1,7 @@
 package ClassyCrafT.Project_Explorer;
 
+import javax.swing.tree.TreePath;
+
 public class CTreeImp implements CTree {
 
     public CTreeModel model;
@@ -9,7 +11,7 @@ public class CTreeImp implements CTree {
         if(item == null)
             item = new CTreeItem(new ProjectExplorer("Project Explorer"));
         this.model = new CTreeModel(item);
-        this.view = new CTreeView(model);
+        this.view = new CTreeView(model, null);
     }
 
     @Override
@@ -25,6 +27,9 @@ public class CTreeImp implements CTree {
 
     @Override
     public CTreeItem getSelectedNode() {
-        return (CTreeItem) view.getSelectionModel().getSelectionPath().getLastPathComponent();
+        TreePath p = view.getSelectionModel().getSelectionPath();
+        if(p == null)
+            return null;
+        return (CTreeItem) p.getLastPathComponent();
     }
 }

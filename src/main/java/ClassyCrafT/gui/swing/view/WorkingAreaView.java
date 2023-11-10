@@ -10,6 +10,8 @@ import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.Pair;
 
 import javax.swing.*;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -25,8 +27,8 @@ public class WorkingAreaView extends JSplitPane {
     protected JScrollPane treeScroll = new JScrollPane(projectExplorerView);
     protected JTabbedPane tabbedPane = new JTabbedPane();
 
-    public WorkingAreaView(WorkingAreaController controller) {
-        this.controller = controller;
+    public WorkingAreaView() {
+        this.controller = new WorkingAreaController();
         controller.updateTab(this::updateTab);
         controller.updateTree(this::updateTree);
 
@@ -56,6 +58,10 @@ public class WorkingAreaView extends JSplitPane {
 
     //Listeners
 
+    private void initComponents() {
+        projectExplorerView.addMouseListener(new DoubleClickAction((p)->{p.setSource(cTreeImp.getSelectedNode()); controller.branch2Tapped(p);}));
+    }
+
     protected ComponentListener getComponentListener() {
         return new ComponentAdapter() {
             @Override
@@ -71,8 +77,10 @@ public class WorkingAreaView extends JSplitPane {
         };
     }
 
-    private void initComponents() {
-        projectExplorerView.addMouseListener(new DoubleClickAction((p)->{p.setSource(cTreeImp.getSelectedNode()); controller.branch2Tapped(p);}));
-    }
+    //Getters and setters
 
+
+    public CTreeImp getcTreeImp() {
+        return cTreeImp;
+    }
 }

@@ -1,18 +1,21 @@
 package ClassyCrafT.gui.swing.controller;
 
+import javax.swing.*;
 import java.util.Optional;
 
 public class ActionManager {
 
-    public static <T> T getAction(ActionType type){
+    public static <T extends AbstractAction> T getAction(ActionType type){
         switch (type)
         {
             case AboutAction:
                 return (T)new AboutAction();
-            case AboutUs:
-                return (T)new AboutUs();
             case ExitAction:
                 return (T)new ExitAction();
+            case AddComponentAction:
+                return (T)new AddComponentAction();
+            case RemoveComponentAction:
+                return (T)new RemoveComponentAction();
             default:
                 return null;
         }
@@ -20,7 +23,8 @@ public class ActionManager {
 
     public enum ActionType{
         AboutAction,
-        AboutUs,
-        ExitAction
+        ExitAction,
+        AddComponentAction,
+        RemoveComponentAction
     }
 }

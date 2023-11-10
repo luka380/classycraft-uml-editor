@@ -4,12 +4,20 @@ import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.Project_Explorer.*;
 
 import javax.swing.*;
+import javax.swing.event.TreeExpansionEvent;
+import javax.swing.event.TreeExpansionListener;
+import javax.swing.tree.TreePath;
 import java.awt.event.ActionListener;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class CTreeViewController {
 
-    public CTreeViewController() {
+    private Consumer<Void> updateT;
+
+    private CTreeView view;
+    public CTreeViewController(CTreeView view) {
+        this.view = view;
     }
 
     JMenuItem getJMenuItem(String text, CTreeItem parentNode, Supplier<CTreeItem> childNode, boolean mode) {
@@ -80,6 +88,8 @@ public class CTreeViewController {
             CTreeNodeComposite parent = (CTreeNodeComposite) node.getNode();
 //                editor.createFile(childNode);
             parent.addChild(childNode);
+            view.expandPath(new TreePath(node.getPath()));
+            updateT.accept(null);
         };
     }
 
@@ -92,6 +102,27 @@ public class CTreeViewController {
                 ((CTreeNodeComposite) (parent.getNode())).removeChild(nodi);
 //                File file = node.file;
 //                editor.deleteFile(file);
+            }
+            updateT.accept(null);
+        };
+    }
+
+    public void updateTree(Consumer<Void> cons){
+        updateT = cons;
+    }
+
+    public TreeExpansionListener getExpandListener() {
+        return new TreeExpansionListener() {
+            @Override
+            public void treeExpanded(TreeExpansionEvent event) {
+
+            }
+
+            @Override
+            public void treeCollapsed(TreeExpansionEvent event) {
+                CTreeView view = (CTreeView) event.getSource();
+                CTreeItem item = (CTreeItem) event.getPath().getLastPathComponent();
+                view.expandPath(new TreePath(item.getPath()));
             }
         };
     }

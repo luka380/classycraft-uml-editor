@@ -1,9 +1,6 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.gui.swing.controller.AboutUs;
-import ClassyCrafT.gui.swing.controller.ActionManager;
-import ClassyCrafT.gui.swing.controller.ExitAction;
-import ClassyCrafT.gui.swing.controller.AboutAction;
+import ClassyCrafT.gui.swing.controller.*;
 
 import javax.swing.*;
 import java.awt.event.KeyEvent;
@@ -11,18 +8,14 @@ import java.awt.event.KeyEvent;
 public class MyMenyBar extends JMenuBar {
 
     public MyMenyBar(){
-        JMenu fileMenu = new JMenu("CFile");
+        JMenu fileMenu = new JMenu("File");
         fileMenu.setMnemonic(KeyEvent.VK_F);
-        ExitAction ea = new ExitAction();
-        fileMenu.add(ea);
+        fileMenu.add(ActionManager.getAction(ActionManager.ActionType.ExitAction));
         add(fileMenu);
 
         JMenu info = new JMenu("Info");
         info.setMnemonic(KeyEvent.VK_F);
-        AboutAction ab = ActionManager.getAction(ActionManager.ActionType.AboutAction);
-        AboutAction infoaction = new AboutAction();
-        info.add(infoaction);
+        info.add(ActionManager.getAction(ActionManager.ActionType.AboutAction));
         add(info);
     }
-
 }
