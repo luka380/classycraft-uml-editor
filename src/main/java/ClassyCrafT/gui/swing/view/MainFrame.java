@@ -1,4 +1,6 @@
-package ClassyCrafT.swing.view;
+package ClassyCrafT.gui.swing.view;
+
+import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 
 import javax.swing.*;
 import java.awt.*;
@@ -6,13 +8,10 @@ import java.awt.*;
 public class MainFrame extends JFrame {
     private static MainFrame instance;
 
-    //buduca polja za sve komponente view-a na glavnom prozoru
-
-    private MainFrame(){
-
+    private MainFrame() {
     }
 
-    private void initialize(){
+    private void initialize() {
         Toolkit kit = Toolkit.getDefaultToolkit();
         Dimension screenSize = kit.getScreenSize();
         int screenHeight = screenSize.height;
@@ -27,12 +26,15 @@ public class MainFrame extends JFrame {
 
         MyToolBar toolBar = new MyToolBar();
         add(toolBar, BorderLayout.NORTH);
+
+        WorkingAreaController controller = new WorkingAreaController();
+        WorkingAreaView workingAreaView = new WorkingAreaView(controller);
+
+        add(workingAreaView, BorderLayout.WEST);
     }
 
-    public static MainFrame getInstance()
-    {
-        if(instance == null)
-        {
+    public static MainFrame getInstance() {
+        if (instance == null) {
             instance = new MainFrame();
             instance.initialize();
         }

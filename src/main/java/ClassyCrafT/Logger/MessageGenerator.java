@@ -1,0 +1,5 @@
+package ClassyCrafT.Logger;
+
+public interface MessageGenerator<T> {
+    T generate(Object... objects);
+}

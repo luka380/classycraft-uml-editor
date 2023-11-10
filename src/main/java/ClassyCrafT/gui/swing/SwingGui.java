@@ -1,7 +1,7 @@
-package ClassyCrafT.swing;
+package ClassyCrafT.gui.swing;
 
 import ClassyCrafT.core.Gui;
-import ClassyCrafT.swing.view.MainFrame;
+import ClassyCrafT.gui.swing.view.MainFrame;
 
 public class SwingGui implements Gui {
 
