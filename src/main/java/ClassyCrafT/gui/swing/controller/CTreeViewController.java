@@ -2,12 +2,14 @@ package ClassyCrafT.gui.swing.controller;
 
 import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.Project_Explorer.*;
+import ClassyCrafT.core.ApplicationFramework;
 
 import javax.swing.*;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeExpansionListener;
 import javax.swing.tree.TreePath;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -90,6 +92,11 @@ public class CTreeViewController {
             parent.addChild(childNode);
             view.expandPath(new TreePath(node.getPath()));
             updateT.accept(null);
+
+            MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
+            if(er == null)
+                return;
+            ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
         };
     }
 
@@ -102,6 +109,10 @@ public class CTreeViewController {
                 ((CTreeNodeComposite) (parent.getNode())).removeChild(nodi);
 //                File file = node.file;
 //                editor.deleteFile(file);
+                MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
+                if(er == null)
+                    return;
+                ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
             }
             updateT.accept(null);
         };

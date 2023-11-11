@@ -1,14 +1,16 @@
 package ClassyCrafT.gui.swing.controller;
 
+import ClassyCrafT.Logger.Message;
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.core.ApplicationFramework;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import java.util.Date;
 
 public class RemoveComponentAction extends AbstractAction {
-
     public RemoveComponentAction(){
         Icon icon = Utils.getAndScale("/images/trash.png", 30, 30);
 
@@ -32,5 +34,12 @@ public class RemoveComponentAction extends AbstractAction {
         ((CTreeNodeComposite)parent.getNode()).removeChild(item.getNode());
         tree.view.updateUI();
         tree.view.setSelectionPath(null);
+        Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child removed", new Date());
+        Utils.getMessageGenerator().publish(message);
+
+        MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
+        if(er == null)
+            return;
+        ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
     }
 }

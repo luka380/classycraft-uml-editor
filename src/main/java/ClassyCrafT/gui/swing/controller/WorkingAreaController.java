@@ -12,8 +12,10 @@ import java.util.function.Consumer;
 
 public class WorkingAreaController {
 
+    public MouseEvent mouseEvent = null;
     private Consumer<CTreeModel> treeCons;
     private Consumer<List<Pair<String, JPanel>>> tabCons;
+
 //    protected FolderFileEditor editor;
 
 //    public WorkingAreaController(FolderFileEditor editor) {
@@ -33,9 +35,14 @@ public class WorkingAreaController {
     }
 
     public void branch2Tapped(MouseEvent e){
+        mouseEvent = e;
         List<Pair<String, JPanel>> list = new ArrayList<>();
         CTreeItem item = (CTreeItem)e.getSource();
+        if(item == null)
+            return;
         CTreeNode node = item.getNode();
+        if(node == null)
+            return;
         if(node instanceof CTreeNodeComposite) {
             for (CTreeNode nodes : ((CTreeNodeComposite) node).getChildren()) {
                 if(nodes instanceof CDiagram)

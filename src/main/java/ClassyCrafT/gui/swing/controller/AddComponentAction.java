@@ -1,5 +1,6 @@
 package ClassyCrafT.gui.swing.controller;
 
+import ClassyCrafT.Logger.Message;
 import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.core.ApplicationFramework;
@@ -10,6 +11,8 @@ import javax.swing.*;
 import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import java.util.Date;
 import java.util.List;
 
 public class AddComponentAction extends AbstractAction {
@@ -73,5 +76,12 @@ public class AddComponentAction extends AbstractAction {
 
         ApplicationFramework.workingAreaView.getcTreeImp().view.updateUI();
         ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(item.getPath()));
+        Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child added", new Date());
+        Utils.getMessageGenerator().publish(message);
+
+        MouseEvent e = ApplicationFramework.workingAreaView.controller.mouseEvent;
+        if(e == null)
+            return;
+        ApplicationFramework.workingAreaView.controller.branch2Tapped(e);
     }
 }
