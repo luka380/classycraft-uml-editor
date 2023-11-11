@@ -3,51 +3,86 @@ package ClassyCrafT.gui.swing.view;
 import ClassyCrafT.Patterns.Factory.MainFactory;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.Enumeration;
 import java.util.List;
+import java.util.function.Consumer;
 
-public class SwitchOptionPane {
+public class SwitchOptionPane extends JDialog {
+
+    private static JFrame parent;
     private JFrame frame;
-    private MainFactory.Type commtype;
+    private MainFactory.Type commtype = null;
 
-    private SwitchOptionPane(List<MainFactory.Type> list) {
+    private SwitchOptionPane(List<MainFactory.Type> list, Consumer<MainFactory.Type> ttrr) {
         frame = new JFrame();
+        frame.setLayout(new BorderLayout());
+        frame.setLocationRelativeTo(null);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent e) {
+                parent.setEnabled(false);
+            }
+
+            @Override
+            public void windowClosed(WindowEvent e) {
+                parent.toFront();
+                parent.setEnabled(true);
+            }
+
+            @Override
+            public void windowClosing(WindowEvent e){
+                parent.toFront();
+                parent.setEnabled(true);
+            }
+        });
         JPanel panel = new JPanel();
+        panel.setPreferredSize(new Dimension(200, 200));
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         ButtonGroup group = new ButtonGroup();
 
         for (MainFactory.Type t : list) {
             CustomRadioButton<MainFactory.Type> button = new CustomRadioButton<>(t.name());
-            button.setSize(200, 100);
+            button.setSize(100, 50);
             button.carry = t;
 
             group.add(button);
             panel.add(button);
         }
 
-        CustomRadioButton<MainFactory.Type> button2 = new CustomRadioButton<>();
-        button2.setSize(200, 100);
+        JButton button2 = new JButton("Confirm selection");
+        button2.setSize(100, 50);
         button2.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (group.getSelection() == null)
                     return;
 
-                CustomRadioButton<MainFactory.Type> b = (CustomRadioButton<MainFactory.Type>) group.getSelection().getSelectedObjects()[0];
-                commtype = b.carry;
+                Enumeration<AbstractButton> buttons = group.getElements();
+                while (buttons.hasMoreElements()) {
+                    AbstractButton button = buttons.nextElement();
+
+                    if (button.isSelected()) {
+                        commtype = ((CustomRadioButton<MainFactory.Type>) button).carry;
+                    }
+                }
+                ttrr.accept(commtype);
                 frame.dispose();
             }
         });
 
-        frame.add(panel);
+        panel.add(button2);
 
-        frame.setSize(500, 500);
-        frame.setLayout(null);
+        frame.add(panel, BorderLayout.CENTER);
+        frame.setSize(200, 200);
         frame.setVisible(true);
     }
 
-    public static MainFactory.Type showSwitch(List<MainFactory.Type> list) {
-        SwitchOptionPane pane = new SwitchOptionPane(list);
-        return pane.commtype;
+    public static void showSwitch(List<MainFactory.Type> list, JFrame parent1, Consumer<MainFactory.Type> t) {
+        parent = parent1;
+        SwitchOptionPane pane = new SwitchOptionPane(list, t);
     }
 }

@@ -3,17 +3,21 @@ package ClassyCrafT.gui.swing.controller;
 import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.view.MainFrame;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.*;
-import java.awt.desktop.AppForegroundListener;
+import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.List;
 
 public class AddComponentAction extends AbstractAction {
 
-    public AddComponentAction(){
+    private static CTreeItem item = null;
+    private static CTreeNodeComposite parent2 = null;
+
+    public AddComponentAction() {
         Icon icon = Utils.getAndScale("/images/more.png", 30, 30);
 
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F2, ActionEvent.ALT_MASK));
@@ -21,50 +25,53 @@ public class AddComponentAction extends AbstractAction {
         putValue(NAME, "Add");
         putValue(SHORT_DESCRIPTION, "Add component");
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         CTreeImp tree = ApplicationFramework.workingAreaView.getcTreeImp();
-        CTreeItem item = tree.getSelectedNode();
+        CTreeItem item2 = tree.getSelectedNode();
 
-        if(item == null)
+        if (item2 == null)
             return;
 
-        if(!(item.getNode() instanceof CTreeNodeComposite))
+        if (!(item2.getNode() instanceof CTreeNodeComposite))
             return;
 
-        CTreeNodeComposite parentc = (CTreeNodeComposite) item.getNode();
-        CTreeNode node = getNode(parentc);
+        CTreeNodeComposite parentc = (CTreeNodeComposite) item2.getNode();
+        item = item2;
+        parent2 = parentc;
 
-        if(node == null)
+        startGetting(parentc);
+    }
+
+    private void startGetting(CTreeNodeComposite parent) {
+        if (parent instanceof CPackage) {
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), MainFrame.getInstance(), AddComponentAction::get);
+        } else if (parent instanceof CProject) {
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), MainFrame.getInstance(), AddComponentAction::get);
+        } else if (parent instanceof CFolder) {
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), MainFrame.getInstance(), AddComponentAction::get);
+        } else if (parent instanceof ProjectExplorer) {
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), MainFrame.getInstance(), AddComponentAction::get);
+        }
+    }
+
+    private static void get(MainFactory.Type y) {
+        if (y == null)
+            return;
+
+        MainFactory factory = new MainFactory();
+        CTreeNode node = (CTreeNode) factory.getFactory(y).create();
+
+
+        if (node == null)
             return;
 
         CTreeItem child = new CTreeItem(node);
-        parentc.addChild(node);
+        parent2.addChild(node);
         item.add(child);
+
         ApplicationFramework.workingAreaView.getcTreeImp().view.updateUI();
-    }
-
-    private CTreeNode getNode(CTreeNodeComposite parent) {
-
-        MainFactory factory = new MainFactory();
-        CTreeNode node = null;
-        MainFactory.Type y = null;
-
-        if (parent instanceof CPackage) {
-            y = SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE));
-        } else if (parent instanceof CProject) {
-            y = SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE));
-        } else if (parent instanceof CFolder) {
-            y = SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER));
-        } else if (parent instanceof ProjectExplorer) {
-            y = SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER));
-        }
-
-        if (y == null)
-            return null;
-
-        node = (CTreeNode) factory.getFactory(y).create();
-
-        return node;
+        ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(item.getPath()));
     }
 }

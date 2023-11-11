@@ -25,10 +25,12 @@ public class RemoveComponentAction extends AbstractAction {
         if(item == null || item.getNode() instanceof ProjectExplorer)
             return;
 
+        //possible memory leak due to not removing sub-children
         CTreeItem parent = (CTreeItem) item.getParent();
         parent.remove(item);
 
         ((CTreeNodeComposite)parent.getNode()).removeChild(item.getNode());
         tree.view.updateUI();
+        tree.view.setSelectionPath(null);
     }
 }

@@ -21,8 +21,6 @@ public class CTreeImp implements CTree {
 
     @Override
     public void addChild(CTreeItem parent) {
-        CTreeNode node = parent.getNode();
-        //TODO
     }
 
     @Override

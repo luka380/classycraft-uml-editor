@@ -1,7 +1,6 @@
 package ClassyCrafT.gui.swing.view;
 
 import ClassyCrafT.Project_Explorer.CTreeImp;
-import ClassyCrafT.Project_Explorer.CTreeItem;
 import ClassyCrafT.Project_Explorer.CTreeModel;
 import ClassyCrafT.Project_Explorer.CTreeView;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
@@ -10,8 +9,6 @@ import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.Pair;
 
 import javax.swing.*;
-import javax.swing.event.TreeModelEvent;
-import javax.swing.event.TreeModelListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -59,7 +56,10 @@ public class WorkingAreaView extends JSplitPane {
     //Listeners
 
     private void initComponents() {
-        projectExplorerView.addMouseListener(new DoubleClickAction((p)->{p.setSource(cTreeImp.getSelectedNode()); controller.branch2Tapped(p);}));
+        projectExplorerView.addMouseListener(new DoubleClickAction((p) -> {
+            p.setSource(cTreeImp.getSelectedNode());
+            controller.branch2Tapped(p);
+        }));
     }
 
     protected ComponentListener getComponentListener() {
@@ -78,8 +78,6 @@ public class WorkingAreaView extends JSplitPane {
     }
 
     //Getters and setters
-
-
     public CTreeImp getcTreeImp() {
         return cTreeImp;
     }
