@@ -17,7 +17,7 @@ public class SystemMessageGenerator extends AbstractMessageGenerator<Message> {
 
     @Override
     public Message generate(Object... objects) throws IllegalArgumentException {
-        if (objects.length > 2)
+        if (objects.length > 3)
             throw new IllegalArgumentException("too many objects");
 
         if (!(objects[0] instanceof Message.Type) || !(objects[2] instanceof Date) || !((objects[1] instanceof Exception) || (objects[1] instanceof String)))
@@ -36,6 +36,5 @@ public class SystemMessageGenerator extends AbstractMessageGenerator<Message> {
     public void publish(Message passable) {
         if(!ApplicationFramework.settings.disableNotifications)
             super.publish(passable);
-        return;
     }
 }

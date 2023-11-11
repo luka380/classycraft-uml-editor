@@ -17,7 +17,7 @@ import java.util.List;
 
 public class WorkingAreaView extends JSplitPane {
 
-    protected WorkingAreaController controller;
+    public WorkingAreaController controller;
     protected WorkingAreaView thisView = this;
     protected CTreeImp cTreeImp = new CTreeImp(null);
     protected CTreeView projectExplorerView = cTreeImp.generateTree(null);

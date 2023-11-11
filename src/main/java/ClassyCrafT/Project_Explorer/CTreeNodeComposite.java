@@ -9,7 +9,7 @@ import java.util.List;
 @Getter
 public abstract class CTreeNodeComposite extends CTreeNode {
 
-    protected List<CTreeNode> children;
+    public List<CTreeNode> children;
 
     public CTreeNodeComposite(String name) {
         super(name);
