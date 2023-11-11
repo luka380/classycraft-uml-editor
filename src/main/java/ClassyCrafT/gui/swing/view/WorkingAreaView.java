@@ -1,5 +1,9 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.Logger.Message;
+import ClassyCrafT.Patterns.Subscriber_Publisher.AbstractPublisher;
+import ClassyCrafT.Patterns.Subscriber_Publisher.Publisher;
+import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.Project_Explorer.CTreeImp;
 import ClassyCrafT.Project_Explorer.CTreeModel;
 import ClassyCrafT.Project_Explorer.CTreeView;
@@ -9,10 +13,13 @@ import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.Pair;
 
 import javax.swing.*;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.util.List;
+import java.util.SimpleTimeZone;
 
 
 public class WorkingAreaView extends JSplitPane {
