@@ -11,7 +11,7 @@ public abstract class AbstractCustomException extends RuntimeException{
     AbstractMessageGenerator<Message> mg = Utils.getMessageGenerator();
     public AbstractCustomException() {
         super();
-        mg.publish(new Message(Message.Type.WARNING, "Unknown error", new Date()));
+        mg.publish(new Message(Message.Type.ERROR, "Unknown error", new Date()));
     }
 
     public AbstractCustomException(String message) {

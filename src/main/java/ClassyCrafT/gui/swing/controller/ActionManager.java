@@ -20,6 +20,8 @@ public class ActionManager {
                     return (T) new RemoveComponentAction();
                 case EditAction:
                     return (T) new EditAction();
+                case EditCreatorAction:
+                    return (T) new EditCreatorAction();
                 default:
                     return null;
             }
@@ -34,6 +36,7 @@ public class ActionManager {
         ExitAction,
         AddComponentAction,
         RemoveComponentAction,
-        EditAction
+        EditAction,
+        EditCreatorAction
     }
 }

@@ -35,10 +35,16 @@ public class AddComponentAction extends AbstractAction {
         CTreeItem item2 = tree.getSelectedNode();
 
         if (item2 == null)
+        {
+            not();
             return;
+        }
 
         if (!(item2.getNode() instanceof CTreeNodeComposite))
+        {
+            not();
             return;
+        }
 
         CTreeNodeComposite parentc = (CTreeNodeComposite) item2.getNode();
         item = item2;
@@ -83,5 +89,9 @@ public class AddComponentAction extends AbstractAction {
         if(e == null)
             return;
         ApplicationFramework.workingAreaView.controller.branch2Tapped(e);
+    }
+
+    private void not(){
+        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "Akcija nije moguca", new Date()));
     }
 }

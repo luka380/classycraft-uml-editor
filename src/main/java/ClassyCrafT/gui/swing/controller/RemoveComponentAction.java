@@ -27,7 +27,10 @@ public class RemoveComponentAction extends AbstractAction {
         CTreeItem item = tree.getSelectedNode();
 
         if(item == null || item.getNode() instanceof ProjectExplorer)
+        {
+            not();
             return;
+        }
 
         //possible memory leak due to not removing sub-children
         CTreeItem parent = (CTreeItem) item.getParent();
@@ -43,7 +46,10 @@ public class RemoveComponentAction extends AbstractAction {
 
         MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
         if(er == null)
+        {
+            not();
             return;
+        }
         ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
     }
 
@@ -64,5 +70,9 @@ public class RemoveComponentAction extends AbstractAction {
                 //TO do future update
             }
         }
+    }
+
+    private void not(){
+        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "Akcija nije moguca", new Date()));
     }
 }

@@ -6,6 +6,8 @@ import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.view.MainFrame;
 import ClassyCrafT.gui.swing.view.WorkingAreaView;
 
+import javax.swing.*;
+
 import static ClassyCrafT.gui.swing.controller.Utils.loadSettings;
 
 public class ApplicationFramework implements Subscriber<Message> {
@@ -32,6 +34,8 @@ public class ApplicationFramework implements Subscriber<Message> {
 
     @Override
     public void update(Message message) {
-        //napravi novi prozor sa obavestenjem
+        if(message.type == Message.Type.WARNING)
+            if(message.message != null)
+                JOptionPane.showMessageDialog(null, message.message);
     }
 }
