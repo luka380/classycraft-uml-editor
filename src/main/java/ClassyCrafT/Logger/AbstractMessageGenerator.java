@@ -5,7 +5,7 @@ import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
 
 import java.util.List;
 
-public abstract class AbstractMessageGenerator<T> extends AbstractPublisher<T> implements MessageGenerator<T> {
+public abstract class AbstractMessageGenerator<T> extends AbstractPublisher<T, Subscriber<T>> implements MessageGenerator<T> {
     public AbstractMessageGenerator(Subscriber<T>... subs) {
         this.addSubscribers(List.of(subs));
     }

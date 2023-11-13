@@ -3,15 +3,15 @@ package ClassyCrafT.Patterns.Subscriber_Publisher;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class AbstractPublisher <T> implements Publisher<T>{
+public abstract class AbstractPublisher <T, V extends Subscriber<T>> implements Publisher<T, V>{
 
-    private List<Subscriber<T>> subscriberList = new ArrayList<>();
+    protected List<V> subscriberList = new ArrayList<>();
 
-    public List<Subscriber<T>> getSubscriberList() {
+    public List<V> getSubscriberList() {
         return subscriberList;
     }
 
-    public void setSubscriberList(List<Subscriber<T>> subscriberList) {
+    public void setSubscriberList(List<V> subscriberList) {
         this.subscriberList = subscriberList;
     }
 
@@ -21,18 +21,18 @@ public abstract class AbstractPublisher <T> implements Publisher<T>{
     }
     @Override
     public void updateAll(T passable) {
-        for (Subscriber<T> subscriber : subscriberList) {
+        for (V subscriber : subscriberList) {
             subscriber.update(passable);
         }
     }
 
     @Override
-    public void addSubscriber(Subscriber<T> subscriber) {
+    public void addSubscriber(V subscriber) {
         this.subscriberList.add(subscriber);
     }
 
     @Override
-    public void removeSubscriber(Subscriber<T> subscriber) {
+    public void removeSubscriber(V subscriber) {
         this.subscriberList.remove(subscriber);
     }
 
@@ -47,12 +47,12 @@ public abstract class AbstractPublisher <T> implements Publisher<T>{
     }
 
     @Override
-    public void removeAllSubscribers(List<Subscriber<T>> subscribers) {
+    public void removeAllSubscribers(List<V> subscribers) {
         subscriberList.removeAll(subscribers);
     }
 
     @Override
-    public void addSubscribers(List<Subscriber<T>> subscribers) {
+    public void addSubscribers(List<V> subscribers) {
         subscriberList.addAll(subscribers);
     }
 }

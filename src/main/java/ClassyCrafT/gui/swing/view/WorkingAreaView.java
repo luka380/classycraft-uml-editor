@@ -4,12 +4,14 @@ import ClassyCrafT.Logger.Message;
 import ClassyCrafT.Patterns.Subscriber_Publisher.AbstractPublisher;
 import ClassyCrafT.Patterns.Subscriber_Publisher.Publisher;
 import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
+import ClassyCrafT.Patterns.Subscriber_Publisher.TransferObject;
 import ClassyCrafT.Project_Explorer.CTreeImp;
 import ClassyCrafT.Project_Explorer.CTreeModel;
 import ClassyCrafT.Project_Explorer.CTreeView;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
+import ClassyCrafT.gui.swing.model.CListModel;
 import ClassyCrafT.gui.swing.model.Pair;
 
 import javax.swing.*;
@@ -25,16 +27,17 @@ import java.util.SimpleTimeZone;
 public class WorkingAreaView extends JSplitPane {
 
     public WorkingAreaController controller;
+    private CListModel<Pair<String, JPanel>> tabs;
     protected WorkingAreaView thisView = this;
     protected CTreeImp cTreeImp = new CTreeImp(null);
     protected CTreeView projectExplorerView = cTreeImp.generateTree(null);
     protected JScrollPane treeScroll = new JScrollPane(projectExplorerView);
     protected JTabbedPane tabbedPane = new JTabbedPane();
 
-    public WorkingAreaView() {
-        this.controller = new WorkingAreaController();
-        controller.updateTab(this::updateTab);
-        controller.updateTree(this::updateTree);
+    public WorkingAreaView(CListModel<Pair<String, JPanel>> tabs) {
+        this.tabs = tabs;
+
+        this.controller = new WorkingAreaController(tabs);
 
         tabbedPane.setPreferredSize(Utils.getDimensionForPercentage(this, 0.7));
         treeScroll.setPreferredSize(Utils.getDimensionForPercentage(this, 0.3));
@@ -50,16 +53,6 @@ public class WorkingAreaView extends JSplitPane {
         initComponents();
     }
 
-    protected void updateTab(List<Pair<String, JPanel>> tabItems) {
-        tabbedPane.removeAll();
-        tabItems.forEach((p) -> tabbedPane.add(p.getLeft(), p.getRight()));
-    }
-
-    protected void updateTree(CTreeModel model) {
-        CTreeView pev = (CTreeView) treeScroll.getViewport().getView();
-        pev.setModel(model);
-    }
-
     //Listeners
 
     private void initComponents() {
@@ -67,6 +60,14 @@ public class WorkingAreaView extends JSplitPane {
             p.setSource(cTreeImp.getSelectedNode());
             controller.branch2Tapped(p);
         }));
+
+        tabs.addSubscriber(new CListModel.CListModelSubscriberAdapter<>() {
+            @Override
+            public void update(TransferObject<Pair<String, JPanel>> obj) {
+                tabbedPane.removeAll();
+                obj.getChange().forEach((p) -> tabbedPane.add(p.getLeft(), p.getRight()));
+            }
+        });
     }
 
     protected ComponentListener getComponentListener() {
