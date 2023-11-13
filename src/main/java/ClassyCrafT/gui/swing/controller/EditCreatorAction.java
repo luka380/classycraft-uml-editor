@@ -10,6 +10,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.Date;
 
+import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
+
 public class EditCreatorAction extends AbstractAction {
 
     public EditCreatorAction() {
@@ -24,26 +26,15 @@ public class EditCreatorAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         CTreeItem selected = ApplicationFramework.workingAreaView.getcTreeImp().getSelectedNode();
-        if (selected == null) {
-            not();
+        if (selected == null || selected.getNode() == null || !(selected.getNode() instanceof CProject)) {
+            publishActionImpossible();
             return;
         }
 
-        if (selected.getNode() == null) {
-            not();
+        String string = JOptionPane.showInputDialog(null, "Please enter new creator name: old is: " + ((CProject) selected.getNode()).projectCreator, "Rename", JOptionPane.QUESTION_MESSAGE);
+        if (string == null || string.isEmpty())
             return;
-        }
 
-        if (selected.getNode() instanceof CProject) {
-            String string = JOptionPane.showInputDialog(null, "Please enter new creator name: old is: " + ((CProject) selected.getNode()).projectCreator, "Rename", JOptionPane.QUESTION_MESSAGE);
-            if (string == null || string.isEmpty())
-                return;
-
-            ((CProject) selected.getNode()).projectCreator = string;
-        }
-    }
-
-    private void not() {
-        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "Akcija nije moguca", new Date()));
+        ((CProject) selected.getNode()).projectCreator = string;
     }
 }

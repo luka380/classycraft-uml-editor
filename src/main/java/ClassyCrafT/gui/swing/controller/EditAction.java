@@ -10,6 +10,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.Date;
 
+import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
+
 public class EditAction extends AbstractAction {
 
     public EditAction() {
@@ -24,28 +26,16 @@ public class EditAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         CTreeItem selected = ApplicationFramework.workingAreaView.getcTreeImp().getSelectedNode();
-        if (selected == null)
+        if (selected == null || selected.getNode() == null || selected.getNode() instanceof ProjectExplorer)
         {
-            not();
-            return;
-        }
-
-        if (selected.getNode() == null)
-        {
-            not();
-            return;
-        }
-
-        if (selected.getNode() instanceof ProjectExplorer)
-        {
-            not();
+            publishActionImpossible();
             return;
         }
 
         String string = JOptionPane.showInputDialog(null, "Please enter new name: ", "Rename", JOptionPane.QUESTION_MESSAGE);
         if (string == null || string.isEmpty())
         {
-            not();
+            publishActionImpossible();
             return;
         }
 
@@ -54,7 +44,4 @@ public class EditAction extends AbstractAction {
         ApplicationFramework.workingAreaView.getcTreeImp().view.updateUI();
     }
 
-    private void not(){
-        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "Akcija nije moguca", new Date()));
-    }
 }

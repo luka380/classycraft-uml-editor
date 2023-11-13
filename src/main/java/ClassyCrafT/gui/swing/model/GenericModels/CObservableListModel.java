@@ -1,4 +1,4 @@
-package ClassyCrafT.gui.swing.model;
+package ClassyCrafT.gui.swing.model.GenericModels;
 
 import ClassyCrafT.Patterns.Subscriber_Publisher.AbstractPublisher;
 import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
@@ -9,11 +9,11 @@ import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.List;
 
-public class CListModel<T> extends AbstractPublisher<TransferObject<T>, CListModel.CListModelSubscriber<T>> {
+public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>, CObservableListModel.CListModelSubscriber<T>> {
 
     private List<T> tabCons;
 
-    public CListModel() {
+    public CObservableListModel() {
         this.tabCons = new ArrayList<>();
     }
 
