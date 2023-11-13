@@ -1,9 +1,9 @@
-package ClassyCrafT.gui.swing.model;
+package ClassyCrafT.gui.swing.model.GenericModels;
 
 public class Pair<L, R> {
 
-    private final L left;
-    private final R right;
+    protected final L left;
+    protected final R right;
 
     public Pair(L left, R right) {
         this.left = left;
@@ -23,8 +23,7 @@ public class Pair<L, R> {
         if (!(o instanceof Pair))
             return false;
 
-        Pair<L, R> pair = (Pair) o;
+        Pair<L, R> pair = (Pair<L, R>) o;
         return this.left.equals(pair.getLeft()) && this.right.equals(pair.getRight());
     }
-
 }

@@ -32,6 +32,9 @@ public class Utils {
         return msggen;
     }
 
+    public static void publishActionImpossible() {
+        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "This action is not possible for selected component", new Date()));
+    }
     public static ImageIcon getImage(String location) {
         URL ImageURL = Utils.class.getResource(location);
 

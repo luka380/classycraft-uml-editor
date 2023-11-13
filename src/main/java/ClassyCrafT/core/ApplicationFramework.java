@@ -14,7 +14,6 @@ public class ApplicationFramework implements Subscriber<Message> {
 
     public static Settings settings;
     private static ApplicationFramework instance;
-
     public static WorkingAreaView workingAreaView;
 
     private ApplicationFramework(){

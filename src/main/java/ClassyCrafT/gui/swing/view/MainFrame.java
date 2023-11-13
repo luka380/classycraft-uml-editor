@@ -1,10 +1,10 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.Project_Explorer.CTreeModel;
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.controller.CTreeViewController;
-import ClassyCrafT.gui.swing.controller.WorkingAreaController;
-import ClassyCrafT.gui.swing.model.CListModel;
-import ClassyCrafT.gui.swing.model.Pair;
+import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
+import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
+import ClassyCrafT.gui.swing.model.Tab;
 
 import javax.swing.*;
 import java.awt.*;
@@ -31,10 +31,11 @@ public class MainFrame extends JFrame {
         MyToolBar toolBar = new MyToolBar();
         add(toolBar, BorderLayout.NORTH);
 
-        CListModel<Pair<String, JPanel>> model1 = new CListModel<>();
-        WorkingAreaView workingAreaView = new WorkingAreaView(model1);
-        ApplicationFramework.workingAreaView = workingAreaView;
+        CObservableListModel<Tab> model1 = new CObservableListModel<>();
+        CObservableModel<CTreeModel> model2 = new CObservableModel<>(new CTreeModel(null));
+        WorkingAreaView workingAreaView = new WorkingAreaView(model1, model2);
 
+        ApplicationFramework.workingAreaView = workingAreaView;
         add(workingAreaView, BorderLayout.WEST);
     }
 

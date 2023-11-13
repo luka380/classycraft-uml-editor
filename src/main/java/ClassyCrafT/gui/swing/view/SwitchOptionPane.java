@@ -1,6 +1,9 @@
 package ClassyCrafT.gui.swing.view;
 
 import ClassyCrafT.Patterns.Factory.MainFactory;
+import ClassyCrafT.Project_Explorer.CTreeItem;
+import ClassyCrafT.gui.swing.model.GenericModels.Pair;
+import ClassyCrafT.gui.swing.view.CustomComponents.CustomRadioButton;
 
 import javax.swing.*;
 import java.awt.*;
@@ -17,7 +20,7 @@ public class SwitchOptionPane extends JDialog {
     private JFrame frame;
     private MainFactory.Type commtype = null;
 
-    private SwitchOptionPane(List<MainFactory.Type> list, Consumer<MainFactory.Type> ttrr) {
+    private SwitchOptionPane(List<MainFactory.Type> list, CTreeItem mainParent, Consumer<Pair<MainFactory.Type, CTreeItem>> ttrr) {
         frame = new JFrame();
         frame.setLayout(new BorderLayout());
         frame.setLocationRelativeTo(null);
@@ -34,7 +37,7 @@ public class SwitchOptionPane extends JDialog {
             }
 
             @Override
-            public void windowClosing(WindowEvent e){
+            public void windowClosing(WindowEvent e) {
                 parent.toFront();
                 parent.setEnabled(true);
             }
@@ -47,7 +50,7 @@ public class SwitchOptionPane extends JDialog {
         for (MainFactory.Type t : list) {
             CustomRadioButton<MainFactory.Type> button = new CustomRadioButton<>(t.name());
             button.setSize(100, 50);
-            button.carry = t;
+            button.setCarry(t);
 
             group.add(button);
             panel.add(button);
@@ -66,10 +69,10 @@ public class SwitchOptionPane extends JDialog {
                     AbstractButton button = buttons.nextElement();
 
                     if (button.isSelected()) {
-                        commtype = ((CustomRadioButton<MainFactory.Type>) button).carry;
+                        commtype = ((CustomRadioButton<MainFactory.Type>) button).getCarry();
                     }
                 }
-                ttrr.accept(commtype);
+                ttrr.accept(new Pair<>(commtype, mainParent));
                 frame.dispose();
             }
         });
@@ -81,8 +84,8 @@ public class SwitchOptionPane extends JDialog {
         frame.setVisible(true);
     }
 
-    public static void showSwitch(List<MainFactory.Type> list, JFrame parent1, Consumer<MainFactory.Type> t) {
+    public static void showSwitch(List<MainFactory.Type> list, JFrame parent1, CTreeItem mainParent, Consumer<Pair<MainFactory.Type, CTreeItem>> t) {
         parent = parent1;
-        SwitchOptionPane pane = new SwitchOptionPane(list, t);
+        SwitchOptionPane pane = new SwitchOptionPane(list, mainParent, t);
     }
 }
