@@ -35,6 +35,10 @@ public class Utils {
     public static void publishActionImpossible() {
         Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "This action is not possible for selected component", new Date()));
     }
+
+    public static void publishNameAlreadyUsed() {
+        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "The name is already in use", new Date()));
+    }
     public static ImageIcon getImage(String location) {
         URL ImageURL = Utils.class.getResource(location);
 

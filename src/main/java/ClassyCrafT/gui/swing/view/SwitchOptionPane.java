@@ -15,9 +15,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class SwitchOptionPane extends JDialog {
-
-    private static JFrame parent;
-    private JFrame frame;
+    private final JFrame frame;
     private MainFactory.Type commtype = null;
 
     private SwitchOptionPane(List<MainFactory.Type> list, CTreeItem mainParent, Consumer<Pair<MainFactory.Type, CTreeItem>> ttrr) {
@@ -27,17 +25,17 @@ public class SwitchOptionPane extends JDialog {
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowOpened(WindowEvent e) {
-                parent.setEnabled(false);
+                frame.setAutoRequestFocus(true);
             }
 
             @Override
             public void windowClosed(WindowEvent e) {
-                parent.setEnabled(true);
+                frame.setAutoRequestFocus(false);
             }
 
             @Override
             public void windowClosing(WindowEvent e) {
-                parent.setEnabled(true);
+                frame.setAutoRequestFocus(false);
             }
         });
         JPanel panel = new JPanel();
@@ -82,8 +80,7 @@ public class SwitchOptionPane extends JDialog {
         frame.setVisible(true);
     }
 
-    public static void showSwitch(List<MainFactory.Type> list, JFrame parent1, CTreeItem mainParent, Consumer<Pair<MainFactory.Type, CTreeItem>> t) {
-        parent = parent1;
-        SwitchOptionPane pane = new SwitchOptionPane(list, mainParent, t);
+    public static void showSwitch(List<MainFactory.Type> list, CTreeItem mainParent, Consumer<Pair<MainFactory.Type, CTreeItem>> t) {
+        new SwitchOptionPane(list, mainParent, t);
     }
 }

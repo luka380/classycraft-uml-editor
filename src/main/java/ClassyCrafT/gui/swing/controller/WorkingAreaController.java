@@ -8,7 +8,6 @@ import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
 import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
 import ClassyCrafT.gui.swing.model.Tab;
-import ClassyCrafT.gui.swing.view.MainFrame;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.*;
@@ -26,7 +25,8 @@ import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
 public class WorkingAreaController {
     private final CObservableListModel<Tab> tabs;
     private static CObservableModel<CTreeModel> treeModel = null;
-    private CTreeItem selected = null;
+
+    public CTreeItem selected = null;
     public MouseEvent mouseEvent = null;
 
     public WorkingAreaController(CObservableListModel<Tab> tabs, CObservableModel<CTreeModel> treeModel) {
@@ -41,10 +41,11 @@ public class WorkingAreaController {
         int index = treeModel.getObject().getIndexOfChild(item.getParent(), item);
         if (index == -1) {
             tabs.setTabCons(new ArrayList<>());
-            publishActionImpossible();
+            return;
         }
 
         if (item.getNode() == null || !(item.getNode() instanceof CTreeNodeComposite)) {
+            publishActionImpossible();
             return;
         }
 
@@ -59,17 +60,6 @@ public class WorkingAreaController {
 
     public void setSelected(CTreeItem node) {
         this.selected = node;
-    }
-
-    public void addAction(ActionEvent e) {
-        CTreeItem parent = selected;
-
-        if (parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {
-            publishActionImpossible();
-            return;
-        }
-
-        startGetting((CTreeNodeComposite) parent.getNode(), parent);
     }
 
     public void removeAction(ActionEvent e) {
@@ -94,15 +84,27 @@ public class WorkingAreaController {
             branch2Tapped(mouseEvent);
     }
 
+    public void addAction(ActionEvent e) {
+        CTreeItem parent = selected;
+
+        if (selected == null || parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {
+            publishActionImpossible();
+            return;
+        }
+
+        startGetting((CTreeNodeComposite) parent.getNode(), parent);
+    }
+
+
     private void startGetting(CTreeNodeComposite parent, CTreeItem item) {
         if (parent instanceof CPackage) {
-            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), MainFrame.getInstance(), item, this::get);
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), item, this::get);
         } else if (parent instanceof CProject) {
-            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), MainFrame.getInstance(), item, this::get);
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), item, this::get);
         } else if (parent instanceof CFolder) {
-            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), MainFrame.getInstance(), item, this::get);
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), item, this::get);
         } else if (parent instanceof ProjectExplorer) {
-            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), MainFrame.getInstance(), item, this::get);
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), item, this::get);
         }
     }
 
@@ -118,6 +120,13 @@ public class WorkingAreaController {
 
         if (node == null)
             return;
+
+        for (CTreeNode checkNode : ((CTreeNodeComposite) item.getNode()).children) {
+            if (node.getName().equals(checkNode.getName())) {
+                Utils.publishNameAlreadyUsed();
+                return;
+            }
+        }
 
         CTreeItem child = new CTreeItem(node);
         ((CTreeNodeComposite) item.getNode()).addChild(node);
