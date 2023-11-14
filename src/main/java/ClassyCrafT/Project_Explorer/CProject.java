@@ -2,8 +2,6 @@ package ClassyCrafT.Project_Explorer;
 
 import ClassyCrafT.Patterns.Factory.CJTreeNodeInt;
 
-import java.io.File;
-
 public class CProject extends CTreeNodeComposite implements CJTreeNodeInt {
 
     public String projectCreator;
@@ -15,7 +13,7 @@ public class CProject extends CTreeNodeComposite implements CJTreeNodeInt {
 
     @Override
     public boolean equals(Object obj) {
-        if(!(obj instanceof CProject))
+        if (!(obj instanceof CProject))
             return false;
 
         return this.name.equals(((CProject) obj).name);

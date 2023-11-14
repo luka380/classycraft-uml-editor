@@ -1,9 +1,9 @@
 package ClassyCrafT.Patterns.Factory;
 
 public abstract class AbstractCJTreeNodeFactory {
-    public CJTreeNodeInt create(){
+    public CJTreeNodeInt create() {
         CJTreeNodeInt node = createCustomJTreeNode();
-        if(node == null)
+        if (node == null)
             return null;
         node.build();
         return node;

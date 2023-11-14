@@ -1,6 +1,5 @@
 package ClassyCrafT.Project_Explorer;
 
-import ClassyCrafT.Patterns.Composite.Leaf;
 import ClassyCrafT.Patterns.Factory.CJTreeNodeInt;
 
 import java.io.File;
@@ -17,7 +16,7 @@ public class CFile extends CTreeNode implements CJTreeNodeInt {
         if (!(obj instanceof CFile))
             return false;
 
-        return this.name.equals(((CFile)obj).name);
+        return this.name.equals(((CFile) obj).name);
     }
 
     @Override

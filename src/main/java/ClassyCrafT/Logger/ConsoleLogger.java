@@ -14,18 +14,18 @@ public class ConsoleLogger implements Logger<Message>, Subscriber<Message> {
     public String convertToText(Message passable) {
         String notification = "";
 
-        if(passable.type == Message.Type.ERROR || passable.type == Message.Type.ALERT)
+        if (passable.type == Message.Type.ERROR || passable.type == Message.Type.ALERT)
             notification = "\u001B[31m" + passable.type.name() + "\u001B[0m";
-        else if(passable.type == Message.Type.NOTIFICATION || passable.type == Message.Type.INFO)
+        else if (passable.type == Message.Type.NOTIFICATION || passable.type == Message.Type.INFO)
             notification = "\u001B[37m" + passable.type.name() + "\u001B[0m";
-        else if(passable.type == Message.Type.WARNING)
+        else if (passable.type == Message.Type.WARNING)
             notification = "\u001B[33m" + passable.type.name() + "\u001B[0m";
 
 
-        if(passable.exception == null)
-            return "[" + notification + "] " +  " [" + new Date() + "] " + passable.message + "\n";
+        if (passable.exception == null)
+            return "[" + notification + "] " + " [" + new Date() + "] " + passable.message + "\n";
         else
-            return "[" + notification + "] " +  " [" + new Date() + "] " + passable.exception.getMessage() + " " + passable.exception.getCause() + "\n";
+            return "[" + notification + "] " + " [" + new Date() + "] " + passable.exception.getMessage() + " " + passable.exception.getCause() + "\n";
     }
 
     @Override

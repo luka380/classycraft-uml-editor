@@ -9,6 +9,7 @@ import java.io.IOException;
 public class FileLogger implements Logger<Message>, Subscriber<Message> {
 
     File file;
+
     public FileLogger(String fileName) {
         file = new File(fileName);
     }
@@ -16,7 +17,7 @@ public class FileLogger implements Logger<Message>, Subscriber<Message> {
     @Override
     public void log(Message message) {
 
-        try(FileWriter writer = new FileWriter(file, true)){
+        try (FileWriter writer = new FileWriter(file, true)) {
             writer.append(convertToText(message));
 
         } catch (IOException e) {

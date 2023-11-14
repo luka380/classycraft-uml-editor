@@ -9,7 +9,7 @@ public class ProjectExplorer extends CTreeNodeComposite implements CJTreeNodeInt
 
     @Override
     public boolean equals(Object obj) {
-        if(!(obj instanceof CPackage))
+        if (!(obj instanceof CPackage))
             return false;
 
         return this.name.equals(((CPackage) obj).name);

@@ -7,7 +7,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 public class RemoveComponentAction extends AbstractAction {
-    public RemoveComponentAction(){
+    public RemoveComponentAction() {
         Icon icon = Utils.getAndScale("/images/trash.png", 30, 30);
 
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F1, ActionEvent.ALT_MASK));
@@ -15,6 +15,7 @@ public class RemoveComponentAction extends AbstractAction {
         putValue(NAME, "Remove");
         putValue(SHORT_DESCRIPTION, "Remove component");
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         ApplicationFramework.workingAreaView.controller.removeAction(e);

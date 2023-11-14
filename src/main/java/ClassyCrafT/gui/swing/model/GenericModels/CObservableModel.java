@@ -8,6 +8,7 @@ import java.util.List;
 
 public class CObservableModel<T> extends AbstractPublisher<TransferObject<T>, CObservableModel.CModelSubscriber<T>> {
     private T object;
+
     public CObservableModel(T object) {
         this.object = object;
     }

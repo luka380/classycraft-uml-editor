@@ -24,7 +24,7 @@ public class Message {
 
     @Override
     public boolean equals(Object obj) {
-        if(!(obj instanceof Message))
+        if (!(obj instanceof Message))
             return false;
         Message m = (Message) obj;
         return type.equals(m.type) && message.equals(m.message) && dateStamp.equals(m.dateStamp);
@@ -32,10 +32,10 @@ public class Message {
 
     @Override
     public String toString() {
-        if(exception == null)
-            return "[" + this.type + "] " +  " [" + dateStamp + "] " + message + "\n";
+        if (exception == null)
+            return "[" + this.type + "] " + " [" + dateStamp + "] " + message + "\n";
         else
-            return "[" + this.type + "] " +  " [" + dateStamp + "] " + exception.getMessage() + " " + exception.getCause() + "\n";
+            return "[" + this.type + "] " + " [" + dateStamp + "] " + exception.getMessage() + " " + exception.getCause() + "\n";
     }
 
     public enum Type {

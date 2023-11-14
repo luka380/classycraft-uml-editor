@@ -4,6 +4,7 @@ import javax.swing.*;
 
 public class CustomRadioButton<T> extends JRadioButton {
     private T carry;
+
     public CustomRadioButton(String text) {
         super(text);
     }

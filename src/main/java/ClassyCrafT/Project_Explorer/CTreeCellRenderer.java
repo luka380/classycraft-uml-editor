@@ -4,7 +4,6 @@ import ClassyCrafT.gui.swing.controller.Utils;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeCellRenderer;
-import javax.swing.tree.TreeCellRenderer;
 import java.awt.*;
 
 public class CTreeCellRenderer extends DefaultTreeCellRenderer {
@@ -57,11 +56,11 @@ public class CTreeCellRenderer extends DefaultTreeCellRenderer {
             icon = Utils.getAndScale("/images/flow-chart.png", size, size);
         } else if (node instanceof CPackage) {
             icon = Utils.getAndScale("/images/box.png", size, size);
-        } else if (node instanceof CProject){
+        } else if (node instanceof CProject) {
             icon = Utils.getAndScale("/images/project.png", size, size);
-        } else if (node instanceof CFolder){
+        } else if (node instanceof CFolder) {
             icon = Utils.getAndScale("/images/folder.png", size, size);
-        } else if (node instanceof CFile){
+        } else if (node instanceof CFile) {
             icon = Utils.getAndScale("/images/file.png", size, size);
         }
 

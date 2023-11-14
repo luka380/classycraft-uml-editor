@@ -3,7 +3,7 @@ package ClassyCrafT.Patterns.Subscriber_Publisher;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class AbstractPublisher <T, V extends Subscriber<T>> implements Publisher<T, V>{
+public abstract class AbstractPublisher<T, V extends Subscriber<T>> implements Publisher<T, V> {
 
     protected List<V> subscriberList = new ArrayList<>();
 
@@ -15,10 +15,10 @@ public abstract class AbstractPublisher <T, V extends Subscriber<T>> implements 
         this.subscriberList = subscriberList;
     }
 
-    public void publish(T passable)
-    {
+    public void publish(T passable) {
         updateAll(passable);
     }
+
     @Override
     public void updateAll(T passable) {
         for (V subscriber : subscriberList) {

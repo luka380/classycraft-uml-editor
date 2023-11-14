@@ -104,7 +104,7 @@ public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>
         }
     }
 
-    private void genUpdate(TransferObject<T> passable, CListModelSubscriber<T> sub){
+    private void genUpdate(TransferObject<T> passable, CListModelSubscriber<T> sub) {
         sub.update(new TransferObject<>(passable.getFrom(), passable.getE(), tabCons));
     }
 
@@ -132,7 +132,7 @@ public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>
         }
 
         @Override
-        public void update(TransferObject<T> obj){
+        public void update(TransferObject<T> obj) {
         }
     }
 }

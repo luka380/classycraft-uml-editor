@@ -1,19 +1,10 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.Logger.Message;
-import ClassyCrafT.Patterns.Factory.MainFactory;
-import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.view.MainFrame;
-import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.*;
-import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
-import java.util.Date;
-import java.util.List;
 
 public class AddComponentAction extends AbstractAction {
 

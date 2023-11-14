@@ -9,11 +9,11 @@ public class Tab extends Pair<String, JPanel> {
         super(tabName, panel);
     }
 
-    public String getTabName(){
+    public String getTabName() {
         return getLeft();
     }
 
-    public JPanel getTabPanel(){
+    public JPanel getTabPanel() {
         return getRight();
     }
 }

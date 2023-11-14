@@ -2,7 +2,7 @@ package ClassyCrafT.Patterns.Composite;
 
 import java.util.List;
 
-public interface Composite<T> extends Component<T>{
+public interface Composite<T> extends Component<T> {
 
     void addChild(T newChild);
 

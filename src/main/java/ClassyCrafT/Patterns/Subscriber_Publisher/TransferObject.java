@@ -7,7 +7,7 @@ import java.util.List;
 
 @Getter
 @Setter
-public class TransferObject <T>{
+public class TransferObject<T> {
     private Publisher<TransferObject<T>, ? extends Subscriber<TransferObject<T>>> from;
     private Event e;
     private List<T> change;

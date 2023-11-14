@@ -7,13 +7,11 @@ import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
 import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
-import ClassyCrafT.gui.swing.model.GenericModels.Triple;
 import ClassyCrafT.gui.swing.model.Tab;
 import ClassyCrafT.gui.swing.view.MainFrame;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.*;
-import javax.swing.event.TreeSelectionEvent;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
@@ -66,7 +64,7 @@ public class WorkingAreaController {
     public void addAction(ActionEvent e) {
         CTreeItem parent = selected;
 
-        if(parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {
+        if (parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {
             publishActionImpossible();
             return;
         }
@@ -77,8 +75,7 @@ public class WorkingAreaController {
     public void removeAction(ActionEvent e) {
         CTreeItem selectedNode = selected;
 
-        if (selectedNode == null || selectedNode.getNode() instanceof ProjectExplorer)
-        {
+        if (selectedNode == null || selectedNode.getNode() instanceof ProjectExplorer) {
             publishActionImpossible();
             return;
         }
@@ -93,7 +90,7 @@ public class WorkingAreaController {
 
         selected = null;
         treeModel.setObject(treeModel.getObject());
-        if(mouseEvent != null)
+        if (mouseEvent != null)
             branch2Tapped(mouseEvent);
     }
 
@@ -123,7 +120,7 @@ public class WorkingAreaController {
             return;
 
         CTreeItem child = new CTreeItem(node);
-        ((CTreeNodeComposite)item.getNode()).addChild(node);
+        ((CTreeNodeComposite) item.getNode()).addChild(node);
         item.add(child);
 
         treeModel.setObject(treeModel.getObject());
@@ -133,7 +130,7 @@ public class WorkingAreaController {
         Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child added", new Date());
         Utils.getMessageGenerator().publish(message);
 
-        if(mouseEvent != null)
+        if (mouseEvent != null)
             branch2Tapped(mouseEvent);
     }
 

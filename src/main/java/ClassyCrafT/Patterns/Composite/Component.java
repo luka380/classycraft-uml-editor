@@ -2,7 +2,7 @@ package ClassyCrafT.Patterns.Composite;
 
 import java.util.List;
 
-public interface Component<T>{
+public interface Component<T> {
     T getParent();
 
     List<T> getChildren();

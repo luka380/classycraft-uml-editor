@@ -2,11 +2,10 @@ package ClassyCrafT.Patterns.Subscriber_Publisher;
 
 import java.util.List;
 
-public interface Publisher <T, V extends Subscriber<T>>{
+public interface Publisher<T, V extends Subscriber<T>> {
     void updateAll(T message);
 
-    default void publish(T message)
-    {
+    default void publish(T message) {
         updateAll(message);
     }
 

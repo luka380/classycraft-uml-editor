@@ -34,7 +34,7 @@ public class SystemMessageGenerator extends AbstractMessageGenerator<Message> {
 
     @Override
     public void publish(Message passable) {
-        if(!ApplicationFramework.settings.disableNotifications)
+        if (!ApplicationFramework.settings.disableNotifications)
             super.publish(passable);
     }
 }

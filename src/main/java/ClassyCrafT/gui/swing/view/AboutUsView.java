@@ -1,20 +1,21 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.core.Gui;
+import ClassyCrafT.gui.swing.controller.Utils;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class AboutUsView extends JFrame implements Gui {
 
-    public AboutUsView(){}
+    public AboutUsView() {
+    }
 
     @Override
     public void start() {
         this.setPreferredSize(new Dimension(400, 400));
         this.setMinimumSize(new Dimension(400, 400));
-        GridBagLayout gbl =  new GridBagLayout();
+        GridBagLayout gbl = new GridBagLayout();
         this.setLayout(gbl);
 
         ImageIcon image1 = Utils.getAndScale("/images/Luka.jpeg", 200, 200);

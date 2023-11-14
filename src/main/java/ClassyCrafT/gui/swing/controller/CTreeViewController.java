@@ -18,6 +18,7 @@ public class CTreeViewController {
     private Consumer<Void> updateT;
 
     private CTreeView view;
+
     public CTreeViewController(CTreeView view) {
         this.view = view;
     }
@@ -94,7 +95,7 @@ public class CTreeViewController {
             updateT.accept(null);
 
             MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
-            if(er == null)
+            if (er == null)
                 return;
             ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
         };
@@ -110,7 +111,7 @@ public class CTreeViewController {
 //                File file = node.file;
 //                editor.deleteFile(file);
                 MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
-                if(er == null)
+                if (er == null)
                     return;
                 ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
             }
@@ -118,7 +119,7 @@ public class CTreeViewController {
         };
     }
 
-    public void updateTree(Consumer<Void> cons){
+    public void updateTree(Consumer<Void> cons) {
         updateT = cons;
     }
 

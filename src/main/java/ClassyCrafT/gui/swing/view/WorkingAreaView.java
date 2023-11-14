@@ -13,8 +13,6 @@ import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
 import ClassyCrafT.gui.swing.model.Tab;
 
 import javax.swing.*;
-import javax.swing.event.TreeSelectionEvent;
-import javax.swing.event.TreeSelectionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
@@ -59,7 +57,7 @@ public class WorkingAreaView extends JSplitPane {
             controller.branch2Tapped(p);
         }));
 
-        projectExplorerView.addTreeSelectionListener((e)-> controller.setSelected((CTreeItem) projectExplorerView.getLastSelectedPathComponent()));
+        projectExplorerView.addTreeSelectionListener((e) -> controller.setSelected((CTreeItem) projectExplorerView.getLastSelectedPathComponent()));
 
         tabs.addSubscriber(new CObservableListModel.CListModelSubscriberAdapter<>() {
             @Override

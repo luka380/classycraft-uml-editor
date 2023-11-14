@@ -1,17 +1,12 @@
 package ClassyCrafT.Project_Explorer;
 
-import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.gui.swing.controller.CTreeCellEditor;
 import ClassyCrafT.gui.swing.controller.CTreeViewController;
 
 import javax.swing.*;
-import javax.swing.event.TreeExpansionEvent;
-import javax.swing.event.TreeExpansionListener;
 import javax.swing.tree.TreePath;
 import java.awt.*;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
-import java.util.function.Supplier;
 
 public class CTreeView extends JTree {
 
@@ -19,7 +14,7 @@ public class CTreeView extends JTree {
 
     public CTreeView(CTreeModel model, CTreeViewController viewController) {
         super(new CTreeModel(new CTreeItem(new CPackage("root"))));
-        if(viewController == null)
+        if (viewController == null)
             controller = new CTreeViewController(this);
         this.setModel(model);
         this.setCellRenderer(new CTreeCellRenderer());
@@ -28,7 +23,7 @@ public class CTreeView extends JTree {
         this.setComponentPopupMenu(controller.getMenuForTreeNode(null, this.treeModel.getRoot()));
         this.setEditable(true);
         this.setCellEditor(new CTreeCellEditor(this, new CTreeCellRenderer()));
-        controller.updateTree((p)->updateUI());
+        controller.updateTree((p) -> updateUI());
 
         init();
     }

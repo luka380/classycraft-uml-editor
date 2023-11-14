@@ -8,7 +8,7 @@ public class CTreeImp implements CTree {
     public CTreeView view;
 
     public CTreeImp(CTreeItem item) {
-        if(item == null)
+        if (item == null)
             item = new CTreeItem(new ProjectExplorer("Project Explorer"));
         this.model = new CTreeModel(item);
         this.view = new CTreeView(model, null);
@@ -27,7 +27,7 @@ public class CTreeImp implements CTree {
     @Override
     public CTreeItem getSelectedNode() {
         TreePath p = view.getSelectionModel().getSelectionPath();
-        if(p == null)
+        if (p == null)
             return null;
         return (CTreeItem) p.getLastPathComponent();
     }
