@@ -6,9 +6,10 @@ import ClassyCrafT.gui.swing.controller.Utils;
 
 import java.util.Date;
 
-public abstract class AbstractCustomException extends RuntimeException{
+public abstract class AbstractCustomException extends RuntimeException {
 
     AbstractMessageGenerator<Message> mg = Utils.getMessageGenerator();
+
     public AbstractCustomException() {
         super();
         mg.publish(new Message(Message.Type.ERROR, "Unknown error", new Date()));

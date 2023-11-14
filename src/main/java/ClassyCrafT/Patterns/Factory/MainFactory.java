@@ -2,14 +2,6 @@ package ClassyCrafT.Patterns.Factory;
 
 public class MainFactory {
 
-    public enum Type {
-        PACKAGE,
-        DIAGRAM,
-        PROJECT,
-        FOLDER,
-        FILE
-    }
-
     public AbstractCJTreeNodeFactory getFactory(Type type) {
         switch (type) {
             case PACKAGE:
@@ -24,5 +16,13 @@ public class MainFactory {
                 return new FileFactory();
         }
         return null;
+    }
+
+    public enum Type {
+        PACKAGE,
+        DIAGRAM,
+        PROJECT,
+        FOLDER,
+        FILE
     }
 }

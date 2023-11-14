@@ -8,10 +8,10 @@ import java.awt.*;
 
 public class CTreeCellRenderer extends DefaultTreeCellRenderer {
 
+    private final Color textSelectionColor = Color.BLUE;
     protected boolean selected;
     protected boolean hasFocus;
     private boolean isDropCell;
-    private final Color textSelectionColor = Color.BLUE;
 
     @Override
     public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {

@@ -7,21 +7,22 @@ public class CTreeImp implements CTree {
     public CTreeModel model;
     public CTreeView view;
 
-    public CTreeImp(CTreeItem item) {
-        if (item == null)
-            item = new CTreeItem(new ProjectExplorer("Project Explorer"));
-        this.model = new CTreeModel(item);
-        this.view = new CTreeView(model, null);
+    public CTreeImp() {
     }
 
     @Override
     public CTreeView generateTree(ProjectExplorer projectExplorer) {
+        if (projectExplorer == null)
+            projectExplorer = new ProjectExplorer("Project Explorer");
+
+        CTreeItem item = new CTreeItem(projectExplorer);
+        this.model = new CTreeModel(item);
+        this.view = new CTreeView(model, null);
         return this.view;
     }
 
     @Override
     public void addChild(CTreeItem parent) {
-
     }
 
     @Override

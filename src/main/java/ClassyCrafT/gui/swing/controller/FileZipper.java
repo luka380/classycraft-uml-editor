@@ -12,10 +12,11 @@ import java.util.zip.ZipOutputStream;
  * @author Luka Savic
  * @version 1.0
  * Please see {@link <a href="https://github.com/luka380/FileZipper.git">...</a>}
- *
+ * <p>
  * This class uses java.util.* and java.io.* to access the file system.
  * Used for creating zipped files and unzipping them, reformating .extension for zipped file
  * and opening zipped files with specified .extension
+ * </p>
  */
 public class FileZipper {
 
@@ -31,16 +32,17 @@ public class FileZipper {
 
     /**
      * <p>
-     *     Zip method makes zipped file with specified extension, parameter file must be a directory
-     *     in order for Zip method to work, the zip file that will be created will be named with the name of the folder + extension global variable
-     *     and will be stored alongside folder to be zipped.
+     * Zip method makes zipped file with specified extension, parameter file must be a directory
+     * in order for Zip method to work, the zip file that will be created will be named with the name of the folder + extension global variable
+     * and will be stored alongside folder to be zipped.
      * </p>
+     *
      * @param file java.io.File with location to folder which should be zipped, parameter can't be a file, parameter must be a Directory.
      *             Global variable extension will be applied at the end of folder name before creation.
      * @since 1.0
      */
     public void Zip(File file) {
-        if(!file.isDirectory())
+        if (!file.isDirectory())
             return;
 
         String path = file.getAbsolutePath();
@@ -55,10 +57,11 @@ public class FileZipper {
 
     /**
      * <p>
-     *     UnZip method takes zipped file with specified extension, parameter file must be zipped file with extension matching extension global variable
-     *     in order for UnZip method to work, the unzipped folder that will be created will be named with the name of the zipped file - extension global variable
-     *     and will be stored alongside file to be unzipped.
+     * UnZip method takes zipped file with specified extension, parameter file must be zipped file with extension matching extension global variable
+     * in order for UnZip method to work, the unzipped folder that will be created will be named with the name of the zipped file - extension global variable
+     * and will be stored alongside file to be unzipped.
      * </p>
+     *
      * @param file java.io.File with location to zipped file which should be unzipped, parameter can't be a directory, parameter must be a file with matching extension as the extension global variable.
      *             Global variable extension will be stripped at the end of zipped file name before creation.
      * @since 1.0

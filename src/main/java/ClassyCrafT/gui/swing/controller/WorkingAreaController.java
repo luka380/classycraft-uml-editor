@@ -23,9 +23,8 @@ import java.util.List;
 import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
 
 public class WorkingAreaController {
-    private final CObservableListModel<Tab> tabs;
     private static CObservableModel<CTreeModel> treeModel = null;
-
+    private final CObservableListModel<Tab> tabs;
     public CTreeItem selected = null;
     public MouseEvent mouseEvent = null;
 

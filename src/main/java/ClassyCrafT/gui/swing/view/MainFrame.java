@@ -15,6 +15,14 @@ public class MainFrame extends JFrame {
     private MainFrame() {
     }
 
+    public static MainFrame getInstance() {
+        if (instance == null) {
+            instance = new MainFrame();
+            instance.initialize();
+        }
+        return instance;
+    }
+
     private void initialize() {
         Toolkit kit = Toolkit.getDefaultToolkit();
         Dimension screenSize = kit.getScreenSize();
@@ -37,13 +45,5 @@ public class MainFrame extends JFrame {
 
         ApplicationFramework.workingAreaView = workingAreaView;
         add(workingAreaView, BorderLayout.WEST);
-    }
-
-    public static MainFrame getInstance() {
-        if (instance == null) {
-            instance = new MainFrame();
-            instance.initialize();
-        }
-        return instance;
     }
 }

@@ -1,10 +1,7 @@
 package ClassyCrafT.gui.swing.view;
 
 import ClassyCrafT.Patterns.Subscriber_Publisher.TransferObject;
-import ClassyCrafT.Project_Explorer.CTreeImp;
-import ClassyCrafT.Project_Explorer.CTreeItem;
-import ClassyCrafT.Project_Explorer.CTreeModel;
-import ClassyCrafT.Project_Explorer.CTreeView;
+import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
@@ -20,12 +17,14 @@ import java.awt.event.ComponentListener;
 
 public class WorkingAreaView extends JSplitPane {
 
+    //TODO add JLabel to display creator name
+
     public final WorkingAreaController controller;
     private final CObservableListModel<Tab> tabs;
     private final CObservableModel<CTreeModel> treeModel;
     protected WorkingAreaView thisView = this;
-    protected CTreeImp cTreeImp = new CTreeImp(null);
-    protected CTreeView projectExplorerView = cTreeImp.generateTree(null);
+    protected CTreeImp cTreeImp = new CTreeImp();
+    protected CTreeView projectExplorerView = cTreeImp.generateTree(new ProjectExplorer("Project explorer"));
     protected JScrollPane treeScroll = new JScrollPane(projectExplorerView);
     protected JTabbedPane tabbedPane = new JTabbedPane();
 

@@ -5,6 +5,7 @@ import ClassyCrafT.gui.swing.model.GenericModels.Pair;
 import javax.swing.*;
 
 public class Tab extends Pair<String, JPanel> {
+
     public Tab(String tabName, JPanel panel) {
         super(tabName, panel);
     }

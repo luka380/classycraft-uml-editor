@@ -46,33 +46,6 @@ public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>
         publish(new TransferObject<>(this, TransferObject.Event.ObjectRemoved, tabs));
     }
 
-
-    private static class CEnumeration<V> implements Enumeration<V> {
-
-        private final V[] array;
-        private int index;
-        private final int size;
-
-        public CEnumeration(List<V> list) {
-            if (list == null)
-                throw new IllegalArgumentException();
-
-            size = list.size();
-            array = (V[]) Arrays.copyOf(list.toArray(), size);
-            index = 0;
-        }
-
-        @Override
-        public boolean hasMoreElements() {
-            return index < size;
-        }
-
-        @Override
-        public V nextElement() {
-            return array[index++];
-        }
-    }
-
     @Override
     public void updateAll(TransferObject<T> passable) {
         switch (passable.getE()) {
@@ -115,6 +88,32 @@ public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>
 
         void objectRemoved(TransferObject<T> obj);
 
+    }
+
+    private static class CEnumeration<V> implements Enumeration<V> {
+
+        private final V[] array;
+        private final int size;
+        private int index;
+
+        public CEnumeration(List<V> list) {
+            if (list == null)
+                throw new IllegalArgumentException();
+
+            size = list.size();
+            array = (V[]) Arrays.copyOf(list.toArray(), size);
+            index = 0;
+        }
+
+        @Override
+        public boolean hasMoreElements() {
+            return index < size;
+        }
+
+        @Override
+        public V nextElement() {
+            return array[index++];
+        }
     }
 
     public static abstract class CListModelSubscriberAdapter<T> implements CListModelSubscriber<T> {

@@ -39,6 +39,7 @@ public class Utils {
     public static void publishNameAlreadyUsed() {
         Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "The name is already in use", new Date()));
     }
+
     public static ImageIcon getImage(String location) {
         URL ImageURL = Utils.class.getResource(location);
 
@@ -118,13 +119,13 @@ public class Utils {
         }
     }
 
-    public static Dimension getDimensionForPercentage(JComponent parent, double percentage){
-        if(parent == null)
+    public static Dimension getDimensionForPercentage(JComponent parent, double percentage) {
+        if (parent == null)
             return null;
 
         int width = parent.getWidth();
         int height = parent.getHeight();
 
-        return new Dimension((int) Math.ceil(width*percentage), height);
+        return new Dimension((int) Math.ceil(width * percentage), height);
     }
 }
