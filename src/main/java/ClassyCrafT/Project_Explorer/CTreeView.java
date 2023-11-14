@@ -1,7 +1,7 @@
 package ClassyCrafT.Project_Explorer;
 
 import ClassyCrafT.gui.swing.controller.CTreeCellEditor;
-import ClassyCrafT.gui.swing.controller.CTreeViewController;
+import ClassyCrafT.gui.swing.controller.CTreeController;
 
 import javax.swing.*;
 import javax.swing.tree.TreePath;
@@ -10,12 +10,12 @@ import java.awt.event.MouseEvent;
 
 public class CTreeView extends JTree {
 
-    private CTreeViewController controller;
+    private CTreeController controller;
 
-    public CTreeView(CTreeModel model, CTreeViewController viewController) {
+    public CTreeView(CTreeModel model, CTreeController viewController) {
         super(new CTreeModel(new CTreeItem(new CPackage("root"))));
         if (viewController == null)
-            controller = new CTreeViewController(this);
+            controller = new CTreeController(this);
         this.setModel(model);
         this.setCellRenderer(new CTreeCellRenderer());
         this.showsRootHandles = false;

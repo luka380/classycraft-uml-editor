@@ -13,13 +13,12 @@ import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public class CTreeViewController {
+public class CTreeController {
 
     private Consumer<Void> updateT;
-
     private CTreeView view;
 
-    public CTreeViewController(CTreeView view) {
+    public CTreeController(CTreeView view) {
         this.view = view;
     }
 
@@ -71,15 +70,6 @@ public class CTreeViewController {
 
         }
 
-        JMenuItem item = new JMenuItem("Refresh");
-//        item.addActionListener(new AbstractAction() {
-//            @Override
-//            public void actionPerformed(ActionEvent e) {
-//                editor.discover();
-//            }
-//        });
-        menu.add(item);
-
         return menu;
     }
 
@@ -89,7 +79,6 @@ public class CTreeViewController {
             node.add(child);
             CTreeNode childNode = child.getNode();
             CTreeNodeComposite parent = (CTreeNodeComposite) node.getNode();
-//                editor.createFile(childNode);
             parent.addChild(childNode);
             view.expandPath(new TreePath(node.getPath()));
             updateT.accept(null);
@@ -108,8 +97,6 @@ public class CTreeViewController {
                 parent.remove(node);
                 CTreeNode nodi = node.getNode();
                 ((CTreeNodeComposite) (parent.getNode())).removeChild(nodi);
-//                File file = node.file;
-//                editor.deleteFile(file);
                 MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
                 if (er == null)
                     return;
