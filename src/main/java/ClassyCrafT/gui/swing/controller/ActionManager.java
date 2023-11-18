@@ -2,12 +2,11 @@ package ClassyCrafT.gui.swing.controller;
 
 import ClassyCrafT.Logger.Message;
 
-import javax.swing.*;
 import java.util.Date;
 
 public class ActionManager {
 
-    public static <T extends AbstractAction> T getAction(ActionType type) {
+    public static <T extends AbstractCAction> T getAction(ActionType type) {
         try {
             switch (type) {
                 case AboutAction:

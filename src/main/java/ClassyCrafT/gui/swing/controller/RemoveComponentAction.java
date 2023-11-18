@@ -6,12 +6,10 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
-public class RemoveComponentAction extends AbstractAction {
+public class RemoveComponentAction extends AbstractCAction {
     public RemoveComponentAction() {
-        Icon icon = Utils.getAndScale("/images/trash.png", 30, 30);
-
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F1, ActionEvent.ALT_MASK));
-        putValue(SMALL_ICON, icon);
+        putValue(SMALL_ICON, loadIcon("/images/trash.png"));
         putValue(NAME, "Remove");
         putValue(SHORT_DESCRIPTION, "Remove component");
     }

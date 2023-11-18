@@ -10,13 +10,12 @@ import java.awt.event.KeyEvent;
 
 import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
 
-public class EditCreatorAction extends AbstractAction {
+public class EditCreatorAction extends AbstractCAction {
 
     public EditCreatorAction() {
-        Icon icon = Utils.getAndScale("/images/creatoredit.png", 30, 30);
 
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F7, ActionEvent.ALT_MASK));
-        putValue(SMALL_ICON, icon);
+        putValue(SMALL_ICON, loadIcon("/images/creatoredit.png"));
         putValue(NAME, "Edit creator name");
         putValue(SHORT_DESCRIPTION, "Edit creator name");
     }

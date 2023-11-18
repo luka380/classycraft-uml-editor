@@ -9,13 +9,11 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
-public class AboutAction extends AbstractAction {
+public class AboutAction extends AbstractCAction {
 
     public AboutAction() {
-        Icon icon = Utils.getAndScale("/images/about.png", 30, 30);
-
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F4, ActionEvent.ALT_MASK));
-        putValue(SMALL_ICON, icon);
+        putValue(SMALL_ICON, loadIcon("/images/about.png"));
         putValue(NAME, "About");
         putValue(SHORT_DESCRIPTION, "About");
     }

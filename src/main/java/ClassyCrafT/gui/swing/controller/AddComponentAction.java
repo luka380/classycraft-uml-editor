@@ -6,13 +6,11 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
-public class AddComponentAction extends AbstractAction {
+public class AddComponentAction extends AbstractCAction {
 
     public AddComponentAction() {
-        Icon icon = Utils.getAndScale("/images/more.png", 30, 30);
-
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F2, ActionEvent.ALT_MASK));
-        putValue(SMALL_ICON, icon);
+        putValue(SMALL_ICON, loadIcon("/images/more.png"));
         putValue(NAME, "Add");
         putValue(SHORT_DESCRIPTION, "Add component");
     }

@@ -7,13 +7,11 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.Date;
 
-public class ExitAction extends AbstractAction {
+public class ExitAction extends AbstractCAction {
 
     public ExitAction() {
-        Icon icon = Utils.getAndScale("/images/exit.png", 30, 30);
-
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F4, ActionEvent.ALT_MASK));
-        putValue(SMALL_ICON, icon);
+        putValue(SMALL_ICON, loadIcon("/images/exit.png"));
         putValue(NAME, "Exit");
         putValue(SHORT_DESCRIPTION, "Exit");
     }
