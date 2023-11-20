@@ -15,7 +15,7 @@ public class CTreeView extends JTree {
     public CTreeView(CTreeModel model, CTreeController viewController) {
         super(new CTreeModel(new CTreeItem(new CPackage("root"))));
         if (viewController == null)
-            controller = new CTreeController(this);
+            controller = new CTreeController();
         this.setModel(model);
         this.setCellRenderer(new CTreeCellRenderer());
         this.showsRootHandles = false;

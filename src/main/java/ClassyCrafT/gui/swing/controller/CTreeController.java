@@ -16,10 +16,8 @@ import java.util.function.Supplier;
 public class CTreeController {
 
     private Consumer<Void> updateT;
-    private CTreeView view;
 
-    public CTreeController(CTreeView view) {
-        this.view = view;
+    public CTreeController() {
     }
 
     JMenuItem getJMenuItem(String text, CTreeItem parentNode, Supplier<CTreeItem> childNode, boolean mode) {
@@ -80,7 +78,7 @@ public class CTreeController {
             CTreeNode childNode = child.getNode();
             CTreeNodeComposite parent = (CTreeNodeComposite) node.getNode();
             parent.addChild(childNode);
-            view.expandPath(new TreePath(node.getPath()));
+            ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(node.getPath()));
             updateT.accept(null);
 
             MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
@@ -120,7 +118,7 @@ public class CTreeController {
             public void treeCollapsed(TreeExpansionEvent event) {
                 CTreeView view = (CTreeView) event.getSource();
                 CTreeItem item = (CTreeItem) event.getPath().getLastPathComponent();
-                view.expandPath(new TreePath(item.getPath()));
+                ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(item.getPath()));
             }
         };
     }
