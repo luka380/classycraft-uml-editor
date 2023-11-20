@@ -74,6 +74,10 @@ public class CTreeController {
     private ActionListener getAddNodeActionListener(CTreeItem node, Supplier<CTreeItem> newNode) {
         return e -> {
             CTreeItem child = newNode.get();
+            if(child == null || child.getNode() == null) {
+                Utils.publishActionImpossible();
+                return;
+            }
             node.add(child);
             CTreeNode childNode = child.getNode();
             CTreeNodeComposite parent = (CTreeNodeComposite) node.getNode();
