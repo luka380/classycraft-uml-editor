@@ -12,7 +12,7 @@ public class CDiagram extends CTreeNodeComposite implements CJTreeNodeInt {
         if (!(obj instanceof CDiagram))
             return false;
 
-        if(!this.children.equals(((CDiagram) obj).children))
+        if (!this.children.equals(((CDiagram) obj).children))
             return false;
 
         return this.name.equals(((CDiagram) obj).name);

@@ -1,38 +1,39 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Patterns.Subscriber_Publisher.TransferObject;
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
+import ClassyCrafT.gui.swing.controller.ProjectController;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
-import ClassyCrafT.gui.swing.model.GenericModels.Pair;
-import ClassyCrafT.gui.swing.model.Tab;
+import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
+import lombok.Getter;
 
 import javax.swing.*;
-
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 
 public class WorkingAreaView extends JSplitPane {
 
     public final WorkingAreaController controller;
-    private final CObservableModel<CTreeModel> treeModel;
+    public final CObModel<CTreeModel> treeModel;
+    private final CObModel<CTreeNodeComposite> selectedPP;
+    @Getter
     protected CTreeImp cTreeImp = new CTreeImp();
     protected CTreeView projectExplorerView = cTreeImp.generateTree(new ProjectExplorer("Project explorer"));
     protected JScrollPane treeScroll = new JScrollPane(projectExplorerView);
     protected ProjectView projectView;
+    private CTreeItem item;
 
-    protected CObservableModel<CProject> selectedProject;
-    protected CObservableModel<Tab> selectedTab;
-
-    public WorkingAreaView(CObservableListModel<Tab> tabs, CObservableModel<CTreeModel> treeModel) {
-        projectView = new ProjectView(tabs, strings);
+    public WorkingAreaView(WorkingAreaController controller, CObModel<CTreeModel> treeModel, CObModel<CTreeNodeComposite> selectedPP) {
+        super();
+        this.controller = controller;
+        this.selectedPP = selectedPP;
         this.treeModel = treeModel;
+        treeModel.setObject(cTreeImp.model);
 
-        this.controller = new WorkingAreaController(tabs, treeModel, strings);
-
-        projectView.setPreferredSize(Utils.getDimensionForPercentage(this, 0.7));
-        treeScroll.setPreferredSize(Utils.getDimensionForPercentage(this, 0.3));
+        CObModel<DiagramView> selected = new CObModel<>(null);
+        ProjectController projectController = new ProjectController(selectedPP, selected);
+        projectView = new ProjectView(projectController, selectedPP, this.treeModel);
 
         this.setLeftComponent(treeScroll);
         this.setRightComponent(projectView);
@@ -48,22 +49,35 @@ public class WorkingAreaView extends JSplitPane {
 
     private void initComponents() {
         projectExplorerView.addMouseListener(new DoubleClickAction((p) -> {
-            p.setSource(cTreeImp.getSelectedNode());
-            controller.branch2Tapped(p);
+            if(cTreeImp.getSelectedNode().getNode() instanceof CProject || cTreeImp.getSelectedNode().getNode() instanceof CPackage)
+                item = cTreeImp.getSelectedNode();
+            controller.branch2Tapped(cTreeImp.getSelectedNode());
         }));
 
         projectExplorerView.addTreeSelectionListener((e) -> controller.setSelected((CTreeItem) projectExplorerView.getLastSelectedPathComponent()));
 
-        treeModel.addSubscriber(new CObservableModel.CModelSubscriberAdapter<>() {
+        cTreeImp.model.addTreeModelListener(new TreeModelListener() {
             @Override
-            public void update(TransferObject<CTreeModel> obj) {
-                projectExplorerView.updateUI();
+            public void treeNodesChanged(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+
+            @Override
+            public void treeNodesInserted(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+
+            @Override
+            public void treeNodesRemoved(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+
+            @Override
+            public void treeStructureChanged(TreeModelEvent e) {
+                controller.branch2Tapped(item);
             }
         });
-    }
 
-    //Getters and setters
-    public CTreeImp getcTreeImp() {
-        return cTreeImp;
+        treeModel.addSubscriber(obj -> controller.branch2Tapped(item));
     }
 }

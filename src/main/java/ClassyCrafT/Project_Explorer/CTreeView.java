@@ -14,8 +14,9 @@ public class CTreeView extends JTree {
 
     public CTreeView(CTreeModel model, CTreeController viewController) {
         super(new CTreeModel(new CTreeItem(new CPackage("root"))));
-        if (viewController == null)
-            controller = new CTreeController();
+
+        controller = new CTreeController(model);
+        //TODO in notifications dont work you need to managed replacing model and updating controller model
         this.setModel(model);
         this.setCellRenderer(new CTreeCellRenderer());
         this.showsRootHandles = false;

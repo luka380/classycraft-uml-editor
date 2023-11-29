@@ -22,7 +22,7 @@ public class EditCreatorAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        CTreeItem selected = ApplicationFramework.workingAreaView.controller.selected;
+        CTreeItem selected = ApplicationFramework.workingAreaView.getCTreeImp().getSelectedNode();
         if (selected == null || selected.getNode() == null || !(selected.getNode() instanceof CProject)) {
             publishActionImpossible();
             return;
@@ -33,5 +33,6 @@ public class EditCreatorAction extends AbstractCAction {
             return;
 
         ((CProject) selected.getNode()).projectCreator = string;
+        ApplicationFramework.workingAreaView.treeModel.getObject().nodeChanged(selected);
     }
 }

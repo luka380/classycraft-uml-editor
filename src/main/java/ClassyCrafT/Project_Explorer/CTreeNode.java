@@ -11,8 +11,6 @@ public abstract class CTreeNode {
 
     protected String name;
 
-    protected File file;
-
     protected CTreeNode parent;
 
     public CTreeNode(String name) {
@@ -21,6 +19,6 @@ public abstract class CTreeNode {
 
     @Override
     public boolean equals(Object obj) {
-        return super.equals(obj);//TODO
+        return super.equals(obj);
     }
 }

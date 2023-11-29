@@ -4,98 +4,66 @@ import ClassyCrafT.Logger.Message;
 import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
+import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
-import ClassyCrafT.gui.swing.model.Tab;
-import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
-import javax.swing.*;
-import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.Enumeration;
 import java.util.List;
 
 import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
 
 public class WorkingAreaController {
-    private static CObservableModel<CTreeModel> treeModel = null;
-    private final CObservableListModel<Tab> tabs;
-    private final CObservableModel<Pair<String, String>> strings;
-    public CTreeItem selected = null;
-    public MouseEvent mouseEvent = null;
+    private final CObModel<CTreeModel> treeModel;
+    private final CObModel<CTreeItem> selectedItem;
+    private final CObModel<CTreeNodeComposite> selectedPP;
 
-    public WorkingAreaController(CObservableListModel<Tab> tabs, CObservableModel<CTreeModel> treeModel, CObservableModel<Pair<String, String>> strings) {
-        this.strings = strings;
-        this.tabs = tabs;
-        WorkingAreaController.treeModel = treeModel;
+    public WorkingAreaController(CObModel<CTreeModel> treeModel, CObModel<CTreeItem> selectedItem, CObModel<CTreeNodeComposite> selectedPP) {
+        this.treeModel = treeModel;
+        this.selectedItem = selectedItem;
+        this.selectedPP = selectedPP;
     }
 
-    public void branch2Tapped(MouseEvent e) {
-        List<Tab> list = new ArrayList<>();
-        CTreeItem item = (CTreeItem) e.getSource();
-
-        int index = treeModel.getObject().getIndexOfChild(item.getParent(), item);
-        if (index == -1) {
-            tabs.setTabCons(new ArrayList<>());
-            strings.setObject(new Pair<>(null, null));
+    public void branch2Tapped(CTreeItem item) {
+        if(item == null)
+            return;
+        if (!treeModel.getObject().exists(item)) {
+            selectedPP.setObject(null);
             return;
         }
 
-        if (item.getNode() == null || !(item.getNode() instanceof CTreeNodeComposite) || !(item.getNode() instanceof CProject || item.getNode() instanceof CPackage)) {
-            if(!(item.getNode() instanceof CDiagram))
-                publishActionImpossible();
-            return;
-        }
-
-        CTreeNode node = item.getNode();
-        for (CTreeNode nodes : ((CTreeNodeComposite) node).getChildren()) {
-            if (nodes instanceof CDiagram)
-                list.add(new Tab(nodes.getName(), new DiagramView()));
-        }
-        tabs.setTabCons(list);
-        if(node instanceof CProject)
-            strings.setObject(new Pair<>(node.getName(), ((CProject) node).projectCreator));
-        if(node instanceof CPackage)
-            strings.setObject(new Pair<>(node.getName(), null));
-        mouseEvent = e;
+        if (item.getNode() != null && item.getNode() instanceof CProject || item.getNode() instanceof CPackage) {
+            selectedPP.setObject((CTreeNodeComposite) item.getNode());
+        } else
+            publishActionImpossible();
     }
 
     public void setSelected(CTreeItem node) {
-        this.selected = node;
+        this.selectedItem.setObject(node);
     }
 
     public void removeAction(ActionEvent e) {
-        CTreeItem selectedNode = selected;
+        CTreeItem selectedNode = selectedItem.getObject();
 
         if (selectedNode == null || selectedNode.getNode() instanceof ProjectExplorer) {
             publishActionImpossible();
             return;
         }
 
-        CTreeItem parent = (CTreeItem) selectedNode.getParent();
-        parent.remove(selectedNode);
-        removeSubChildren(selectedNode);
-        ((CTreeNodeComposite) parent.getNode()).removeChild(selectedNode.getNode());
+        treeModel.getObject().removeNodeFromParent(selectedNode);
+        selectedItem.setObject(null);
 
         Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child removed", new Date());
         Utils.getMessageGenerator().publish(message);
-
-        selected = null;
-        treeModel.setObject(treeModel.getObject());
-        if (mouseEvent != null)
-            branch2Tapped(mouseEvent);
     }
 
     public void addAction(ActionEvent e) {
-        CTreeItem parent = selected;
+        CTreeItem parent = selectedItem.getObject();
 
-        if (selected == null || parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {
+        if (selectedItem.getObject() == null || parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {
             publishActionImpossible();
             return;
         }
@@ -109,10 +77,8 @@ public class WorkingAreaController {
             SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), item, this::get);
         } else if (parent instanceof CProject) {
             SwitchOptionPane.showSwitch(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE), item, this::get);
-        } else if (parent instanceof CFolder) {
-            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), item, this::get);
         } else if (parent instanceof ProjectExplorer) {
-            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT, MainFactory.Type.FILE, MainFactory.Type.FOLDER), item, this::get);
+            SwitchOptionPane.showSwitch(List.of(MainFactory.Type.PROJECT), item, this::get);
         }
     }
 
@@ -137,34 +103,11 @@ public class WorkingAreaController {
         }
 
         CTreeItem child = new CTreeItem(node);
-        ((CTreeNodeComposite) item.getNode()).addChild(node);
-        item.add(child);
-
-        treeModel.setObject(treeModel.getObject());
-        ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(item.getPath()));
+        treeModel.getObject().insertNodeInto(child, item);
+        ApplicationFramework.workingAreaView.getCTreeImp().view.expandPath(new TreePath(item.getPath()));
 
 
         Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child added", new Date());
         Utils.getMessageGenerator().publish(message);
-
-        if (mouseEvent != null)
-            branch2Tapped(mouseEvent);
-    }
-
-    private void removeSubChildren(CTreeItem bigParent) {
-        if (bigParent.isLeaf())
-            return;
-
-        Enumeration<TreeNode> enumr = bigParent.children();
-        while (enumr.hasMoreElements()) {
-            CTreeItem item = (CTreeItem) enumr.nextElement();
-            removeSubChildren(item);
-            try {
-                item.removeAllChildren();
-                ((CTreeNodeComposite) item.getNode()).children.clear();
-            } catch (Exception e) {
-                //TO do future update
-            }
-        }
     }
 }

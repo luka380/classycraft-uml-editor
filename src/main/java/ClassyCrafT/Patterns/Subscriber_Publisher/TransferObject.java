@@ -22,6 +22,7 @@ public class TransferObject<T> {
         ObjectRemoved,
         ObjectAdded,
         ObjectCleaned,
-        ObjectCleanAdded
+        ObjectCleanAdded,
+        ObjectChanged
     }
 }

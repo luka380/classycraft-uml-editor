@@ -9,11 +9,11 @@ import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.List;
 
-public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>, CObservableListModel.CListModelSubscriber<T>> {
+public class CObList<T> extends AbstractPublisher<TransferObject<T>, CObList.CListModelSubscriber<T>> {
 
     private List<T> tabCons;
 
-    public CObservableListModel() {
+    public CObList() {
         this.tabCons = new ArrayList<>();
     }
 

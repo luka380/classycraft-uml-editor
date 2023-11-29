@@ -10,10 +10,6 @@ public class MainFactory {
                 return new DiagramFactory();
             case PROJECT:
                 return new ProjectFactory();
-            case FOLDER:
-                return new FolderFactory();
-            case FILE:
-                return new FileFactory();
         }
         return null;
     }
@@ -21,8 +17,6 @@ public class MainFactory {
     public enum Type {
         PACKAGE,
         DIAGRAM,
-        PROJECT,
-        FOLDER,
-        FILE
+        PROJECT
     }
 }

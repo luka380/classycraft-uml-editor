@@ -2,17 +2,15 @@ package ClassyCrafT.gui.swing.view;
 
 import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.Patterns.Subscriber_Publisher.TransferObject;
-import ClassyCrafT.Project_Explorer.CDiagram;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.ElementPainter;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DiagramView extends JPanel implements Subscriber<TransferObject<DiagramElement>>{
+public class DiagramView extends JPanel implements Subscriber<TransferObject<DiagramElement>> {
 
     List<ElementPainter> painters;
     List<DiagramElement> elements;

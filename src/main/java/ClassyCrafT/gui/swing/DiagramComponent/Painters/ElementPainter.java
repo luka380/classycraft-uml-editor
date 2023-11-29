@@ -8,11 +8,11 @@ public abstract class ElementPainter {
     public ElementPainter() {
     }
 
-    public void paint (Graphics2D g, DiagramElement element){
+    public void paint(Graphics2D g, DiagramElement element) {
 
     }
 
-    public void elementAt (){
+    public void elementAt() {
 
     }
 }

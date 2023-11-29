@@ -4,7 +4,7 @@ import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 
 import java.awt.*;
 
-public class InterClassPainter extends ElementPainter{
+public class InterClassPainter extends ElementPainter {
 
     private Shape shape;
 

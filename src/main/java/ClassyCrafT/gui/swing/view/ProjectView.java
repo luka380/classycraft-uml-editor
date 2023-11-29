@@ -1,34 +1,33 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Patterns.Subscriber_Publisher.TransferObject;
-import ClassyCrafT.Project_Explorer.CProject;
-import ClassyCrafT.gui.swing.controller.PackageController;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
-import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
-import ClassyCrafT.gui.swing.model.GenericModels.Pair;
+import ClassyCrafT.Project_Explorer.CTreeModel;
+import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
+import ClassyCrafT.gui.swing.controller.ProjectController;
+import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Tab;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class ProjectView extends JPanel {
-
-
+    private final CObModel<CTreeNodeComposite> selectedPP;
+    private final CObModel<CTreeModel> treeModel;
+    private final ProjectController controller;
     protected JLabel projectName = new JLabel();
     protected JLabel creatorName = new JLabel();
     protected JTabbedPane tabbedPane = new JTabbedPane();
-    public final CObservableListModel<Tab> tabs;
-    public final CObservableModel<Pair<String, String>> strings;
 
-    public final PackageController controller;
-
-    public ProjectView(CObservableListModel<Tab> tabs, CObservableModel<Pair<String, String>> strings, CObservableModel<CProject> selectedProject) {
+    public ProjectView(ProjectController controller, CObModel<CTreeNodeComposite> selectedPP, CObModel<CTreeModel> treeModel) {
         super();
-        this.strings = strings;
-        this.tabs = tabs;
-        controller = new PackageController();
+        this.controller = controller;
+        this.selectedPP = selectedPP;
+        this.treeModel = treeModel;
 
         BoxLayout ly = new BoxLayout(this, BoxLayout.Y_AXIS);
         this.setLayout(ly);
+
+        projectName.setAlignmentX(Component.CENTER_ALIGNMENT);
+        creatorName.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         this.add(projectName);
         this.add(creatorName);
@@ -38,27 +37,13 @@ public class ProjectView extends JPanel {
     }
 
     private void initComponents() {
-        tabs.addSubscriber(new CObservableListModel.CListModelSubscriberAdapter<>() {
-            @Override
-            public void update(TransferObject<Tab> obj) {
-                tabbedPane.removeAll();
-                obj.getChange().forEach((p) -> tabbedPane.add(p.getLeft(), p.getRight()));
+        selectedPP.addSubscriber(obj -> {
+            tabbedPane.removeAll();
+            projectName.setText(controller.getProjectName());
+            creatorName.setText(controller.getProjectCreator());
+            for (Tab tab : controller.getTabs()) {
+                tabbedPane.add(tab.getTabName(), tab.getTabPanel());
             }
         });
-
-        strings.addSubscriber(new CObservableModel.CModelSubscriberAdapter<>() {
-            @Override
-            public void objectSet(TransferObject<Pair<String, String>> obj) {
-                if(obj.getChange().get(0).getLeft() == null && obj.getChange().get(0).getRight() == null) {
-                    projectName.setText(null);
-                    creatorName.setText(null);
-                    return;
-                }
-                projectName.setText("Project name : " + obj.getChange().get(0).getLeft());
-                creatorName.setText("Project creator : " + obj.getChange().get(0).getRight());
-            }
-        });
-
-        tabbedPane.addChangeListener(e -> controller.selectedTab = new Tab(tabbedPane.getTitleAt(tabbedPane.getSelectedIndex() == -1 ? 0 : tabbedPane.getSelectedIndex()), (DiagramView) tabbedPane.getSelectedComponent()));
     }
 }

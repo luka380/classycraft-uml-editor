@@ -21,7 +21,7 @@ public class EditAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        CTreeItem selected = ApplicationFramework.workingAreaView.controller.selected;
+        CTreeItem selected = ApplicationFramework.workingAreaView.getCTreeImp().getSelectedNode();
         if (selected == null || selected.getNode() == null || selected.getNode() instanceof ProjectExplorer) {
             publishActionImpossible();
             return;
@@ -33,11 +33,7 @@ public class EditAction extends AbstractCAction {
             return;
         }
 
-        selected.setName(string);
-        selected.getNode().setName(string);
-        if (ApplicationFramework.workingAreaView.controller.mouseEvent != null)
-            ApplicationFramework.workingAreaView.controller.branch2Tapped(ApplicationFramework.workingAreaView.controller.mouseEvent);
-        ApplicationFramework.workingAreaView.getcTreeImp().view.updateUI();
+        ApplicationFramework.workingAreaView.treeModel.getObject().setName(selected, string);
     }
 
 }

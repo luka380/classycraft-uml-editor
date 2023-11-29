@@ -1,5 +1,7 @@
 package ClassyCrafT.Project_Explorer;
 
+import ClassyCrafT.gui.swing.controller.CTreeController;
+
 import javax.swing.tree.TreePath;
 
 public class CTreeImp implements CTree {
@@ -17,7 +19,7 @@ public class CTreeImp implements CTree {
 
         CTreeItem item = new CTreeItem(projectExplorer);
         this.model = new CTreeModel(item);
-        this.view = new CTreeView(model, null);
+        this.view = new CTreeView(model, new CTreeController(model));
         return this.view;
     }
 

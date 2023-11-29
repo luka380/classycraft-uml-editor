@@ -58,10 +58,6 @@ public class CTreeCellRenderer extends DefaultTreeCellRenderer {
             icon = Utils.getAndScale("/images/box.png", size, size);
         } else if (node instanceof CProject) {
             icon = Utils.getAndScale("/images/project.png", size, size);
-        } else if (node instanceof CFolder) {
-            icon = Utils.getAndScale("/images/folder.png", size, size);
-        } else if (node instanceof CFile) {
-            icon = Utils.getAndScale("/images/file.png", size, size);
         }
 
         if (!tree.isEnabled()) {

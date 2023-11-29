@@ -9,15 +9,16 @@ import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeExpansionListener;
 import javax.swing.tree.TreePath;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class CTreeController {
 
     private Consumer<Void> updateT;
+    private final CTreeModel model;
 
-    public CTreeController() {
+    public CTreeController(CTreeModel model) {
+        this.model = model;
     }
 
     JMenuItem getJMenuItem(String text, CTreeItem parentNode, Supplier<CTreeItem> childNode, boolean mode) {
@@ -49,23 +50,11 @@ public class CTreeController {
             menu.add(getJMenuItem("Add Package", node, () -> new CTreeItem((CPackage) factory.getFactory(MainFactory.Type.PACKAGE).create()), true));
             menu.add(getJMenuItem("Delete Project", node, null, false));
 
-        } else if (((CTreeItem) treeNode).getNode() instanceof CFolder) {
-            menu.add(getJMenuItem("Add Project", node, () -> new CTreeItem((CProject) factory.getFactory(MainFactory.Type.PROJECT).create()), true));
-            menu.add(getJMenuItem("Add File", node, () -> new CTreeItem((CFile) factory.getFactory(MainFactory.Type.FILE).create()), true));
-            menu.add(getJMenuItem("Add Folder", node, () -> new CTreeItem((CFolder) factory.getFactory(MainFactory.Type.FOLDER).create()), true));
-            menu.add(getJMenuItem("Delete Folder", node, null, false));
-
-        } else if (((CTreeItem) treeNode).getNode() instanceof CFile) {
-            menu.add(getJMenuItem("Delete File", node, null, false));
-
         } else if (((CTreeItem) treeNode).getNode() instanceof CDiagram) {
             menu.add(getJMenuItem("Delete Diagram", node, null, false));
 
         } else if (((CTreeItem) treeNode).getNode() instanceof ProjectExplorer) {
             menu.add(getJMenuItem("Add Project", node, () -> new CTreeItem((CProject) factory.getFactory(MainFactory.Type.PROJECT).create()), true));
-            menu.add(getJMenuItem("Add File", node, () -> new CTreeItem((CFile) factory.getFactory(MainFactory.Type.FILE).create()), true));
-            menu.add(getJMenuItem("Add Folder", node, () -> new CTreeItem((CFolder) factory.getFactory(MainFactory.Type.FOLDER).create()), true));
-
         }
 
         return menu;
@@ -74,35 +63,20 @@ public class CTreeController {
     private ActionListener getAddNodeActionListener(CTreeItem node, Supplier<CTreeItem> newNode) {
         return e -> {
             CTreeItem child = newNode.get();
-            if(child == null || child.getNode() == null) {
+            if (child == null || child.getNode() == null) {
                 Utils.publishActionImpossible();
                 return;
             }
-            node.add(child);
-            CTreeNode childNode = child.getNode();
-            CTreeNodeComposite parent = (CTreeNodeComposite) node.getNode();
-            parent.addChild(childNode);
-            ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(node.getPath()));
+            model.insertNodeInto(child, node, node.getChildCount());
+            ApplicationFramework.workingAreaView.getCTreeImp().view.expandPath(new TreePath(node.getPath()));
             updateT.accept(null);
-
-            MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
-            if (er == null)
-                return;
-            ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
         };
     }
 
     private ActionListener getDeleteNodeActionListener(CTreeItem node) {
         return e -> {
             if (node != null) {
-                CTreeItem parent = (CTreeItem) node.getParent();
-                parent.remove(node);
-                CTreeNode nodi = node.getNode();
-                ((CTreeNodeComposite) (parent.getNode())).removeChild(nodi);
-                MouseEvent er = ApplicationFramework.workingAreaView.controller.mouseEvent;
-                if (er == null)
-                    return;
-                ApplicationFramework.workingAreaView.controller.branch2Tapped(er);
+                model.removeNodeFromParent(node);
             }
             updateT.accept(null);
         };
@@ -120,9 +94,8 @@ public class CTreeController {
 
             @Override
             public void treeCollapsed(TreeExpansionEvent event) {
-                CTreeView view = (CTreeView) event.getSource();
                 CTreeItem item = (CTreeItem) event.getPath().getLastPathComponent();
-                ApplicationFramework.workingAreaView.getcTreeImp().view.expandPath(new TreePath(item.getPath()));
+                ApplicationFramework.workingAreaView.getCTreeImp().view.expandPath(new TreePath(item.getPath()));
             }
         };
     }
