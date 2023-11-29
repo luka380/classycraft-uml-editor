@@ -8,6 +8,7 @@ import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
 import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
 import ClassyCrafT.gui.swing.model.Tab;
+import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.*;
@@ -25,10 +26,12 @@ import static ClassyCrafT.gui.swing.controller.Utils.publishActionImpossible;
 public class WorkingAreaController {
     private static CObservableModel<CTreeModel> treeModel = null;
     private final CObservableListModel<Tab> tabs;
+    private final CObservableModel<Pair<String, String>> strings;
     public CTreeItem selected = null;
     public MouseEvent mouseEvent = null;
 
-    public WorkingAreaController(CObservableListModel<Tab> tabs, CObservableModel<CTreeModel> treeModel) {
+    public WorkingAreaController(CObservableListModel<Tab> tabs, CObservableModel<CTreeModel> treeModel, CObservableModel<Pair<String, String>> strings) {
+        this.strings = strings;
         this.tabs = tabs;
         WorkingAreaController.treeModel = treeModel;
     }
@@ -40,20 +43,26 @@ public class WorkingAreaController {
         int index = treeModel.getObject().getIndexOfChild(item.getParent(), item);
         if (index == -1) {
             tabs.setTabCons(new ArrayList<>());
+            strings.setObject(new Pair<>(null, null));
             return;
         }
 
-        if (item.getNode() == null || !(item.getNode() instanceof CTreeNodeComposite)) {
-            publishActionImpossible();
+        if (item.getNode() == null || !(item.getNode() instanceof CTreeNodeComposite) || !(item.getNode() instanceof CProject || item.getNode() instanceof CPackage)) {
+            if(!(item.getNode() instanceof CDiagram))
+                publishActionImpossible();
             return;
         }
 
         CTreeNode node = item.getNode();
         for (CTreeNode nodes : ((CTreeNodeComposite) node).getChildren()) {
             if (nodes instanceof CDiagram)
-                list.add(new Tab(nodes.getName(), new JPanel()));
+                list.add(new Tab(nodes.getName(), new DiagramView()));
         }
         tabs.setTabCons(list);
+        if(node instanceof CProject)
+            strings.setObject(new Pair<>(node.getName(), ((CProject) node).projectCreator));
+        if(node instanceof CPackage)
+            strings.setObject(new Pair<>(node.getName(), null));
         mouseEvent = e;
     }
 

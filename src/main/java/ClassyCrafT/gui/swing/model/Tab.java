@@ -1,12 +1,13 @@
 package ClassyCrafT.gui.swing.model;
 
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
+import ClassyCrafT.gui.swing.view.DiagramView;
 
 import javax.swing.*;
 
-public class Tab extends Pair<String, JPanel> {
+public class Tab extends Pair<String, DiagramView> {
 
-    public Tab(String tabName, JPanel panel) {
+    public Tab(String tabName, DiagramView panel) {
         super(tabName, panel);
     }
 

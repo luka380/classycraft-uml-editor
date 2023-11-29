@@ -35,6 +35,8 @@ public class EditAction extends AbstractCAction {
 
         selected.setName(string);
         selected.getNode().setName(string);
+        if (ApplicationFramework.workingAreaView.controller.mouseEvent != null)
+            ApplicationFramework.workingAreaView.controller.branch2Tapped(ApplicationFramework.workingAreaView.controller.mouseEvent);
         ApplicationFramework.workingAreaView.getcTreeImp().view.updateUI();
     }
 

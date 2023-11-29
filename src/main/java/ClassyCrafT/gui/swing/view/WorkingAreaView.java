@@ -7,43 +7,39 @@ import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.GenericModels.CObservableListModel;
 import ClassyCrafT.gui.swing.model.GenericModels.CObservableModel;
+import ClassyCrafT.gui.swing.model.GenericModels.Pair;
 import ClassyCrafT.gui.swing.model.Tab;
 
 import javax.swing.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
 
 
 public class WorkingAreaView extends JSplitPane {
 
-    //TODO add JLabel to display creator name
-
     public final WorkingAreaController controller;
-    private final CObservableListModel<Tab> tabs;
     private final CObservableModel<CTreeModel> treeModel;
-    protected WorkingAreaView thisView = this;
     protected CTreeImp cTreeImp = new CTreeImp();
     protected CTreeView projectExplorerView = cTreeImp.generateTree(new ProjectExplorer("Project explorer"));
     protected JScrollPane treeScroll = new JScrollPane(projectExplorerView);
-    protected JTabbedPane tabbedPane = new JTabbedPane();
+    protected ProjectView projectView;
+
+    protected CObservableModel<CProject> selectedProject;
+    protected CObservableModel<Tab> selectedTab;
 
     public WorkingAreaView(CObservableListModel<Tab> tabs, CObservableModel<CTreeModel> treeModel) {
-        this.tabs = tabs;
+        projectView = new ProjectView(tabs, strings);
         this.treeModel = treeModel;
 
-        this.controller = new WorkingAreaController(tabs, treeModel);
+        this.controller = new WorkingAreaController(tabs, treeModel, strings);
 
-        tabbedPane.setPreferredSize(Utils.getDimensionForPercentage(this, 0.7));
+        projectView.setPreferredSize(Utils.getDimensionForPercentage(this, 0.7));
         treeScroll.setPreferredSize(Utils.getDimensionForPercentage(this, 0.3));
 
         this.setLeftComponent(treeScroll);
-        this.setRightComponent(tabbedPane);
+        this.setRightComponent(projectView);
         this.setOneTouchExpandable(true);
         this.setOrientation(JSplitPane.HORIZONTAL_SPLIT);
         this.setResizeWeight(0.2);
         this.setPreferredSize(Utils.getDimensionForPercentage((JComponent) this.getParent(), 1));
-        this.addComponentListener(getComponentListener());
 
         initComponents();
     }
@@ -58,35 +54,12 @@ public class WorkingAreaView extends JSplitPane {
 
         projectExplorerView.addTreeSelectionListener((e) -> controller.setSelected((CTreeItem) projectExplorerView.getLastSelectedPathComponent()));
 
-        tabs.addSubscriber(new CObservableListModel.CListModelSubscriberAdapter<>() {
-            @Override
-            public void update(TransferObject<Tab> obj) {
-                tabbedPane.removeAll();
-                obj.getChange().forEach((p) -> tabbedPane.add(p.getLeft(), p.getRight()));
-            }
-        });
-
         treeModel.addSubscriber(new CObservableModel.CModelSubscriberAdapter<>() {
             @Override
             public void update(TransferObject<CTreeModel> obj) {
                 projectExplorerView.updateUI();
             }
         });
-    }
-
-    protected ComponentListener getComponentListener() {
-        return new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent e) {
-                thisView.setPreferredSize(Utils.getDimensionForPercentage((JComponent) thisView.getParent(), 1));
-                tabbedPane.setPreferredSize(Utils.getDimensionForPercentage(thisView, 0.3));
-                treeScroll.setPreferredSize(Utils.getDimensionForPercentage(thisView, 0.7));
-
-                thisView.setMinimumSize(Utils.getDimensionForPercentage((JComponent) thisView.getParent(), 1));
-                tabbedPane.setMinimumSize(Utils.getDimensionForPercentage(thisView, 0.1));
-                treeScroll.setMinimumSize(Utils.getDimensionForPercentage(thisView, 0.1));
-            }
-        };
     }
 
     //Getters and setters

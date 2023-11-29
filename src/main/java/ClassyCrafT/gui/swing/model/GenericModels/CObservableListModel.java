@@ -46,6 +46,13 @@ public class CObservableListModel<T> extends AbstractPublisher<TransferObject<T>
         publish(new TransferObject<>(this, TransferObject.Event.ObjectRemoved, tabs));
     }
 
+    public void replaceTab(T oldTab, T newTab) {
+        this.tabCons.remove(oldTab);
+        this.tabCons.add(newTab);
+        publish(new TransferObject<>(this, TransferObject.Event.ObjectRemoved, List.of(oldTab)));
+        publish(new TransferObject<>(this, TransferObject.Event.ObjectAdded, List.of(newTab)));
+    }
+
     @Override
     public void updateAll(TransferObject<T> passable) {
         switch (passable.getE()) {
