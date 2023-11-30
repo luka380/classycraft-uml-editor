@@ -49,7 +49,7 @@ public class WorkingAreaView extends JSplitPane {
 
     private void initComponents() {
         projectExplorerView.addMouseListener(new DoubleClickAction((p) -> {
-            if(cTreeImp.getSelectedNode().getNode() instanceof CProject || cTreeImp.getSelectedNode().getNode() instanceof CPackage)
+            if (cTreeImp.getSelectedNode().getNode() instanceof CProject || cTreeImp.getSelectedNode().getNode() instanceof CPackage)
                 item = cTreeImp.getSelectedNode();
             controller.branch2Tapped(cTreeImp.getSelectedNode());
         }));

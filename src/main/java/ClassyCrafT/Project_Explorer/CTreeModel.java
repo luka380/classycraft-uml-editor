@@ -5,7 +5,6 @@ import ClassyCrafT.gui.swing.controller.Utils;
 
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.MutableTreeNode;
-import javax.swing.tree.TreeNode;
 import java.util.Date;
 
 public class CTreeModel extends DefaultTreeModel {
@@ -16,8 +15,8 @@ public class CTreeModel extends DefaultTreeModel {
 
     @Override
     public void insertNodeInto(MutableTreeNode newChild, MutableTreeNode parent, int index) {
-        CTreeItem parentItem = (CTreeItem)parent;
-        CTreeItem childItem = (CTreeItem)newChild;
+        CTreeItem parentItem = (CTreeItem) parent;
+        CTreeItem childItem = (CTreeItem) newChild;
 
         CTreeNodeComposite parentNode = (CTreeNodeComposite) parentItem.getNode();
         CTreeNode childNode = childItem.getNode();
@@ -28,8 +27,8 @@ public class CTreeModel extends DefaultTreeModel {
 
     @Override
     public void removeNodeFromParent(MutableTreeNode node) {
-        CTreeItem childItem = (CTreeItem)node;
-        CTreeItem parentItem = (CTreeItem)childItem.getParent();
+        CTreeItem childItem = (CTreeItem) node;
+        CTreeItem parentItem = (CTreeItem) childItem.getParent();
         CTreeNodeComposite parentNode = (CTreeNodeComposite) parentItem.getNode();
         CTreeNode childNode = childItem.getNode();
         parentNode.removeChild(childNode);
@@ -40,7 +39,7 @@ public class CTreeModel extends DefaultTreeModel {
         Utils.getMessageGenerator().publish(message);
     }
 
-    public void insertNodeInto(CTreeItem newChild, CTreeItem parent){
+    public void insertNodeInto(CTreeItem newChild, CTreeItem parent) {
         insertNodeInto(newChild, parent, parent.getChildCount());
     }
 
@@ -48,13 +47,13 @@ public class CTreeModel extends DefaultTreeModel {
         removeNodeFromParent((MutableTreeNode) node);
     }
 
-    public void setName(CTreeItem itemNode, String name){
+    public void setName(CTreeItem itemNode, String name) {
         itemNode.setName(name);
         itemNode.getNode().setName(name);
         nodeChanged(itemNode);
     }
 
-    public boolean exists(CTreeItem node){
-        return ((CTreeItem)root).isNodeDescendant(node);
+    public boolean exists(CTreeItem node) {
+        return ((CTreeItem) root).isNodeDescendant(node);
     }
 }

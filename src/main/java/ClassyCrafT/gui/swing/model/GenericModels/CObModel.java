@@ -15,10 +15,6 @@ public class CObModel<T> extends AbstractPublisher<TransferObject<T>, CObModel.C
         this.object = object;
     }
 
-    protected CObModel() {
-        this.object = null;
-    }
-
     public void setObject(T object) {
         this.object = object;
         publish(new TransferObject<>(this, TransferObject.Event.ObjectCleanAdded, object != null ? List.of(object) : null));

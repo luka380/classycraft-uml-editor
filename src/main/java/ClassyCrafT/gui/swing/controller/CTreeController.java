@@ -14,8 +14,8 @@ import java.util.function.Supplier;
 
 public class CTreeController {
 
-    private Consumer<Void> updateT;
     private final CTreeModel model;
+    private Consumer<Void> updateT;
 
     public CTreeController(CTreeModel model) {
         this.model = model;

@@ -29,22 +29,21 @@ public class CTreeItem extends DefaultMutableTreeNode {
     public void add(MutableTreeNode newChild) {
         super.add(newChild);
 
-        CTreeItem childItem = (CTreeItem)newChild;
+        CTreeItem childItem = (CTreeItem) newChild;
 
         CTreeNode childNode = childItem.getNode();
-        ((CTreeNodeComposite)node).addChild(childNode);
+        ((CTreeNodeComposite) node).addChild(childNode);
     }
-
 
 
     @Override
     public void remove(MutableTreeNode child) {
         super.remove(child);
 
-        CTreeItem childItem = (CTreeItem)child;
+        CTreeItem childItem = (CTreeItem) child;
 
         CTreeNode childNode = childItem.getNode();
-        ((CTreeNodeComposite)node).removeChild(childNode);
+        ((CTreeNodeComposite) node).removeChild(childNode);
 
         Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child added", new Date());
         Utils.getMessageGenerator().publish(message);

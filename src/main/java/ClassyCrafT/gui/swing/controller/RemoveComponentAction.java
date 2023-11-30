@@ -16,6 +16,6 @@ public class RemoveComponentAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        ApplicationFramework.workingAreaView.controller.removeAction(e);
+        ApplicationFramework.workingAreaView.controller.removeAction();
     }
 }

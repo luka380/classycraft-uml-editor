@@ -22,9 +22,9 @@ public class CTreeCellRenderer extends DefaultTreeCellRenderer {
         this.selected = selected;
         setText(stringValue);
 
-        int size = 25;
+        int size = 32;
 
-        Color fg = Color.YELLOW;
+        Color fg;
         isDropCell = false;
 
         JTree.DropLocation dropLocation = tree.getDropLocation();
@@ -58,6 +58,8 @@ public class CTreeCellRenderer extends DefaultTreeCellRenderer {
             icon = Utils.getAndScale("/images/box.png", size, size);
         } else if (node instanceof CProject) {
             icon = Utils.getAndScale("/images/project.png", size, size);
+        } else if (node instanceof ProjectExplorer) {
+            icon = Utils.getAndScale("/images/folder.png", size, size);
         }
 
         if (!tree.isEnabled()) {

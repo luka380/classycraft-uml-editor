@@ -22,13 +22,13 @@ public class ProjectController {
     }
 
     public String getProjectName() {
-        if(selectedPP.getObject() == null)
+        if (selectedPP.getObject() == null)
             return null;
         return "PROJECT/PACKAGE name: " + selectedPP.getObject().getName();
     }
 
     public String getProjectCreator() {
-        if(selectedPP.getObject() == null)
+        if (selectedPP.getObject() == null)
             return null;
         if (selectedPP.getObject() instanceof CProject)
             return "PROJECT creator: " + ((CProject) selectedPP.getObject()).projectCreator;
@@ -36,11 +36,11 @@ public class ProjectController {
     }
 
     public List<Tab> getTabs() {
-        if(selectedPP.getObject() == null)
+        if (selectedPP.getObject() == null)
             return new ArrayList<>();
         List<Tab> tabs = new ArrayList<>();
         for (CTreeNode node : selectedPP.getObject().children) {
-            if(node instanceof CDiagram)
+            if (node instanceof CDiagram)
                 tabs.add(new Tab(node.getName(), new DiagramView()));
         }
         return tabs;

@@ -17,6 +17,6 @@ public class AddComponentAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        ApplicationFramework.workingAreaView.controller.addAction(e);
+        ApplicationFramework.workingAreaView.controller.addAction();
     }
 }

@@ -10,7 +10,6 @@ import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.tree.TreePath;
 import java.awt.event.ActionEvent;
-import java.awt.event.MouseEvent;
 import java.util.Date;
 import java.util.List;
 
@@ -28,7 +27,7 @@ public class WorkingAreaController {
     }
 
     public void branch2Tapped(CTreeItem item) {
-        if(item == null)
+        if (item == null)
             return;
         if (!treeModel.getObject().exists(item)) {
             selectedPP.setObject(null);
@@ -45,7 +44,7 @@ public class WorkingAreaController {
         this.selectedItem.setObject(node);
     }
 
-    public void removeAction(ActionEvent e) {
+    public void removeAction() {
         CTreeItem selectedNode = selectedItem.getObject();
 
         if (selectedNode == null || selectedNode.getNode() instanceof ProjectExplorer) {
@@ -60,7 +59,7 @@ public class WorkingAreaController {
         Utils.getMessageGenerator().publish(message);
     }
 
-    public void addAction(ActionEvent e) {
+    public void addAction() {
         CTreeItem parent = selectedItem.getObject();
 
         if (selectedItem.getObject() == null || parent.getNode() == null || !(parent.getNode() instanceof CTreeNodeComposite)) {

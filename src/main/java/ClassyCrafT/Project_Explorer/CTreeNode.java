@@ -3,8 +3,6 @@ package ClassyCrafT.Project_Explorer;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.File;
-
 @Getter
 @Setter
 public abstract class CTreeNode {

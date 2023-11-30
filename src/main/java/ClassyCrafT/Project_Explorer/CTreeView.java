@@ -10,13 +10,12 @@ import java.awt.event.MouseEvent;
 
 public class CTreeView extends JTree {
 
-    private CTreeController controller;
+    private final CTreeController controller;
 
     public CTreeView(CTreeModel model, CTreeController viewController) {
         super(new CTreeModel(new CTreeItem(new CPackage("root"))));
 
-        controller = new CTreeController(model);
-        //TODO in notifications dont work you need to managed replacing model and updating controller model
+        controller = viewController;
         this.setModel(model);
         this.setCellRenderer(new CTreeCellRenderer());
         this.showsRootHandles = false;
