@@ -1,0 +1,18 @@
+package ClassyCrafT.gui.swing.view;
+
+import ClassyCrafT.gui.swing.controller.StateActionManager;
+
+import javax.swing.*;
+
+public class CustomToolBox extends JToolBar {
+
+    public CustomToolBox() {
+        super(HORIZONTAL);
+        setFloatable(false);
+
+        add(StateActionManager.getAction(StateActionManager.ActionType.AddClass));
+        add(StateActionManager.getAction(StateActionManager.ActionType.AddContent));
+        add(StateActionManager.getAction(StateActionManager.ActionType.Selection));
+        add(StateActionManager.getAction(StateActionManager.ActionType.Delete));
+    }
+}

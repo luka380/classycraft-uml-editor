@@ -9,7 +9,6 @@ import ClassyCrafT.gui.swing.model.GenericModels.Pair;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.tree.TreePath;
-import java.awt.event.ActionEvent;
 import java.util.Date;
 import java.util.List;
 

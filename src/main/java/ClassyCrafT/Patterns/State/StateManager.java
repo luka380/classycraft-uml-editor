@@ -1,4 +1,62 @@
 package ClassyCrafT.Patterns.State;
 
+import ClassyCrafT.Patterns.State.States.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.awt.event.MouseEvent;
+
 public class StateManager {
+
+    private final AddClassState addClassState;
+    private final AddConnectionState addConnectionState;
+    private final AddContentState addContentState;
+    private final DeleteState deleteState;
+    private final SelectionState selectionState;
+
+
+    @Getter
+    @Setter
+    protected State currentState;
+
+    public StateManager() {
+        addClassState = new AddClassState();
+        addConnectionState = new AddConnectionState();
+        addContentState = new AddContentState();
+        deleteState = new DeleteState();
+        selectionState = new SelectionState();
+    }
+
+    public void setState(StateManager.States state) {
+        switch (state) {
+            case ClassState:
+                currentState = addClassState;
+                break;
+            case ConnectionState:
+                currentState = addConnectionState;
+                break;
+            case ContentState:
+                currentState = addContentState;
+                break;
+            case DeleteState:
+                currentState = deleteState;
+                break;
+            case SelectionState:
+                currentState = selectionState;
+                break;
+            case EditState:
+                //TODO ADD EDIT
+                break;
+        }
+    }
+
+    public enum States {
+        ClassState,
+        ConnectionState,
+        ContentState,
+        DeleteState,
+        SelectionState,
+        EditState
+    }
+
 }

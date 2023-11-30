@@ -1,33 +1,26 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.Logger.Message;
-
-import java.util.Date;
+import ClassyCrafT.gui.swing.controller.buttonsMainToolBox.*;
 
 public class ActionManager {
 
-    public static <T extends AbstractCAction> T getAction(ActionType type) {
-        try {
-            switch (type) {
-                case AboutAction:
-                    return (T) new AboutAction();
-                case ExitAction:
-                    return (T) new ExitAction();
-                case AddComponentAction:
-                    return (T) new AddComponentAction();
-                case RemoveComponentAction:
-                    return (T) new RemoveComponentAction();
-                case EditAction:
-                    return (T) new EditAction();
-                case EditCreatorAction:
-                    return (T) new EditCreatorAction();
-                default:
-                    return null;
-            }
-        } catch (Exception e) {
-            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Kastovanje nije moguce", new Date()));
+    public static AbstractCAction getAction(ActionType type) {
+        switch (type) {
+            case AboutAction:
+                return new AboutAction();
+            case ExitAction:
+                return new ExitAction();
+            case AddComponentAction:
+                return new AddComponentAction();
+            case RemoveComponentAction:
+                return new RemoveComponentAction();
+            case EditAction:
+                return new EditAction();
+            case EditCreatorAction:
+                return new EditCreatorAction();
+            default:
+                return null;
         }
-        return null;
     }
 
     public enum ActionType {

@@ -1,4 +1,4 @@
-package ClassyCrafT.gui.swing.view.CustomComponents;
+package ClassyCrafT.gui.swing.view;
 
 import javax.swing.*;
 

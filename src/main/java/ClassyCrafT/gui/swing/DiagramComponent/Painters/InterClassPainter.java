@@ -1,20 +1,35 @@
 package ClassyCrafT.gui.swing.DiagramComponent.Painters;
 
-import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.InterClass;
 
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 
-public class InterClassPainter extends ElementPainter {
+public class InterClassPainter implements ElementPainter {
 
-    private Shape shape;
+    protected final int curveX = 40;
+    protected final int curveY = 40;
+    protected Shape shape;
 
-    @Override
-    public void paint(Graphics2D g, DiagramElement element) {
-        super.paint(g, element);
+    protected InterClass model;
+
+    public InterClassPainter(InterClass model) {
+        this.model = model;
     }
 
     @Override
-    public void elementAt() {
-        super.elementAt();
+    public void paint(Graphics2D g) {
+        Point point = model.getPosition();
+        Dimension dimension = model.getSize();
+
+        RoundRectangle2D rr = new RoundRectangle2D.Double(point.getX(), point.getY(), dimension.width, dimension.height, curveX, curveY);
+
+        g.setColor(Color.BLACK);
+        g.draw(rr);
+    }
+
+    @Override
+    public void elementAt(Point point) {
+        shape.contains(point);
     }
 }

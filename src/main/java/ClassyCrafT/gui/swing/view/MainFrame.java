@@ -49,5 +49,9 @@ public class MainFrame extends JFrame {
 
         ApplicationFramework.workingAreaView = workingAreaView;
         add(workingAreaView, BorderLayout.CENTER);
+
+        ApplicationFramework.selectedItem = selectedItem;
+        ApplicationFramework.selectedPP = selectedPP;
+        ApplicationFramework.treeModel = treeModel;
     }
 }
