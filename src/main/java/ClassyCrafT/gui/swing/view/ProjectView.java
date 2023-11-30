@@ -1,8 +1,10 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.Patterns.State.StateManager;
 import ClassyCrafT.Project_Explorer.CTreeModel;
 import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.controller.ProjectController;
+import ClassyCrafT.gui.swing.controller.FrameworkMouseListener;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Tab;
 
@@ -16,6 +18,8 @@ public class ProjectView extends JPanel {
     protected JLabel projectName = new JLabel();
     protected JLabel creatorName = new JLabel();
     protected JTabbedPane tabbedPane = new JTabbedPane();
+    protected CustomToolBox customToolBox = new CustomToolBox();
+    public static StateManager stateManager = new StateManager();
 
     public ProjectView(ProjectController controller, CObModel<CTreeNodeComposite> selectedPP, CObModel<CTreeModel> treeModel) {
         super();
@@ -28,9 +32,11 @@ public class ProjectView extends JPanel {
 
         projectName.setAlignmentX(Component.CENTER_ALIGNMENT);
         creatorName.setAlignmentX(Component.CENTER_ALIGNMENT);
+        customToolBox.setAlignmentX(Component.RIGHT_ALIGNMENT);
 
         this.add(projectName);
         this.add(creatorName);
+        this.add(customToolBox);
         this.add(tabbedPane);
 
         initComponents();
@@ -42,7 +48,11 @@ public class ProjectView extends JPanel {
             projectName.setText(controller.getProjectName());
             creatorName.setText(controller.getProjectCreator());
             for (Tab tab : controller.getTabs()) {
-                tabbedPane.add(tab.getTabName(), tab.getTabPanel());
+                DiagramView dv = new DiagramView(tab.getTabPanel());
+                FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
+                dv.addMouseListener(mouseListener);
+                dv.addMouseMotionListener(mouseListener);
+                tabbedPane.add(tab.getTabName(), dv);
             }
         });
     }

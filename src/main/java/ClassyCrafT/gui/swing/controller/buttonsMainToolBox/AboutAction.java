@@ -1,5 +1,6 @@
-package ClassyCrafT.gui.swing.controller;
+package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
+import ClassyCrafT.gui.swing.controller.AbstractCAction;
 import ClassyCrafT.gui.swing.view.AboutUsView;
 import ClassyCrafT.gui.swing.view.MainFrame;
 

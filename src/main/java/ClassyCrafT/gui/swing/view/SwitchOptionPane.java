@@ -3,7 +3,6 @@ package ClassyCrafT.gui.swing.view;
 import ClassyCrafT.Patterns.Factory.MainFactory;
 import ClassyCrafT.Project_Explorer.CTreeItem;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
-import ClassyCrafT.gui.swing.view.CustomComponents.CustomRadioButton;
 
 import javax.swing.*;
 import java.awt.*;

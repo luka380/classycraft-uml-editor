@@ -41,7 +41,7 @@ public class ProjectController {
         List<Tab> tabs = new ArrayList<>();
         for (CTreeNode node : selectedPP.getObject().children) {
             if (node instanceof CDiagram)
-                tabs.add(new Tab(node.getName(), new DiagramView()));
+                tabs.add(new Tab(node.getName(), (CDiagram)node));
         }
         return tabs;
     }

@@ -1,6 +1,8 @@
-package ClassyCrafT.gui.swing.controller;
+package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
 import ClassyCrafT.Logger.Message;
+import ClassyCrafT.gui.swing.controller.AbstractCAction;
+import ClassyCrafT.gui.swing.controller.Utils;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
