@@ -30,9 +30,9 @@ public class ProjectView extends JPanel {
         BoxLayout ly = new BoxLayout(this, BoxLayout.Y_AXIS);
         this.setLayout(ly);
 
-        customToolBox.setAlignmentX(Component.RIGHT_ALIGNMENT);
         projectName.setAlignmentX(Component.CENTER_ALIGNMENT);
         creatorName.setAlignmentX(Component.CENTER_ALIGNMENT);
+        customToolBox.setAlignmentX(Component.RIGHT_ALIGNMENT);
 
         this.add(projectName);
         this.add(creatorName);
@@ -48,7 +48,11 @@ public class ProjectView extends JPanel {
             projectName.setText(controller.getProjectName());
             creatorName.setText(controller.getProjectCreator());
             for (Tab tab : controller.getTabs()) {
-                tabbedPane.add(tab.getTabName(), new DiagramView(tab.getTabPanel()));
+                DiagramView dv = new DiagramView(tab.getTabPanel());
+                FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
+                dv.addMouseListener(mouseListener);
+                dv.addMouseMotionListener(mouseListener);
+                tabbedPane.add(tab.getTabName(), dv);
             }
         });
     }

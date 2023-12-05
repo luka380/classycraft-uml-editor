@@ -13,7 +13,8 @@ public class StateManager {
     private final AddContentState addContentState;
     private final DeleteState deleteState;
     private final SelectionState selectionState;
-
+    private final NeutralState neutralState;
+    private final EditState editState;
 
     @Getter
     @Setter
@@ -25,6 +26,10 @@ public class StateManager {
         addContentState = new AddContentState();
         deleteState = new DeleteState();
         selectionState = new SelectionState();
+        neutralState = new NeutralState();
+        editState = new EditState();
+
+        currentState = neutralState;
     }
 
     public void setState(StateManager.States state) {
@@ -45,7 +50,10 @@ public class StateManager {
                 currentState = selectionState;
                 break;
             case EditState:
-                //TODO ADD EDIT
+                currentState = editState;
+                break;
+            case Neutral:
+                currentState = neutralState;
                 break;
         }
     }
@@ -56,7 +64,8 @@ public class StateManager {
         ContentState,
         DeleteState,
         SelectionState,
-        EditState
+        EditState,
+        Neutral
     }
 
 }

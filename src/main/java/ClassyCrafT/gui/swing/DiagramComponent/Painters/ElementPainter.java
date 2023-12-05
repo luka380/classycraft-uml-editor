@@ -1,10 +1,12 @@
 package ClassyCrafT.gui.swing.DiagramComponent.Painters;
 
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
+
 import java.awt.*;
 
 public interface ElementPainter {
 
     void paint(Graphics2D g);
 
-    void elementAt(Point point);
+    DiagramElement elementAt(Point point);
 }

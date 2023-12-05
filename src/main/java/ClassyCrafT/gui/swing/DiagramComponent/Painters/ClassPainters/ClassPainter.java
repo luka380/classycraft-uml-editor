@@ -1,6 +1,7 @@
 package ClassyCrafT.gui.swing.DiagramComponent.Painters.ClassPainters;
 
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.ClassContent;
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Enums.Atribut;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.InterClass;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Klasa;
@@ -51,11 +52,9 @@ public class ClassPainter extends InterClassPainter {
     }
 
     @Override
-    public void elementAt(Point point) {
-        super.elementAt(point);
-    }
-
-    public <T extends ClassContent> void paint(T content) {
-
+    public DiagramElement elementAt(Point point) {
+        if(shape.contains(point))
+            return model;
+        return null;
     }
 }

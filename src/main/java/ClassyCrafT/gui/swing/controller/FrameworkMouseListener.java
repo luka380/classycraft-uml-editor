@@ -13,7 +13,6 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
 
     public FrameworkMouseListener(DiagramView diagramView) {
         this.diagramView = diagramView;
-        this.diagramView.addMouseListener(this);
     }
 
     @Override
@@ -23,12 +22,12 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
 
     @Override
     public void mousePressed(MouseEvent e) {
-        ProjectView.stateManager.getCurrentState().MouseClicked(e);
+        ProjectView.stateManager.getCurrentState().MouseClicked(e, diagramView);
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        ProjectView.stateManager.getCurrentState().MouseReleased(e);
+        ProjectView.stateManager.getCurrentState().MouseReleased(e, diagramView);
     }
 
     @Override
@@ -43,7 +42,7 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
 
     @Override
     public void mouseDragged(MouseEvent e) {
-        ProjectView.stateManager.getCurrentState().MouseDragged(e);
+        ProjectView.stateManager.getCurrentState().MouseDragged(e, diagramView);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package ClassyCrafT.gui.swing.DiagramComponent.Painters;
 
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.InterClass;
 
 import java.awt.*;
@@ -29,7 +30,9 @@ public class InterClassPainter implements ElementPainter {
     }
 
     @Override
-    public void elementAt(Point point) {
-        shape.contains(point);
+    public DiagramElement elementAt(Point point) {
+        if(shape.contains(point))
+            return model;
+        return null;
     }
 }

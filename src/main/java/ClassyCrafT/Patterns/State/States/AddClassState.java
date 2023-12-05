@@ -1,22 +1,36 @@
 package ClassyCrafT.Patterns.State.States;
 
 import ClassyCrafT.Patterns.State.State;
+import ClassyCrafT.Project_Explorer.CTreeItem;
+import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.AccessModifiers;
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.Enums.Atribut;
+import ClassyCrafT.gui.swing.DiagramComponent.Elements.Klasa;
+import ClassyCrafT.gui.swing.DiagramComponent.Painters.ClassPainters.ClassPainter;
+import ClassyCrafT.gui.swing.view.DiagramView;
 
+import java.awt.*;
+import java.awt.desktop.AppForegroundListener;
 import java.awt.event.MouseEvent;
 
 public class AddClassState implements State {
     @Override
-    public void MouseClicked(MouseEvent e) {
+    public void MouseClicked(MouseEvent e, DiagramView diagramView) {
+        Klasa k = new Klasa("klasa1");
+        k.setSize(new Dimension(200, 200));
+        k.setPosition(e.getPoint());
+        k.addContent(new Atribut("atr1", "String", AccessModifiers.PUBLIC, false));
+        CTreeItem parent = ApplicationFramework.treeModel.getObject().findItemEquivalent(diagramView.diagram);
+        ApplicationFramework.treeModel.getObject().insertNodeInto(new CTreeItem(k), parent);
+    }
+
+    @Override
+    public void MouseReleased(MouseEvent e, DiagramView diagramView) {
 
     }
 
     @Override
-    public void MouseReleased(MouseEvent e) {
-
-    }
-
-    @Override
-    public void MouseDragged(MouseEvent e) {
+    public void MouseDragged(MouseEvent e, DiagramView diagramView) {
 
     }
 }
