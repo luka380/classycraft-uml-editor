@@ -12,11 +12,11 @@ public interface State {
 
     void MouseDragged(MouseEvent e, DiagramView diagramView);
 
-    default void nextState(){
+    default void nextState() {
 
     }
 
-    default void previousState(){
+    default void previousState() {
 
     }
 }

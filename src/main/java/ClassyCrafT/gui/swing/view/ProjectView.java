@@ -3,8 +3,8 @@ package ClassyCrafT.gui.swing.view;
 import ClassyCrafT.Patterns.State.StateManager;
 import ClassyCrafT.Project_Explorer.CTreeModel;
 import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
-import ClassyCrafT.gui.swing.controller.ProjectController;
 import ClassyCrafT.gui.swing.controller.FrameworkMouseListener;
+import ClassyCrafT.gui.swing.controller.ProjectController;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Tab;
 
@@ -12,6 +12,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class ProjectView extends JPanel {
+    public static StateManager stateManager = new StateManager();
     private final CObModel<CTreeNodeComposite> selectedPP;
     private final CObModel<CTreeModel> treeModel;
     private final ProjectController controller;
@@ -19,7 +20,6 @@ public class ProjectView extends JPanel {
     protected JLabel creatorName = new JLabel();
     protected JTabbedPane tabbedPane = new JTabbedPane();
     protected CustomToolBox customToolBox = new CustomToolBox();
-    public static StateManager stateManager = new StateManager();
 
     public ProjectView(ProjectController controller, CObModel<CTreeNodeComposite> selectedPP, CObModel<CTreeModel> treeModel) {
         super();

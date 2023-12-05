@@ -13,7 +13,7 @@ public class EnumPainter extends InterClassPainter {
 
     @Override
     public DiagramElement elementAt(Point point) {
-        if(shape.contains(point))
+        if (shape.contains(point))
             return model;
         return null;
     }

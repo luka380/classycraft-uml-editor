@@ -14,7 +14,7 @@ public class DeleteState implements State {
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         DiagramElement el = null;
         for (ElementPainter p : diagramView.painters) {
-            if((el = p.elementAt(e.getPoint())) == null)
+            if ((el = p.elementAt(e.getPoint())) == null)
                 continue;
 
             CTreeItem itemEquivalent = ApplicationFramework.treeModel.getObject().findItemEquivalent(el);

@@ -5,10 +5,8 @@ import ClassyCrafT.gui.swing.controller.Utils;
 
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.MutableTreeNode;
-import javax.swing.tree.TreeNode;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 public class CTreeModel extends DefaultTreeModel {
@@ -61,19 +59,19 @@ public class CTreeModel extends DefaultTreeModel {
         return ((CTreeItem) root).isNodeDescendant(node);
     }
 
-    public CTreeItem findItemEquivalent(CTreeNode node){
+    public CTreeItem findItemEquivalent(CTreeNode node) {
         return search((CTreeItem) root, node);
     }
 
-    public CTreeItem search(CTreeItem item, CTreeNode node){
-        if(item.getNode().equals(node))
+    public CTreeItem search(CTreeItem item, CTreeNode node) {
+        if (item.getNode().equals(node))
             return item;
         List<CTreeItem> l = new ArrayList<>();
-        item.children().asIterator().forEachRemaining((p)-> l.add((CTreeItem) p));
+        item.children().asIterator().forEachRemaining((p) -> l.add((CTreeItem) p));
 
         for (CTreeItem items : l) {
             CTreeItem tempr = search(items, node);
-            if(tempr != null)
+            if (tempr != null)
                 return tempr;
         }
         return null;

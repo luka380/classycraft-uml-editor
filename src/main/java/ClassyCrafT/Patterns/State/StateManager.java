@@ -4,8 +4,6 @@ import ClassyCrafT.Patterns.State.States.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.awt.event.MouseEvent;
-
 public class StateManager {
 
     private final AddClassState addClassState;

@@ -2,7 +2,6 @@ package ClassyCrafT.gui.swing.model;
 
 import ClassyCrafT.Project_Explorer.CDiagram;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
-import ClassyCrafT.gui.swing.view.DiagramView;
 
 public class Tab extends Pair<String, CDiagram> {
 

@@ -1,6 +1,9 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.*;
+import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.AddClassActionState;
+import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.AddContentActionState;
+import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.DeleteActionState;
+import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.SelectActionState;
 
 public class StateActionManager {
 

@@ -6,11 +6,9 @@ import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.AccessModifiers;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Enums.Atribut;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Klasa;
-import ClassyCrafT.gui.swing.DiagramComponent.Painters.ClassPainters.ClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.awt.*;
-import java.awt.desktop.AppForegroundListener;
 import java.awt.event.MouseEvent;
 
 public class AddClassState implements State {

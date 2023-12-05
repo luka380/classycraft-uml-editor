@@ -9,6 +9,7 @@ import java.awt.*;
 public class ConnectionPainter implements ElementPainter {
 
     protected Connection connection;
+
     public ConnectionPainter(Connection connection) {
         this.connection = connection;
     }
