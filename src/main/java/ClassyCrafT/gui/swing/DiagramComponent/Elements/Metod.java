@@ -53,7 +53,7 @@ public class Metod extends ClassContent {
         for (Atribut at : listOfAttributes) {
             result.append(" ").append(at.getType()).append(", ");
         }
-        result.delete(result.length() - 3, result.length() - 1);
+        result.delete(result.length() - 2, result.length() - 1);
         result.append(") : ").append(returnType);
         return result.toString();
     }

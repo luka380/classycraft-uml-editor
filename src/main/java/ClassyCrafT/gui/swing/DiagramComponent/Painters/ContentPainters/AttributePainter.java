@@ -11,6 +11,7 @@ public class AttributePainter extends ContentPainter {
     public void paint(Graphics2D g, ClassContent element, Point p) {
         Atribut attribute = (Atribut) element;
         int iconsize = 15;
+        p.x = p.x + 10;
 
         g.drawImage(Utils.getAndScale("/images/p.png", iconsize, iconsize).getImage(), p.x, p.y, null);
 

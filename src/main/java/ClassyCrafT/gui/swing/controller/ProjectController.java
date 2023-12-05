@@ -14,11 +14,9 @@ import java.util.List;
 public class ProjectController {
 
     private final CObModel<CTreeNodeComposite> selectedPP;
-    private final CObModel<DiagramView> selectedTab;
 
-    public ProjectController(CObModel<CTreeNodeComposite> selectedPP, CObModel<DiagramView> selectedTab) {
+    public ProjectController(CObModel<CTreeNodeComposite> selectedPP) {
         this.selectedPP = selectedPP;
-        this.selectedTab = selectedTab;
     }
 
     public String getProjectName() {

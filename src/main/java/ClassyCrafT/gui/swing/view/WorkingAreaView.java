@@ -31,8 +31,7 @@ public class WorkingAreaView extends JSplitPane {
         this.treeModel = treeModel;
         treeModel.setObject(cTreeImp.model);
 
-        CObModel<DiagramView> selected = new CObModel<>(null);
-        ProjectController projectController = new ProjectController(selectedPP, selected);
+        ProjectController projectController = new ProjectController(selectedPP);
         projectView = new ProjectView(projectController, selectedPP, this.treeModel);
 
         this.setLeftComponent(treeScroll);

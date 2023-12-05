@@ -21,6 +21,7 @@ public class ApplicationFramework implements Subscriber<Message> {
     public static CObModel<CTreeModel> treeModel;
     public static CObModel<CTreeItem> selectedItem;
     public static CObModel<CTreeNodeComposite> selectedPP;
+    public static int selectedt = 0;
     private static ApplicationFramework instance;
 
     private ApplicationFramework() {

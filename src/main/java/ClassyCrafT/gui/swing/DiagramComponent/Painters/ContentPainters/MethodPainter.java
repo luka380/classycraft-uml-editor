@@ -11,6 +11,7 @@ public class MethodPainter extends ContentPainter {
     public void paint(Graphics2D g, ClassContent element, Point p) {
         Metod method = (Metod) element;
         int iconsize = 15;
+        p.x = p.x + 10;
 
         g.drawImage(Utils.getAndScale("/images/m.png", iconsize, iconsize).getImage(), p.x, p.y, null);
 
