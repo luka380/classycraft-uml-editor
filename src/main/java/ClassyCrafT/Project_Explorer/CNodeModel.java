@@ -20,48 +20,23 @@ public class CNodeModel extends AbstractPublisher<CTreeNode, Subscriber<CTreeNod
     public void insertNodeInto(CTreeNode newChild, CTreeNodeComposite parent) {
         parent.addChild(newChild);
         publish(newChild);
+
+        Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child added", new Date());
+        Utils.getMessageGenerator().publish(message);
     }
 
-    public void removeNodeFromParent(MutableTreeNode node) {
-        CTreeItem childItem = (CTreeItem) node;
-        CTreeItem parentItem = (CTreeItem) childItem.getParent();
-        CTreeNodeComposite parentNode = (CTreeNodeComposite) parentItem.getNode();
-        CTreeNode childNode = childItem.getNode();
-        parentNode.removeChild(childNode);
+    public void removeNodeFromParent(CTreeNode node) {
+        CTreeNodeComposite parentNode = (CTreeNodeComposite) node.getParent();
+        parentNode.removeChild(node);
+        publish(node);
 
         Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child removed", new Date());
         Utils.getMessageGenerator().publish(message);
     }
 
-    public void removeNodeFromParent(CTreeItem node) {
-        removeNodeFromParent((MutableTreeNode) node);
-    }
-
-    public void setName(CTreeItem itemNode, String name) {
-        itemNode.setName(name);
-        itemNode.getNode().setName(name);
-        nodeChanged(itemNode);
-    }
-
-    public boolean exists(CTreeItem node) {
-        return ((CTreeItem) root).isNodeDescendant(node);
-    }
-
-    public CTreeItem findItemEquivalent(CTreeNode node) {
-        return search((CTreeItem) root, node);
-    }
-
-    public CTreeItem search(CTreeItem item, CTreeNode node) {
-        if (item.getNode().equals(node))
-            return item;
-        List<CTreeItem> l = new ArrayList<>();
-        item.children().asIterator().forEachRemaining((p) -> l.add((CTreeItem) p));
-
-        for (CTreeItem items : l) {
-            CTreeItem tempr = search(items, node);
-            if (tempr != null)
-                return tempr;
-        }
-        return null;
+    public void setName(CTreeNode node, String name) {
+        node.setName(name);
+        node.setName(name);
+        publish(node);
     }
 }

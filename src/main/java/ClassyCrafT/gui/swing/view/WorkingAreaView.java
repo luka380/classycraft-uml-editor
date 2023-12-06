@@ -39,7 +39,6 @@ public class WorkingAreaView extends JSplitPane {
         this.setOneTouchExpandable(true);
         this.setOrientation(JSplitPane.HORIZONTAL_SPLIT);
         this.setResizeWeight(0.2);
-        this.setPreferredSize(Utils.getDimensionForPercentage((JComponent) this.getParent(), 1));
 
         initComponents();
     }

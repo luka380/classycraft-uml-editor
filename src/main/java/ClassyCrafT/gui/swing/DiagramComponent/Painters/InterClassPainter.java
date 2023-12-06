@@ -12,7 +12,7 @@ public class InterClassPainter implements ElementPainter {
     protected final int curveY = 40;
     protected Shape shape;
 
-    protected InterClass model;
+    public InterClass model;
 
     public InterClassPainter(InterClass model) {
         this.model = model;

@@ -1,9 +1,6 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.AddClassActionState;
-import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.AddContentActionState;
-import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.DeleteActionState;
-import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.SelectActionState;
+import ClassyCrafT.gui.swing.controller.buttonsSideToolBox.*;
 
 public class StateActionManager {
 
@@ -17,6 +14,8 @@ public class StateActionManager {
                 return new AddContentActionState();
             case Selection:
                 return new SelectActionState();
+            case AddConnection:
+                return new AddConnectionActionState();
             default:
                 return null;
         }
@@ -28,6 +27,7 @@ public class StateActionManager {
         AddEnum,
         AddInterface,
         AddContent,
+        AddConnection,
         Selection
     }
 }

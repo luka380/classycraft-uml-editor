@@ -14,8 +14,6 @@ public class CTreeImp implements CTree {
 
     @Override
     public CTreeView generateTree(ProjectExplorer projectExplorer) {
-        if (projectExplorer == null)
-            projectExplorer = new ProjectExplorer("Project Explorer");
 
         CTreeItem item = new CTreeItem(projectExplorer);
         this.model = new CTreeModel(item);
