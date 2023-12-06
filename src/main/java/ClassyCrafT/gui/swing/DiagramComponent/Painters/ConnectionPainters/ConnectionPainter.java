@@ -7,6 +7,7 @@ import ClassyCrafT.gui.swing.controller.PointHelper;
 
 import java.awt.*;
 import java.awt.geom.Line2D;
+import java.awt.geom.Rectangle2D;
 
 public class ConnectionPainter implements ElementPainter {
 
@@ -46,5 +47,12 @@ public class ConnectionPainter implements ElementPainter {
     @Override
     public DiagramElement elementAt(Point point) {
         return shape.contains(point) ? connection : null;
+    }
+
+    @Override
+    public DiagramElement elementAt(Shape s) {
+        if(shape.intersects((Rectangle2D) s))
+            return connection;
+        return null;
     }
 }

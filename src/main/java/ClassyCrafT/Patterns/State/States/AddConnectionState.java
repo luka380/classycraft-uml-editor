@@ -4,9 +4,9 @@ import ClassyCrafT.Patterns.State.State;
 import ClassyCrafT.Project_Explorer.CTreeItem;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Connections.Zavisnost;
-import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.ElementPainter;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.InterClassPainter;
+import ClassyCrafT.gui.swing.DiagramComponent.Painters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.awt.*;
@@ -15,18 +15,21 @@ import java.util.Optional;
 
 public class AddConnectionState implements State {
 
-    Zavisnost z = new Zavisnost("veza1");
+    Zavisnost connection = new Zavisnost("veza1");
     ElementPainter tempPainter;
     boolean wasDragged = false;
 
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
-        Optional<ElementPainter> op = diagramView.painters.stream().filter((p) -> p.elementAt(e.getPoint()) != null).findFirst();
+        Optional<ElementPainter> op = diagramView.painters.stream().
+                filter((p) -> p.elementAt(e.getPoint()) != null).
+                findFirst();
+
+        connection = new Zavisnost("veza1");//TODO INSERT TYPE OF CONNECTION
         if (!op.isPresent())
             return;
-        z = new Zavisnost("veza1");
-        z.from = ((InterClassPainter) (op.get())).model;
+        connection.from = ((InterClassPainter) (op.get())).model;
     }
 
     @Override
@@ -41,15 +44,15 @@ public class AddConnectionState implements State {
         if (!op.isPresent())
             return;
         if (op.get() instanceof InterClassPainter) {
-            z.to = ((InterClassPainter) (op.get())).model;
+            connection.to = ((InterClassPainter) (op.get())).model;
             CTreeItem parent = ApplicationFramework.treeModel.getObject().findItemEquivalent(diagramView.diagram);
-            ApplicationFramework.treeModel.getObject().insertNodeInto(new CTreeItem(z), parent);
+            ApplicationFramework.treeModel.getObject().insertNodeInto(new CTreeItem(connection), parent);
         }
     }
 
     @Override
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
-        if (z.from == null)
+        if (connection.from == null)
             return;
 
         wasDragged = true;
@@ -57,18 +60,8 @@ public class AddConnectionState implements State {
         if (tempPainter != null)
             diagramView.painters.remove(tempPainter);
 
-        Point point = z.from.getPosition();
-        tempPainter = new ElementPainter() {
-            @Override
-            public void paint(Graphics2D g) {
-                g.drawLine(point.x, point.y, e.getX(), e.getY());
-            }
-
-            @Override
-            public DiagramElement elementAt(Point point) {
-                return null;
-            }
-        };
+        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width/2, connection.from.getPosition().y + connection.from.getSize().height/2);
+        tempPainter = new TemporaryPainter(g-> g.drawLine(point.x, point.y, e.getX(), e.getY()));
 
         diagramView.painters.add(tempPainter);
         diagramView.repaint();

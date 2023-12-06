@@ -16,11 +16,11 @@ public class ProjectView extends JPanel {
     private final CObModel<CTreeNodeComposite> selectedPP;
     private final CObModel<CTreeModel> treeModel;
     private final ProjectController controller;
+    private int selectedTab = 0;
     protected JLabel projectName = new JLabel();
     protected JLabel creatorName = new JLabel();
     protected JTabbedPane tabbedPane = new JTabbedPane();
     protected CustomToolBox customToolBox = new CustomToolBox();
-    private int selectedTab = 0;
 
     public ProjectView(ProjectController controller, CObModel<CTreeNodeComposite> selectedPP, CObModel<CTreeModel> treeModel) {
         super();
@@ -50,8 +50,8 @@ public class ProjectView extends JPanel {
             for (Tab tab : controller.getTabs()) {
                 DiagramView dv = new DiagramView(tab.getTabPanel());
                 FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
-                dv.addMouseListener(mouseListener);
-                dv.addMouseMotionListener(mouseListener);
+                dv.panel.addMouseListener(mouseListener);
+                dv.panel.addMouseMotionListener(mouseListener);
                 tabbedPane.add(tab.getTabName(), dv);
             }
             if (selectedTab != -1 && selectedTab < tabbedPane.getTabCount())

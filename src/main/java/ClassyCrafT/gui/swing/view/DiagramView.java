@@ -11,7 +11,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class DiagramView extends JInternalFrame implements Subscriber<TransferObject<CDiagram>> {
+public class DiagramView extends JInternalFrame {
 
     public List<ElementPainter> painters;
     public JPanel panel;
@@ -22,16 +22,6 @@ public class DiagramView extends JInternalFrame implements Subscriber<TransferOb
         painters = diagram.children.stream().map(Mappers::getPainter).collect(Collectors.toList());
         panel = new Framework();
         this.add(panel);
-
-        initComponents();
-    }
-
-    private void initComponents() {
-    }
-
-    @Override
-    public void update(TransferObject<CDiagram> message) {
-        panel.repaint();
     }
 
     private class Framework extends JPanel {

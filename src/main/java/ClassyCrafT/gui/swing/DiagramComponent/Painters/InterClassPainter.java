@@ -4,6 +4,7 @@ import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.InterClass;
 
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
 public class InterClassPainter implements ElementPainter {
@@ -31,6 +32,13 @@ public class InterClassPainter implements ElementPainter {
     @Override
     public DiagramElement elementAt(Point point) {
         if (shape.contains(point))
+            return model;
+        return null;
+    }
+
+    @Override
+    public DiagramElement elementAt(Shape s) {
+        if(shape.intersects((Rectangle2D) s))
             return model;
         return null;
     }
