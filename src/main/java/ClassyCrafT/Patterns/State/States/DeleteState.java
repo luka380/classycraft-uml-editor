@@ -17,9 +17,8 @@ public class DeleteState implements State {
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         for (ElementPainter p : diagramView.painters) {
             DiagramElement el = null;
-            if ((el = p.elementAt(e.getPoint())) == null)
-                continue;
-            else {
+
+            if((el = p.elementAt(e.getPoint())) != null) {
                 DiagramElement finalEl = el;
                 List<ElementPainter> d = diagramView.painters.stream().filter((painter) -> painter instanceof ConnectionPainter).filter((pain) -> ((ConnectionPainter) pain).connection.to.equals(finalEl) || ((ConnectionPainter) pain).connection.from.equals(finalEl)).collect(Collectors.toList());
 
