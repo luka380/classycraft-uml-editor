@@ -118,14 +118,4 @@ public class Utils {
             key.setAccessible(false);
         }
     }
-
-    public static Dimension getDimensionForPercentage(JComponent parent, double percentage) {
-        if (parent == null)
-            return null;
-
-        int width = parent.getWidth();
-        int height = parent.getHeight();
-
-        return new Dimension((int) Math.ceil(width * percentage), height);
-    }
 }

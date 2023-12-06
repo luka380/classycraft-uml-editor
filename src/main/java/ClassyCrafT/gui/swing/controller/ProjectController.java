@@ -6,7 +6,6 @@ import ClassyCrafT.Project_Explorer.CTreeNode;
 import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Tab;
-import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.util.ArrayList;
 import java.util.List;

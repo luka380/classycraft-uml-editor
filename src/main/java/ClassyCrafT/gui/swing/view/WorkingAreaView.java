@@ -3,7 +3,6 @@ package ClassyCrafT.gui.swing.view;
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
 import ClassyCrafT.gui.swing.controller.ProjectController;
-import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import lombok.Getter;
@@ -39,7 +38,6 @@ public class WorkingAreaView extends JSplitPane {
         this.setOneTouchExpandable(true);
         this.setOrientation(JSplitPane.HORIZONTAL_SPLIT);
         this.setResizeWeight(0.2);
-        this.setPreferredSize(Utils.getDimensionForPercentage((JComponent) this.getParent(), 1));
 
         initComponents();
     }
