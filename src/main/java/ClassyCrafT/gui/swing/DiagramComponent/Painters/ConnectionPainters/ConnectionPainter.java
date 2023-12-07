@@ -32,7 +32,7 @@ public class ConnectionPainter implements ElementPainter {
                 min(new Point(to.getLocation().x + tod.width, to.getLocation().y + tod.height / 2)).
                 getmin();
 
-        Point e = PointHelper.compMin(to.getLocation()).
+        Point e = PointHelper.compMin(s).
                 min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y)).
                 min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y + fromd.height)).
                 min(new Point(from.getLocation().x, from.getLocation().y + fromd.height / 2)).
