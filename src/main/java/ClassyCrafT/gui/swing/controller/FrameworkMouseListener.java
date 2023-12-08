@@ -3,11 +3,9 @@ package ClassyCrafT.gui.swing.controller;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.ProjectView;
 
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
-import java.awt.event.MouseMotionListener;
+import java.awt.event.*;
 
-public class FrameworkMouseListener implements MouseListener, MouseMotionListener {
+public class FrameworkMouseListener implements MouseListener, MouseMotionListener, MouseWheelListener {
 
     protected DiagramView diagramView;
 
@@ -48,5 +46,10 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
     @Override
     public void mouseMoved(MouseEvent e) {
 
+    }
+
+    @Override
+    public void mouseWheelMoved(MouseWheelEvent e) {
+        ProjectView.stateManager.getCurrentState().MouseWheelChanged(e, diagramView);
     }
 }

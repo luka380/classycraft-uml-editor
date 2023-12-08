@@ -11,6 +11,7 @@ import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.awt.*;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.util.List;
 
 public class AddClassState implements State {
@@ -34,6 +35,11 @@ public class AddClassState implements State {
 
     @Override
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
+
+    }
+
+    @Override
+    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
     }
 }

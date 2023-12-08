@@ -3,6 +3,7 @@ package ClassyCrafT.Patterns.State;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 
 public interface State {
 
@@ -12,11 +13,5 @@ public interface State {
 
     void MouseDragged(MouseEvent e, DiagramView diagramView);
 
-    default void nextState() {
-
-    }
-
-    default void previousState() {
-
-    }
+    void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView);
 }

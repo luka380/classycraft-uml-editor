@@ -3,7 +3,7 @@ package ClassyCrafT.gui.swing.DiagramComponent.Painters;
 import java.awt.*;
 import java.util.function.Consumer;
 
-public class TemporaryPainter extends AbstractElementPainter {
+public class TemporaryPainter extends AbstractElementPainter{
     private final Consumer<Graphics2D> consumer;
 
     public TemporaryPainter(Consumer<Graphics2D> consumer) {

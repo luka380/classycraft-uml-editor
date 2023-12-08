@@ -38,7 +38,7 @@ public class InterClassPainter implements ElementPainter {
 
     @Override
     public DiagramElement elementAt(Shape s) {
-        if (shape.intersects((Rectangle2D) s))
+        if(shape.intersects((Rectangle2D) s))
             return model;
         return null;
     }

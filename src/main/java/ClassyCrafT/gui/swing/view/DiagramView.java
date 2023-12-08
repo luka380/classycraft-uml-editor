@@ -12,6 +12,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseWheelEvent;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -65,6 +66,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<DiagramEle
                 dimension.height = Math.max(dimension.height, pos.y + dis.height + 10);
             }
         });
+
         panel.setPreferredSize(dimension);
         panel.revalidate();
     }
@@ -77,16 +79,20 @@ public class DiagramView extends JInternalFrame implements Subscriber<DiagramEle
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            Dimension dimension = this.getPreferredSize();
-
             Graphics2D g2d = (Graphics2D) g;
-            g2d.translate(dimension.width / 2, dimension.height / 2);
-            g2d.scale((double) scale.x / 100, (double) scale.y / 100);
-            g2d.translate(-dimension.width / 2, -dimension.height / 2);
 
             RenderingHints rh = new RenderingHints(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             rh.put(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
             g2d.setRenderingHints(rh);
+
+            JViewport vp = ((JScrollPane)panel.getParent().getParent()).getViewport();
+            Point pe = vp.getViewPosition();
+            pe.x = (int) (pe.x + vp.getSize().getWidth()/2);
+            pe.y = (int) (pe.y + vp.getSize().getHeight()/2);
+
+            g.translate(pe.x, pe.y);
+            ((Graphics2D) g).scale((double) scale.x / 100, (double) scale.y / 100);
+            g.translate(-pe.x, -pe.y);
 
             g2d.setColor(Color.BLACK);
             g2d.setStroke(new BasicStroke(5));
@@ -94,6 +100,8 @@ public class DiagramView extends JInternalFrame implements Subscriber<DiagramEle
             for (ElementPainter e : painters) {
                 e.paint(g2d);
             }
+            Rectangle2D rec = new Rectangle2D.Double(0, 0, this.getWidth(), this.getHeight());
+            g2d.draw(rec);
         }
     }
 }

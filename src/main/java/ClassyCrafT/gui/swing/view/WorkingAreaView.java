@@ -8,6 +8,8 @@ import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import lombok.Getter;
 
 import javax.swing.*;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 
 public class WorkingAreaView extends JSplitPane {
 
@@ -51,27 +53,27 @@ public class WorkingAreaView extends JSplitPane {
 
         projectExplorerView.addTreeSelectionListener((e) -> controller.setSelected((CTreeItem) projectExplorerView.getLastSelectedPathComponent()));
 
-//        cTreeImp.model.addTreeModelListener(new TreeModelListener() {
-//            @Override
-//            public void treeNodesChanged(TreeModelEvent e) {
-//                controller.branch2Tapped(item);
-//            }
-//
-//            @Override
-//            public void treeNodesInserted(TreeModelEvent e) {
-//                controller.branch2Tapped(item);
-//            }
-//
-//            @Override
-//            public void treeNodesRemoved(TreeModelEvent e) {
-//                controller.branch2Tapped(item);
-//            }
-//
-//            @Override
-//            public void treeStructureChanged(TreeModelEvent e) {
-//                controller.branch2Tapped(item);
-//            }
-//        });
+        cTreeImp.model.addTreeModelListener(new TreeModelListener() {
+            @Override
+            public void treeNodesChanged(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+
+            @Override
+            public void treeNodesInserted(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+
+            @Override
+            public void treeNodesRemoved(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+
+            @Override
+            public void treeStructureChanged(TreeModelEvent e) {
+                controller.branch2Tapped(item);
+            }
+        });
 
         treeModel.addSubscriber(obj -> controller.branch2Tapped(item));
     }

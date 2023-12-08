@@ -11,6 +11,7 @@ import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.awt.*;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.util.Optional;
 
 public class AddConnectionState implements State {
@@ -60,10 +61,15 @@ public class AddConnectionState implements State {
         if (tempPainter != null)
             diagramView.painters.remove(tempPainter);
 
-        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width / 2, connection.from.getPosition().y + connection.from.getSize().height / 2);
-        tempPainter = new TemporaryPainter(g -> g.drawLine(point.x, point.y, e.getX(), e.getY()));
+        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width/2, connection.from.getPosition().y + connection.from.getSize().height/2);
+        tempPainter = new TemporaryPainter(g-> g.drawLine(point.x, point.y, e.getX(), e.getY()));
 
         diagramView.painters.add(tempPainter);
         diagramView.repaint();
+    }
+
+    @Override
+    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
+
     }
 }

@@ -39,7 +39,7 @@ public class WorkingAreaController {
 //                return;
 //            }
 //            if(!selectedPP.getObject().equals(item.getNode()))
-            selectedPP.setObject((CTreeNodeComposite) item.getNode());
+                selectedPP.setObject((CTreeNodeComposite) item.getNode());
         } else
             publishActionImpossible();
     }

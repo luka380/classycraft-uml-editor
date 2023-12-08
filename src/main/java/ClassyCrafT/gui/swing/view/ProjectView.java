@@ -10,6 +10,7 @@ import ClassyCrafT.gui.swing.model.Tab;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class ProjectView extends JPanel {
     public static StateManager stateManager = new StateManager();
@@ -48,13 +49,16 @@ public class ProjectView extends JPanel {
             tabbedPane.removeAll();
             projectName.setText(controller.getProjectName());
             creatorName.setText(controller.getProjectCreator());
+
             for (Tab tab : controller.getTabs()) {
+                tab.getTabPanel().removeAllSubscribers();
                 DiagramView dv = new DiagramView(tab.getTabPanel());
                 FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
                 dv.panel.addMouseListener(mouseListener);
                 dv.panel.addMouseMotionListener(mouseListener);
                 tabbedPane.add(tab.getTabName(), dv);
             }
+
             if (selectedTab != -1 && selectedTab < tabbedPane.getTabCount())
                 tabbedPane.setSelectedIndex(selectedTab);
         });
