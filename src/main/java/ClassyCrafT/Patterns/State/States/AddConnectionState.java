@@ -60,8 +60,8 @@ public class AddConnectionState implements State {
         if (tempPainter != null)
             diagramView.painters.remove(tempPainter);
 
-        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width/2, connection.from.getPosition().y + connection.from.getSize().height/2);
-        tempPainter = new TemporaryPainter(g-> g.drawLine(point.x, point.y, e.getX(), e.getY()));
+        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width / 2, connection.from.getPosition().y + connection.from.getSize().height / 2);
+        tempPainter = new TemporaryPainter(g -> g.drawLine(point.x, point.y, e.getX(), e.getY()));
 
         diagramView.painters.add(tempPainter);
         diagramView.repaint();

@@ -5,7 +5,6 @@ import ClassyCrafT.Project_Explorer.CTreeItem;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Connection;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
-import ClassyCrafT.gui.swing.DiagramComponent.Painters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.ConnectionPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.ElementPainter;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.TemporaryPainter;
@@ -80,9 +79,9 @@ public class DeleteState implements State {
         area.width = Math.abs(area.x - e.getX());
         area.height = Math.abs(area.y - e.getY());
 
-        if(tempp != null)
+        if (tempp != null)
             diagramView.painters.remove(tempp);
-        tempp = new TemporaryPainter(g->{
+        tempp = new TemporaryPainter(g -> {
             float[] dashPattern = {10f};
             g.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, dashPattern, 0f));
             g.draw(area);

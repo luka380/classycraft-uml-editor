@@ -4,7 +4,7 @@ import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 
 import java.awt.*;
 
-public abstract class AbstractElementPainter implements ElementPainter{
+public abstract class AbstractElementPainter implements ElementPainter {
 
     @Override
     public DiagramElement elementAt(Point point) {

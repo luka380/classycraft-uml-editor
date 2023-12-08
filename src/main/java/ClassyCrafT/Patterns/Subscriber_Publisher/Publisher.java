@@ -11,7 +11,9 @@ public interface Publisher<T, V extends Subscriber<T>> {
 
     void addSubscriber(V subscriber);
 
-    void addSubscribers(List<V> subscribers);
+    default void addSubscribers(List<V> subscribers) {
+        subscribers.forEach(this::addSubscriber);
+    }
 
     void removeSubscriber(V subscriber);
 

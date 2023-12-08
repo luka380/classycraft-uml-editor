@@ -34,6 +34,11 @@ public class WorkingAreaController {
         }
 
         if (item.getNode() != null && item.getNode() instanceof CProject || item.getNode() instanceof CPackage) {
+//            if(selectedPP.getObject() == null) {
+//                selectedPP.setObject((CTreeNodeComposite) item.getNode());
+//                return;
+//            }
+//            if(!selectedPP.getObject().equals(item.getNode()))
             selectedPP.setObject((CTreeNodeComposite) item.getNode());
         } else
             publishActionImpossible();
