@@ -20,12 +20,10 @@ public class CTreeView extends JTree {
         this.setCellRenderer(new CTreeCellRenderer());
         this.showsRootHandles = false;
         this.setDragEnabled(true);
-        this.setComponentPopupMenu(controller.getMenuForTreeNode(null, this.treeModel.getRoot()));
+        this.setComponentPopupMenu(controller.getMenuForTreeNode(null, ((CTreeItem) this.treeModel.getRoot()).getNode()));
         this.setEditable(true);
         this.setCellEditor(new CTreeCellEditor(this, new CTreeCellRenderer()));
         controller.updateTree((p) -> updateUI());
-
-        init();
     }
 
 
@@ -38,13 +36,11 @@ public class CTreeView extends JTree {
     public Point getPopupLocation(MouseEvent e) {
         if (e == null) return new Point(0, 0);
         TreePath path = getClosestPathForLocation(e.getX(), e.getY());
-        Object selected = path != null ? path.getLastPathComponent() : null;
-        setComponentPopupMenu(controller.getMenuForTreeNode(getComponentPopupMenu(), selected));
-        setSelectionPath(path);
+        CTreeItem selected = path != null ? (CTreeItem) path.getLastPathComponent() : null;
+        if (selected != null) {
+            setComponentPopupMenu(controller.getMenuForTreeNode(getComponentPopupMenu(), selected.getNode()));
+            setSelectionPath(path);
+        }
         return e.getPoint();
-    }
-
-    private void init() {
-        this.addTreeExpansionListener(controller.getExpandListener());
     }
 }

@@ -2,8 +2,8 @@ package ClassyCrafT.core;
 
 import ClassyCrafT.Logger.Message;
 import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
-import ClassyCrafT.Project_Explorer.CTreeItem;
-import ClassyCrafT.Project_Explorer.CTreeModel;
+import ClassyCrafT.Project_Explorer.CNodeModel;
+import ClassyCrafT.Project_Explorer.CTreeNode;
 import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Settings;
@@ -18,10 +18,9 @@ public class ApplicationFramework implements Subscriber<Message> {
 
     public static Settings settings;
     public static WorkingAreaView workingAreaView;
-    public static CObModel<CTreeModel> treeModel;
-    public static CObModel<CTreeItem> selectedItem;
+    public static CObModel<CNodeModel> treeModel;
+    public static CObModel<CTreeNode> selectedItem;
     public static CObModel<CTreeNodeComposite> selectedPP;
-    public static int selectedt = 0;
     private static ApplicationFramework instance;
 
     private ApplicationFramework() {

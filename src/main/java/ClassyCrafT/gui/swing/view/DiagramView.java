@@ -3,10 +3,10 @@ package ClassyCrafT.gui.swing.view;
 import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.Project_Explorer.CDiagram;
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.DiagramComponent.Elements.DiagramElement;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.InterClass;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.ElementPainter;
 import ClassyCrafT.gui.swing.controller.Mappers;
+import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,7 +16,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class DiagramView extends JInternalFrame implements Subscriber<DiagramElement> {
+public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeEvent> {
 
     public List<ElementPainter> painters;
     public JPanel panel;
@@ -45,7 +45,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<DiagramEle
     }
 
     @Override
-    public void update(DiagramElement message) {
+    public void update(CTreeNodeEvent message) {
         reval();
         panel.repaint();
     }
@@ -85,10 +85,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<DiagramEle
             rh.put(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
             g2d.setRenderingHints(rh);
 
-            JViewport vp = ((JScrollPane)panel.getParent().getParent()).getViewport();
+            JViewport vp = ((JScrollPane) panel.getParent().getParent()).getViewport();
             Point pe = vp.getViewPosition();
-            pe.x = (int) (pe.x + vp.getSize().getWidth()/2);
-            pe.y = (int) (pe.y + vp.getSize().getHeight()/2);
+            pe.x = (int) (pe.x + vp.getSize().getWidth() / 2);
+            pe.y = (int) (pe.y + vp.getSize().getHeight() / 2);
 
             g.translate(pe.x, pe.y);
             ((Graphics2D) g).scale((double) scale.x / 100, (double) scale.y / 100);

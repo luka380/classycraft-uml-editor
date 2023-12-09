@@ -1,7 +1,6 @@
 package ClassyCrafT.Patterns.State.States;
 
 import ClassyCrafT.Patterns.State.State;
-import ClassyCrafT.Project_Explorer.CTreeItem;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.DiagramComponent.Elements.Connections.Zavisnost;
 import ClassyCrafT.gui.swing.DiagramComponent.Painters.ElementPainter;
@@ -46,8 +45,7 @@ public class AddConnectionState implements State {
             return;
         if (op.get() instanceof InterClassPainter) {
             connection.to = ((InterClassPainter) (op.get())).model;
-            CTreeItem parent = ApplicationFramework.treeModel.getObject().findItemEquivalent(diagramView.diagram);
-            ApplicationFramework.treeModel.getObject().insertNodeInto(new CTreeItem(connection), parent);
+            ApplicationFramework.treeModel.getObject().insertNodeInto(connection, diagramView.diagram);
         }
     }
 
@@ -61,8 +59,8 @@ public class AddConnectionState implements State {
         if (tempPainter != null)
             diagramView.painters.remove(tempPainter);
 
-        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width/2, connection.from.getPosition().y + connection.from.getSize().height/2);
-        tempPainter = new TemporaryPainter(g-> g.drawLine(point.x, point.y, e.getX(), e.getY()));
+        Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width / 2, connection.from.getPosition().y + connection.from.getSize().height / 2);
+        tempPainter = new TemporaryPainter(g -> g.drawLine(point.x, point.y, e.getX(), e.getY()));
 
         diagramView.painters.add(tempPainter);
         diagramView.repaint();

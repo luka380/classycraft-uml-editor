@@ -45,8 +45,8 @@ public class Utils {
 
         if (ImageURL == null)
             throw new ResourceNotFound("Image could not be found ", new Throwable("Image at " + location + " could not be found"));
-        else
-            getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Image got from " + location, new Date()));
+//        else
+//            getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Image got from " + location, new Date()));
 
         return new ImageIcon(ImageURL);
     }

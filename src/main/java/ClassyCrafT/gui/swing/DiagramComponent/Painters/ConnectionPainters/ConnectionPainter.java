@@ -51,7 +51,7 @@ public class ConnectionPainter implements ElementPainter {
 
     @Override
     public DiagramElement elementAt(Shape s) {
-        if(shape.intersects((Rectangle2D) s))
+        if (shape.intersects((Rectangle2D) s))
             return connection;
         return null;
     }

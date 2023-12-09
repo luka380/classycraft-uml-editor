@@ -1,6 +1,6 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
-import ClassyCrafT.Project_Explorer.CTreeItem;
+import ClassyCrafT.Project_Explorer.CTreeNode;
 import ClassyCrafT.Project_Explorer.ProjectExplorer;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
@@ -22,8 +22,8 @@ public class EditAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        CTreeItem selected = ApplicationFramework.workingAreaView.getCTreeImp().getSelectedNode();
-        if (selected == null || selected.getNode() == null || selected.getNode() instanceof ProjectExplorer) {
+        CTreeNode node = ApplicationFramework.selectedItem.getObject();
+        if (node == null || node instanceof ProjectExplorer) {
             publishActionImpossible();
             return;
         }
@@ -34,7 +34,6 @@ public class EditAction extends AbstractCAction {
             return;
         }
 
-        ApplicationFramework.workingAreaView.treeModel.getObject().setName(selected, string);
+        ApplicationFramework.workingAreaView.treeModel.getObject().setName(node, string);
     }
-
 }

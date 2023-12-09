@@ -1,7 +1,7 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Project_Explorer.CTreeItem;
-import ClassyCrafT.Project_Explorer.CTreeModel;
+import ClassyCrafT.Project_Explorer.CNodeModel;
+import ClassyCrafT.Project_Explorer.CTreeNode;
 import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
@@ -40,18 +40,18 @@ public class MainFrame extends JFrame {
         MyToolBar toolBar = new MyToolBar();
         add(toolBar, BorderLayout.NORTH);
 
-        CObModel<CTreeModel> treeModel = new CObModel<>(new CTreeModel(null));
-        CObModel<CTreeItem> selectedItem = new CObModel<>(null);
+        CObModel<CNodeModel> treeModel = new CObModel<>(null);
+        CObModel<CTreeNode> selectedItem = new CObModel<>(null);
         CObModel<CTreeNodeComposite> selectedPP = new CObModel<>(null);
-
-        WorkingAreaController workingAreaController = new WorkingAreaController(treeModel, selectedItem, selectedPP);
-        WorkingAreaView workingAreaView = new WorkingAreaView(workingAreaController, treeModel, selectedPP);
-
-        ApplicationFramework.workingAreaView = workingAreaView;
-        add(workingAreaView, BorderLayout.CENTER);
-
         ApplicationFramework.selectedItem = selectedItem;
         ApplicationFramework.selectedPP = selectedPP;
         ApplicationFramework.treeModel = treeModel;
+
+        WorkingAreaController workingAreaController = new WorkingAreaController(treeModel, selectedItem, selectedPP);
+        WorkingAreaView workingAreaView = new WorkingAreaView(workingAreaController, treeModel, selectedPP);
+        ApplicationFramework.workingAreaView = workingAreaView;
+
+        add(workingAreaView, BorderLayout.CENTER);
+
     }
 }

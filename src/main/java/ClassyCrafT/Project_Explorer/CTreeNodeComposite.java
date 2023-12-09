@@ -1,5 +1,6 @@
 package ClassyCrafT.Project_Explorer;
 
+import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -20,12 +21,14 @@ public abstract class CTreeNodeComposite extends CTreeNode {
             return;
         children.add(node);
         node.parent = this;
+        updateAll(new CTreeNodeEvent(CTreeNodeEvent.ChangeType.NodeChildAdded, node));
     }
 
     public void removeChild(CTreeNode node) {
         if (!children.isEmpty()) {
             children.remove(node);
             node.parent = null;
+            updateAll(new CTreeNodeEvent(CTreeNodeEvent.ChangeType.NodeChildRemoved, node));
         }
     }
 }

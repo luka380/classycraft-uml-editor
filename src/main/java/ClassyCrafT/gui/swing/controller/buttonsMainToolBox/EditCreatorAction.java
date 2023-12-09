@@ -1,7 +1,7 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
 import ClassyCrafT.Project_Explorer.CProject;
-import ClassyCrafT.Project_Explorer.CTreeItem;
+import ClassyCrafT.Project_Explorer.CTreeNode;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
 
@@ -23,17 +23,17 @@ public class EditCreatorAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        CTreeItem selected = ApplicationFramework.workingAreaView.getCTreeImp().getSelectedNode();
-        if (selected == null || selected.getNode() == null || !(selected.getNode() instanceof CProject)) {
+        CTreeNode node = ApplicationFramework.selectedItem.getObject();
+        if (!(node instanceof CProject)) {
             publishActionImpossible();
             return;
         }
 
-        String string = JOptionPane.showInputDialog(null, "Please enter new creator name: old is: " + ((CProject) selected.getNode()).projectCreator, "Rename", JOptionPane.QUESTION_MESSAGE);
+        String string = JOptionPane.showInputDialog(null, "Please enter new creator name: old is: " + (((CProject) node).projectCreator), "Rename", JOptionPane.QUESTION_MESSAGE);
         if (string == null || string.isEmpty())
             return;
 
-        ((CProject) selected.getNode()).projectCreator = string;
-        ApplicationFramework.workingAreaView.treeModel.getObject().nodeChanged(selected);
+        ((CProject) node).projectCreator = string;
+        ApplicationFramework.workingAreaView.treeModel.getObject().setName(node, node.getName());
     }
 }

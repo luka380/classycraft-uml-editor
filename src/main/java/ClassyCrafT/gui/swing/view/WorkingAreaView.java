@@ -2,36 +2,35 @@ package ClassyCrafT.gui.swing.view;
 
 import ClassyCrafT.Project_Explorer.*;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
+import ClassyCrafT.gui.swing.controller.Listeners.AbstractCTreeModelListener;
 import ClassyCrafT.gui.swing.controller.ProjectController;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
+import ClassyCrafT.gui.swing.model.CTreeModelEvent;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import lombok.Getter;
 
 import javax.swing.*;
-import javax.swing.event.TreeModelEvent;
-import javax.swing.event.TreeModelListener;
 
 public class WorkingAreaView extends JSplitPane {
 
     public final WorkingAreaController controller;
-    public final CObModel<CTreeModel> treeModel;
+    public final CObModel<CNodeModel> treeModel;
     private final CObModel<CTreeNodeComposite> selectedPP;
     @Getter
     protected CTreeImp cTreeImp = new CTreeImp();
-    protected CTreeView projectExplorerView = cTreeImp.generateTree(new ProjectExplorer("Project explorer"));
-    protected JScrollPane treeScroll = new JScrollPane(projectExplorerView);
+    protected CTreeView treeView = cTreeImp.generateTree(new ProjectExplorer("Project explorer"));
+    protected JScrollPane treeScroll = new JScrollPane(treeView);
     protected ProjectView projectView;
-    private CTreeItem item;
 
-    public WorkingAreaView(WorkingAreaController controller, CObModel<CTreeModel> treeModel, CObModel<CTreeNodeComposite> selectedPP) {
+    public WorkingAreaView(WorkingAreaController controller, CObModel<CNodeModel> treeModel, CObModel<CTreeNodeComposite> selectedPP) {
         super();
         this.controller = controller;
         this.selectedPP = selectedPP;
         this.treeModel = treeModel;
-        treeModel.setObject(cTreeImp.model);
+        treeModel.setObject(cTreeImp.nodeModel);
 
         ProjectController projectController = new ProjectController(selectedPP);
-        projectView = new ProjectView(projectController, selectedPP, this.treeModel);
+        projectView = new ProjectView(projectController, selectedPP, treeModel);
 
         this.setLeftComponent(treeScroll);
         this.setRightComponent(projectView);
@@ -42,39 +41,15 @@ public class WorkingAreaView extends JSplitPane {
         initComponents();
     }
 
-    //Listeners
-
     private void initComponents() {
-        projectExplorerView.addMouseListener(new DoubleClickAction((p) -> {
-            if (cTreeImp.getSelectedNode().getNode() instanceof CProject || cTreeImp.getSelectedNode().getNode() instanceof CPackage)
-                item = cTreeImp.getSelectedNode();
-            controller.branch2Tapped(cTreeImp.getSelectedNode());
-        }));
-
-        projectExplorerView.addTreeSelectionListener((e) -> controller.setSelected((CTreeItem) projectExplorerView.getLastSelectedPathComponent()));
-
-        cTreeImp.model.addTreeModelListener(new TreeModelListener() {
+        treeView.addMouseListener(new DoubleClickAction(p -> controller.branch2Tapped(cTreeImp.getSelectedNode().getNode())));
+        treeView.addTreeSelectionListener(e -> controller.setSelected(treeView.getLastSelectedPathComponent() == null ? null : ((CTreeItem) treeView.getLastSelectedPathComponent()).getNode()));
+        treeModel.getObject().addListener(new AbstractCTreeModelListener() {
             @Override
-            public void treeNodesChanged(TreeModelEvent e) {
-                controller.branch2Tapped(item);
-            }
-
-            @Override
-            public void treeNodesInserted(TreeModelEvent e) {
-                controller.branch2Tapped(item);
-            }
-
-            @Override
-            public void treeNodesRemoved(TreeModelEvent e) {
-                controller.branch2Tapped(item);
-            }
-
-            @Override
-            public void treeStructureChanged(TreeModelEvent e) {
-                controller.branch2Tapped(item);
+            public void nodeRemoved(CTreeModelEvent e) {
+                if (!treeModel.getObject().exists(selectedPP.getObject()))
+                    selectedPP.setObject(null);
             }
         });
-
-        treeModel.addSubscriber(obj -> controller.branch2Tapped(item));
     }
 }
