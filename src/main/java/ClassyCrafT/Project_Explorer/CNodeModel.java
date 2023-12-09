@@ -11,7 +11,7 @@ import java.util.List;
 
 public class CNodeModel {
 
-    volatile protected List<CTreeModelListener> listeners;
+    protected List<CTreeModelListener> listeners;
     protected CTreeNodeComposite root;
 
     public CNodeModel(CTreeNodeComposite node) {
@@ -74,10 +74,10 @@ public class CNodeModel {
     public boolean exists(CTreeNode node) {
         if (node == null)
             return false;
-        while (node.parent != null && !node.parent.equals(root))
+        while (node != null && !node.equals(root))
             node = node.getParent();
 
-        return node.equals(root);
+        return node != null;
     }
 
     public void addListener(CTreeModelListener listener) {

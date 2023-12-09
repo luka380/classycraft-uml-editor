@@ -65,6 +65,9 @@ public class WorkingAreaController {
         if (JOptionPane.showConfirmDialog(null, panel, "Select type:", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != 0)
             return;
 
+        if (panel.commtype == null)
+            return;
+
         MainFactory factory = new MainFactory();
         CTreeNode child = (CTreeNode) factory.getFactory(panel.commtype).create();
 

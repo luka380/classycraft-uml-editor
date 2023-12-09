@@ -1,7 +1,12 @@
 package ClassyCrafT.gui.swing.view;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import javax.swing.*;
 
+@Setter
+@Getter
 public class CustomRadioButton<T> extends JRadioButton {
     private T carry;
 
@@ -9,11 +14,4 @@ public class CustomRadioButton<T> extends JRadioButton {
         super(text);
     }
 
-    public T getCarry() {
-        return carry;
-    }
-
-    public void setCarry(T carry) {
-        this.carry = carry;
-    }
 }

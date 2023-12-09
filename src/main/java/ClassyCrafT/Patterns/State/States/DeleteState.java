@@ -13,6 +13,7 @@ import ClassyCrafT.gui.swing.view.DiagramView;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -23,7 +24,7 @@ public class DeleteState implements State {
 
     List<DiagramElement> elementsForRemoval = new ArrayList<>();
     boolean wasDragged = false;
-    Rectangle area;
+    Rectangle2D area;
     ElementPainter tempp;
 
     @Override
@@ -42,7 +43,7 @@ public class DeleteState implements State {
 
     @Override
     public void MouseReleased(MouseEvent e, DiagramView diagramView) {
-        if (wasDragged && (area.x * area.y) > 4) {
+        if (wasDragged && (area.getX() * area.getY()) > 4) {
             diagramView.painters.remove(tempp);
             diagramView.repaint();
             elementsForRemoval = new ArrayList<>();
@@ -73,8 +74,8 @@ public class DeleteState implements State {
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
         wasDragged = true;
 
-        area.width = Math.abs(area.x - e.getX());
-        area.height = Math.abs(area.y - e.getY());
+        area = new Rectangle2D.Double(Double.min(e.getX(), area.getX()), Double.min(e.getY(), area.getY()), Math.abs(e.getX() - area.getX()), Math.abs(e.getY() - area.getY()));
+//        diagramView.setSelectionRectangle(new Rectangle2D.Double(Double.min(x, startX), Double.min(y, startY), Math.abs(x - startX), Math.abs(y - startY)));
 
         if (tempp != null)
             diagramView.painters.remove(tempp);

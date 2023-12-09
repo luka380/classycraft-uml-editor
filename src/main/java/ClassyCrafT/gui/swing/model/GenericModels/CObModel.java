@@ -2,33 +2,28 @@ package ClassyCrafT.gui.swing.model.GenericModels;
 
 import ClassyCrafT.Patterns.Subscriber_Publisher.AbstractPublisher;
 import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
-import ClassyCrafT.Patterns.Subscriber_Publisher.TransferObject;
-import lombok.Getter;
 
-import java.util.List;
-
-@Getter
-public class CObModel<T> extends AbstractPublisher<TransferObject<T>, CObModel.CModelSubscriber<T>> {
+public class CObModel<T> extends AbstractPublisher<T, Subscriber<T>> {
     private T object;
 
     public CObModel(T object) {
         this.object = object;
     }
 
+    public T getObject() {
+        return object;
+    }
+
     public void setObject(T object) {
         this.object = object;
-        publish(new TransferObject<>(this, TransferObject.Event.ObjectCleanAdded, object != null ? List.of(object) : null));
+        publish(object);
     }
 
     @Override
-    public void updateAll(TransferObject<T> passable) {
+    public void updateAll(T passable) {
 
-        for (CObModel.CModelSubscriber<T> sub : subscriberList) {
+        for (Subscriber<T> sub : subscriberList) {
             sub.update(passable);
         }
-    }
-
-    public interface CModelSubscriber<T> extends Subscriber<TransferObject<T>> {
-        void update(TransferObject<T> obj);
     }
 }

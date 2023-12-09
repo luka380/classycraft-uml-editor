@@ -62,7 +62,7 @@ public class ProjectView extends JPanel {
             }
 
             lastnode = selectedPP.getObject();
-            selectedPP.getObject().addSubscriber(new projectSub());
+            lastnode.addSubscriber(new projectSub());
             tabbedPane.removeAll();
             projectName.setText(controller.getProjectName());
             creatorName.setText(controller.getProjectCreator());
