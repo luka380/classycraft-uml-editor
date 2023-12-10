@@ -1,7 +1,7 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.Patterns.Factory.MainFactory;
-import ClassyCrafT.Project_Explorer.*;
+import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
+import ClassyCrafT.gui.swing.model.Project_Explorer.*;
 
 import javax.swing.*;
 import java.awt.event.ActionListener;

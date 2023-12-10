@@ -1,6 +1,7 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.Project_Explorer.CTreeItem;
+import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.Tree.CTreeItem;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeCellEditor;
@@ -38,6 +39,7 @@ public class CTreeCellEditor extends DefaultTreeCellEditor implements ActionList
         if (!(clicked instanceof CTreeItem)) {
             return;
         }
-        ((CTreeItem) clicked).setName(e.getActionCommand());
+
+        ApplicationFramework.treeModel.getObject().setName(((CTreeItem) clicked).getNode(), e.getActionCommand());
     }
 }

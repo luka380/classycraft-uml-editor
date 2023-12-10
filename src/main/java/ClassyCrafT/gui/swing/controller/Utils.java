@@ -1,10 +1,9 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.CustomExceptions.ResourceNotFound;
-import ClassyCrafT.Logger.ConsoleLogger;
-import ClassyCrafT.Logger.FileLogger;
-import ClassyCrafT.Logger.Message;
-import ClassyCrafT.Logger.SystemMessageGenerator;
+import ClassyCrafT.PatternsAndImplementations.Logger.ConsoleLogger;
+import ClassyCrafT.PatternsAndImplementations.Logger.FileLogger;
+import ClassyCrafT.PatternsAndImplementations.Logger.Message;
+import ClassyCrafT.PatternsAndImplementations.Logger.SystemMessageGenerator;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.Settings;
 
@@ -44,7 +43,7 @@ public class Utils {
         URL ImageURL = Utils.class.getResource(location);
 
         if (ImageURL == null)
-            throw new ResourceNotFound("Image could not be found ", new Throwable("Image at " + location + " could not be found"));
+            getMessageGenerator().publish(new Message(Message.Type.ERROR, "Image could not be loaded from " + location, new Date()));
 //        else
 //            getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Image got from " + location, new Date()));
 
@@ -63,7 +62,7 @@ public class Utils {
         File file = new File(location);
 
         if (!file.exists())
-            throw new ResourceNotFound("CFile could not be found ", new Throwable("CFile at " + location + " could not be found"));
+            getMessageGenerator().publish(new Message(Message.Type.ERROR, "File could not be loaded from " + location, new Date()));
         else
             getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "CFile got from " + location, new Date()));
 
@@ -77,7 +76,7 @@ public class Utils {
         try {
             properties.load(new FileInputStream("src/main/java/ClassyCrafT/config.properties"));
         } catch (IOException e) {
-            throw new ResourceNotFound("config.properties file cannot be found ", new Throwable("CFile could not be found at " + "src/main/java/ClassyCrafT/config.properties"));
+            getMessageGenerator().publish(new Message(Message.Type.ERROR, "config.properties file cannot be found, file could not be found at src/main/java/ClassyCrafT/config.properties", new Date()));
         }
 
         for (String key : properties.stringPropertyNames()) {
@@ -103,7 +102,7 @@ public class Utils {
             properties.load(new FileInputStream("src/main/java/ClassyCrafT/config.properties"));
             properties.clear();
         } catch (IOException e) {
-            throw new ResourceNotFound("config.properties file cannot be found ", new Throwable("CFile could not be found at " + "src/main/java/ClassyCrafT/config.properties"));
+            getMessageGenerator().publish(new Message(Message.Type.ERROR, "config.properties file cannot be found, file could not be found at src/main/java/ClassyCrafT/config.properties", new Date()));
         }
 
         for (Field key : settings.getClass().getFields()) {

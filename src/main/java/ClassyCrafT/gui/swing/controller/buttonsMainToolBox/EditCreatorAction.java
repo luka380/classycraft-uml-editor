@@ -1,9 +1,9 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
-import ClassyCrafT.Project_Explorer.CProject;
-import ClassyCrafT.Project_Explorer.CTreeNode;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CProject;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -29,11 +29,10 @@ public class EditCreatorAction extends AbstractCAction {
             return;
         }
 
-        String string = JOptionPane.showInputDialog(null, "Please enter new creator name: old is: " + (((CProject) node).projectCreator), "Rename", JOptionPane.QUESTION_MESSAGE);
+        String string = JOptionPane.showInputDialog(null, "Please enter new creator name: old is: " + (((CProject) node).getProjectCreator()), "Rename", JOptionPane.QUESTION_MESSAGE);
         if (string == null || string.isEmpty())
             return;
 
-        ((CProject) node).projectCreator = string;
-        ApplicationFramework.workingAreaView.treeModel.getObject().setName(node, node.getName());
+        ApplicationFramework.workingAreaView.treeModel.getObject().setProjectCreator((CProject) node, string);
     }
 }

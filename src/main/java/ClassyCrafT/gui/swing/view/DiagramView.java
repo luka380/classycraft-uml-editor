@@ -1,12 +1,12 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
-import ClassyCrafT.Project_Explorer.CDiagram;
+import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.DiagramComponent.Elements.InterClass;
-import ClassyCrafT.gui.swing.DiagramComponent.Painters.ElementPainter;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,6 +24,8 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public Point scale = ApplicationFramework.workingAreaView.projectView.zoomScale;
 
     public DiagramView(CDiagram diagram) {
+        setDoubleBuffered(true);
+
         this.diagram = diagram;
         diagram.addSubscriber(this);
         panel = new Framework();

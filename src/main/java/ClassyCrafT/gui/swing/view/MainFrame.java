@@ -1,11 +1,11 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Project_Explorer.CNodeModel;
-import ClassyCrafT.Project_Explorer.CTreeNode;
-import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CNodeModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,6 +14,7 @@ public class MainFrame extends JFrame {
     private static MainFrame instance;
 
     private MainFrame() {
+        super();
     }
 
     public static MainFrame getInstance() {
