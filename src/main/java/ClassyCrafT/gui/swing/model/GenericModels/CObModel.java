@@ -1,7 +1,7 @@
 package ClassyCrafT.gui.swing.model.GenericModels;
 
-import ClassyCrafT.Patterns.Subscriber_Publisher.AbstractPublisher;
-import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
+import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.AbstractPublisher;
+import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 
 public class CObModel<T> extends AbstractPublisher<T, Subscriber<T>> {
     private T object;

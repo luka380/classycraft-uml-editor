@@ -1,10 +1,10 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.Project_Explorer.CDiagram;
-import ClassyCrafT.Project_Explorer.CProject;
-import ClassyCrafT.Project_Explorer.CTreeNode;
-import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CProject;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.model.Tab;
 
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ public class ProjectController {
         if (selectedPP.getObject() == null)
             return null;
         if (selectedPP.getObject() instanceof CProject)
-            return "PROJECT creator: " + ((CProject) selectedPP.getObject()).projectCreator;
+            return "PROJECT creator: " + ((CProject) selectedPP.getObject()).getProjectCreator();
         return null;
     }
 

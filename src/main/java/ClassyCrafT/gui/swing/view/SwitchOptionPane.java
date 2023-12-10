@@ -1,6 +1,6 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Patterns.Factory.MainFactory;
+import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
 
 import javax.swing.*;
 import java.awt.*;

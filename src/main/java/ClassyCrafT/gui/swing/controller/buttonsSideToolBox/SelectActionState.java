@@ -1,6 +1,6 @@
 package ClassyCrafT.gui.swing.controller.buttonsSideToolBox;
 
-import ClassyCrafT.Patterns.State.StateManager;
+import ClassyCrafT.PatternsAndImplementations.State.StateManager;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
 import ClassyCrafT.gui.swing.view.ProjectView;
 

@@ -1,9 +1,9 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
-import ClassyCrafT.Project_Explorer.CTreeNode;
-import ClassyCrafT.Project_Explorer.ProjectExplorer;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import ClassyCrafT.gui.swing.model.Project_Explorer.ProjectExplorer;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;

@@ -1,0 +1,27 @@
+package ClassyCrafT.PatternsAndImplementations.AbstractFactory;
+
+import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ClassType;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+
+public class ComponentFactory extends AbstractFactoryComponent {
+    @Override
+    public IInterClass createInterClass(ClassType type) {
+        MainFactory factory = new MainFactory();
+        switch (type){
+            case ENUM:
+                return (InterClass) factory.getFactory(MainFactory.Type.ENUM).create();
+            case INTERFACE:
+                return (InterClass) factory.getFactory(MainFactory.Type.INTERFACE).create();
+            case CLASS:
+                return (InterClass) factory.getFactory(MainFactory.Type.CLASS).create();
+            default:
+                return null;
+        }
+    }
+
+    @Override
+    public IConnection createConnection() {
+        return null;
+    }
+}

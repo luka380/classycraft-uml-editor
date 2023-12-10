@@ -1,6 +1,6 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
-import ClassyCrafT.Logger.Message;
+import ClassyCrafT.PatternsAndImplementations.Logger.Message;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
 import ClassyCrafT.gui.swing.controller.Utils;
 

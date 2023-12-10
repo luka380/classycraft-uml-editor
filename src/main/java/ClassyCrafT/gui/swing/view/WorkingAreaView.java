@@ -1,12 +1,17 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Project_Explorer.*;
+import ClassyCrafT.gui.swing.Tree.CTreeImp;
+import ClassyCrafT.gui.swing.Tree.CTreeItem;
+import ClassyCrafT.gui.swing.Tree.CTreeView;
 import ClassyCrafT.gui.swing.controller.DoubleClickAction;
 import ClassyCrafT.gui.swing.controller.Listeners.AbstractCTreeModelListener;
 import ClassyCrafT.gui.swing.controller.ProjectController;
 import ClassyCrafT.gui.swing.controller.WorkingAreaController;
 import ClassyCrafT.gui.swing.model.CTreeModelEvent;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CNodeModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
+import ClassyCrafT.gui.swing.model.Project_Explorer.ProjectExplorer;
 import lombok.Getter;
 
 import javax.swing.*;

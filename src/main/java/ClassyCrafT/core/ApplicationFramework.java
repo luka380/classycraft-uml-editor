@@ -1,11 +1,11 @@
 package ClassyCrafT.core;
 
-import ClassyCrafT.Logger.Message;
-import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
-import ClassyCrafT.Project_Explorer.CNodeModel;
-import ClassyCrafT.Project_Explorer.CTreeNode;
-import ClassyCrafT.Project_Explorer.CTreeNodeComposite;
+import ClassyCrafT.PatternsAndImplementations.Logger.Message;
+import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CNodeModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.model.Settings;
 import ClassyCrafT.gui.swing.view.MainFrame;
 import ClassyCrafT.gui.swing.view.WorkingAreaView;

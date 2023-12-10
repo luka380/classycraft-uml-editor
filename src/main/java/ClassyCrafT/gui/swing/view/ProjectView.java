@@ -1,13 +1,14 @@
 package ClassyCrafT.gui.swing.view;
 
-import ClassyCrafT.Patterns.State.StateManager;
-import ClassyCrafT.Patterns.Subscriber_Publisher.Subscriber;
-import ClassyCrafT.Project_Explorer.*;
+import ClassyCrafT.PatternsAndImplementations.State.StateManager;
+import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.controller.FrameworkMouseListener;
+import ClassyCrafT.gui.swing.controller.Listeners.AbstractCTreeModelListener;
 import ClassyCrafT.gui.swing.controller.ProjectController;
+import ClassyCrafT.gui.swing.model.CTreeModelEvent;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
-import ClassyCrafT.gui.swing.model.Tab;
+import ClassyCrafT.gui.swing.model.Project_Explorer.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,18 +19,25 @@ public class ProjectView extends JPanel {
     private final CObModel<CTreeNodeComposite> selectedPP;
     private final CObModel<CNodeModel> treeModel;
     private final ProjectController controller;
-    protected JLabel projectName = new JLabel();
-    protected JLabel creatorName = new JLabel();
-    protected JTabbedPane tabbedPane = new JTabbedPane();
-    protected CustomToolBox customToolBox = new CustomToolBox();
-    protected Point zoomScale = new Point(100, 100);
-    private CTreeNode lastnode = new CProject("init", "init");
+    protected JLabel projectName;
+    protected JLabel creatorName;
+    protected JTabbedPane tabbedPane;
+    protected CustomToolBox customToolBox;
+    protected Point zoomScale;
+    private CTreeNode lastNode;
 
     public ProjectView(ProjectController controller, CObModel<CTreeNodeComposite> selectedPP, CObModel<CNodeModel> treeModel) {
         super();
         this.controller = controller;
         this.selectedPP = selectedPP;
         this.treeModel = treeModel;
+
+        projectName = new JLabel();
+        creatorName = new JLabel();
+        tabbedPane = new JTabbedPane();
+        customToolBox = new CustomToolBox();
+        zoomScale = new Point(100, 100);
+        lastNode = new CProject("init", "init");
 
         BoxLayout ly = new BoxLayout(this, BoxLayout.Y_AXIS);
         this.setLayout(ly);
@@ -51,57 +59,63 @@ public class ProjectView extends JPanel {
 
     private void initComponents() {
 
-        selectedPP.addSubscriber(obj -> {// TODO RENAMING DOESN'T WORK, ON CHANGING THE OBJECT SUBSCRIBERS SHOULD BE ERASED!, Text won't update correctly
-            lastnode.removeAllSubscribers();
+        selectedPP.addSubscriber(obj -> {
+            lastNode.removeAllSubscribers();
             projectName.setText(controller.getProjectName());
             creatorName.setText(controller.getProjectCreator());
-
-            if (selectedPP.getObject() == null) {
-                tabbedPane.removeAll();
-                return;
-            }
-
-            lastnode = selectedPP.getObject();
-            lastnode.addSubscriber(new projectSub());
+            CTreeNodeComposite selectedNode = selectedPP.getObject();
             tabbedPane.removeAll();
-            projectName.setText(controller.getProjectName());
-            creatorName.setText(controller.getProjectCreator());
 
-            for (Tab tab : controller.getTabs()) {
+            if (selectedNode == null) return;
+
+            lastNode = selectedNode;
+            selectedNode.addSubscriber(new projectSub());
+
+            controller.getTabs().forEach(tab -> {
                 tab.getTabPanel().removeAllSubscribers();
-                DiagramView dv = new DiagramView(tab.getTabPanel());
-                FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
-                dv.panel.addMouseListener(mouseListener);
-                dv.panel.addMouseMotionListener(mouseListener);
-                tabbedPane.add(tab.getTabName(), dv);
+                addTab(tab.getTabPanel());
+            });
+        });
+
+        treeModel.getObject().addListener(new AbstractCTreeModelListener() {
+            @Override
+            public void nodeValueChanged(CTreeModelEvent e) {
+                for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+                    if(tabbedPane.getTitleAt(i).equals(e.old))
+                        tabbedPane.setTitleAt(i, e.affectedNode.getName());
+                }
             }
         });
+    }
+
+    private void addTab(CDiagram diagram) {
+        DiagramView dv = new DiagramView(diagram);
+        FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
+        dv.panel.addMouseListener(mouseListener);
+        dv.panel.addMouseMotionListener(mouseListener);
+        tabbedPane.add(diagram.getName(), dv);
     }
 
     private class projectSub implements Subscriber<CTreeNodeEvent> {
 
         @Override
         public void update(CTreeNodeEvent message) {
-            if (message.getChangeType().equals(CTreeNodeEvent.ChangeType.NodeValueChanged)) {
-                projectName.setText(controller.getProjectName());
-                creatorName.setText(controller.getProjectCreator());
+            switch (message.getChangeType()) {
+                case NodeValueChanged:
+                    projectName.setText(controller.getProjectName());
+                    creatorName.setText(controller.getProjectCreator());
+                    break;
 
-            } else if (message.getChangeType().equals(CTreeNodeEvent.ChangeType.NodeChildAdded)) {
-                if (message.getChange() instanceof CDiagram) {
-                    CDiagram diagram = (CDiagram) message.getChange();
-                    DiagramView dv = new DiagramView(diagram);
-                    FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
-                    dv.panel.addMouseListener(mouseListener);
-                    dv.panel.addMouseMotionListener(mouseListener);
-                    tabbedPane.add(diagram.getName(), dv);
-                }
-            } else if (message.getChangeType().equals(CTreeNodeEvent.ChangeType.NodeChildRemoved)) {
-                Arrays.stream(tabbedPane.getComponents()).
-                        forEach(component -> {
-                            if (((DiagramView) (component)).diagram == message.getChange()) {
-                                tabbedPane.remove(component);
-                            }
-                        });
+                case NodeChildAdded:
+                    if (message.getChange() instanceof CDiagram) addTab((CDiagram) message.getChange());
+                    break;
+
+                case NodeChildRemoved:
+                    Arrays.stream(tabbedPane.getComponents()).forEach(component -> {
+                        if (((DiagramView) (component)).diagram == message.getChange())
+                            tabbedPane.remove(component);
+                    });
+                    break;
             }
         }
     }

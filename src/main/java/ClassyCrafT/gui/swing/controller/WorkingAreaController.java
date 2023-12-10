@@ -1,9 +1,9 @@
 package ClassyCrafT.gui.swing.controller;
 
-import ClassyCrafT.Patterns.Factory.MainFactory;
-import ClassyCrafT.Project_Explorer.*;
+import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.*;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
 
 import javax.swing.*;
