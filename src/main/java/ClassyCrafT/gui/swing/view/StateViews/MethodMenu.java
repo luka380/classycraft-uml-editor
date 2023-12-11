@@ -5,17 +5,13 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.DiagramElements.Metod;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Vector;
 
-public class MethodMenu extends JPanel {
-    private final Metod copy;
+public class MethodMenu extends StateView<Metod> {
     private final JList<Atribut> fields;
     private final JComboBox<AccessModifiers> accessModifiers;
     private final JComboBox<String> otherModifiers;
@@ -27,11 +23,8 @@ public class MethodMenu extends JPanel {
     private final List<String> othermodList;
 
     private MethodMenu(Metod obj) {
-        super();
+        super(obj);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-        if (obj == null) copy = getDefaultMethod();
-        else copy = new Metod(obj);
 
         othermodList = new ArrayList<>();
 
@@ -68,7 +61,7 @@ public class MethodMenu extends JPanel {
 
         fields.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        listeners();
+        initlisteners();
 
         add(nameField);
         add(returnTypeField);
@@ -78,91 +71,47 @@ public class MethodMenu extends JPanel {
         add(atrBtnsPanel);
     }
 
-    private static Metod show(MethodMenu c) {
-        if (JOptionPane.showConfirmDialog(null, c, "Method editor", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != 0)
-            return null;
-        return c.copy;
-    }
-
-    public static Metod showForInterface(Metod k) {
+    public static Optional<Metod> showForInterface(Metod k) {
         MethodMenu c = new MethodMenu(k);
         c.othermodList.addAll(List.of("", "default", "static"));
 
-        return show(c);
+        return startShowing(c, k, "Method editor");
     }
 
-    public static Metod showForAbstractC(Metod k) {
+    public static Optional<Metod> showForAbstractC(Metod k) {
         MethodMenu c = new MethodMenu(k);
         c.othermodList.addAll(List.of("", "abstract", "static"));
 
-        return show(c);
+        return startShowing(c, k, "Method editor");
     }
 
-    public static Metod showForClass(Metod k) {
+    public static Optional<Metod> showForClass(Metod k) {
         MethodMenu c = new MethodMenu(k);
         c.othermodList.addAll(List.of("", "static"));
 
-        return show(c);
+        return startShowing(c, k, "Method editor");
     }
 
-    private void listeners() {
-        nameField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                copy.setMethodName(nameField.getText());
-            }
+    private void initlisteners() {
+        nameField.getDocument().addDocumentListener((CDocListener) () -> copy.setMethodName(nameField.getText()));
+        returnTypeField.getDocument().addDocumentListener((CDocListener) () -> copy.setReturnType(returnTypeField.getText()));
 
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                copy.setMethodName(nameField.getText());
-            }
+        fields.addMouseListener((DoubleClickML) () -> {
+            Atribut old = fields.getSelectedValue();
 
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                copy.setMethodName(nameField.getText());
-            }
-        });
-
-        returnTypeField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                copy.setReturnType(returnTypeField.getText());
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                copy.setReturnType(returnTypeField.getText());
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                copy.setReturnType(returnTypeField.getText());
-            }
-        });
-
-        fields.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() != 2) return;
-
-                Atribut old = fields.getSelectedValue();
-                Atribut newAtr = AttributeMenu.show(old, true);
-
-                if (newAtr == null) return;
-
+            AttributeMenu.show(old, true).ifPresent(atribut -> {
                 int index = copy.getListOfAttributes().indexOf(old);
                 copy.getListOfAttributes().remove(old);
-                copy.getListOfAttributes().add(index, newAtr);
+                copy.getListOfAttributes().add(index, atribut);
                 fields.setListData(new Vector<>(copy.getListOfAttributes()));
-            }
+            });
         });
 
         addAttribute.addActionListener(e -> {
-            Atribut at = AttributeMenu.show(null, true);
-            if (at == null) return;
-
-            copy.getListOfAttributes().add(at);
-            fields.setListData(new Vector<>(copy.getListOfAttributes()));
+            AttributeMenu.show(null, true).ifPresent(atribut -> {
+                copy.getListOfAttributes().add(atribut);
+                fields.setListData(new Vector<>(copy.getListOfAttributes()));
+            });
         });
 
         removeAttribute.addActionListener(e -> {
@@ -174,11 +123,17 @@ public class MethodMenu extends JPanel {
         otherModifiers.addActionListener(e -> copy.setOtherModifier(getOtherModifier((String) otherModifiers.getSelectedItem())));
     }
 
-    private Metod getDefaultMethod() {
+    @Override
+    Metod getDefaultValue() {
         return new Metod(new ArrayList<>(), AccessModifiers.DEFAULT, "ReturnTypePlaceholder", "NamePlaceholder", Metod.NO);
     }
 
-    private int getOtherModifier(String modifier){
+    @Override
+    Metod getCopy(Metod obj) {
+        return new Metod(obj);
+    }
+
+    private int getOtherModifier(String modifier) {
         switch (modifier) {
             case "":
                 return -1;

@@ -14,12 +14,11 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Vector;
 import java.util.stream.Collectors;
 
-public class ClassMenu extends JPanel {
-
-    private final Klasa copy;
+public class ClassMenu extends StateView<Klasa> {
     JList<Metod> methods;
     JList<Atribut> fields;
     JComboBox<AccessModifiers> accessModifiers;
@@ -30,11 +29,8 @@ public class ClassMenu extends JPanel {
     JButton removeAttribute;
 
     public ClassMenu(Klasa obj) {
-        super();
+        super(obj);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-        if (obj == null) copy = getDefaultClass();
-        else copy = getCopy(obj);
 
         Dimension nameSize = new Dimension(200, 25);
         Dimension listsSize = new Dimension(400, 200);
@@ -77,7 +73,7 @@ public class ClassMenu extends JPanel {
         methods.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         fields.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        listeners();
+        initlisteners();
 
         JLabel att = new JLabel("ATTRIBUTE LIST:");
         JLabel met = new JLabel("METHOD LIST:");
@@ -95,6 +91,7 @@ public class ClassMenu extends JPanel {
         add(ph1);
     }
 
+
     private void checkForSize() {
         for (ClassContent cc : copy.getClassContents()) {
             copy.longestString = Math.max(copy.longestString.length(), cc.toString().length()) == cc.toString().length() ? cc.toString() : copy.longestString;
@@ -105,23 +102,13 @@ public class ClassMenu extends JPanel {
         return copy.getClassContents().stream().filter(p -> p instanceof Atribut).map(p -> (Atribut) p).collect(Collectors.toList());
     }
 
-    public static Klasa show(Klasa k) {
+    public static Optional<Klasa> show(Klasa k) {
         ClassMenu c = new ClassMenu(k);
-        if (JOptionPane.showConfirmDialog(null, c, "Class editor", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != 0)
-            return null;
-        return c.copy;
+        return startShowing(c, k, "Class editor");
     }
 
     private List<Metod> getMethods() {
         return copy.getClassContents().stream().filter(p -> p instanceof Metod).map(p -> (Metod) p).collect(Collectors.toList());
-    }
-
-    private Klasa getCopy(Klasa obj) {
-        return new Klasa(obj.getName(), obj.getPaint(), obj.getStroke(), obj.getDescription(), obj.getParent(), new Dimension(obj.getSize()), new Point(obj.getPosition()), obj.getVisibility(), getCopyOfAttributes(obj.getClassContents()), obj.longestString);
-    }
-
-    private Klasa getDefaultClass() {
-        return new Klasa("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.PUBLIC, new ArrayList<>(), "");
     }
 
     private List<ClassContent> getCopyOfAttributes(List<ClassContent> originalList) {
@@ -138,80 +125,45 @@ public class ClassMenu extends JPanel {
         return copy;
     }
 
-    private void listeners() {
-        nameField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                copy.setName(nameField.getText());
-                checkForSize();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                copy.setName(nameField.getText());
-                checkForSize();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                copy.setName(nameField.getText());
-                checkForSize();
-            }
+    private void initlisteners() {
+        nameField.getDocument().addDocumentListener((CDocListener) () -> {
+            copy.setName(nameField.getText());
+            checkForSize();
         });
 
-        methods.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() != 2) return;
-
-                Metod old = methods.getSelectedValue();
-                Metod newAtr = MethodMenu.showForClass(old);
-
-                if (newAtr == null) return;
-
+        methods.addMouseListener((DoubleClickML) () -> {
+            Metod old = methods.getSelectedValue();
+            MethodMenu.showForClass(old).ifPresent(metod -> {
                 int index = copy.getClassContents().indexOf(old);
                 copy.getClassContents().remove(old);
-                copy.getClassContents().add(index, newAtr);
+                copy.getClassContents().add(index, metod);
                 methods.setListData(new Vector<>(getMethods()));
                 checkForSize();
-            }
+            });
         });
 
-        fields.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() != 2) return;
-
-                Atribut old = fields.getSelectedValue();
-                Atribut newAtr = AttributeMenu.show(old);
-
-                if (newAtr == null) return;
-
-                int index = copy.getClassContents().indexOf(old);
-                copy.getClassContents().remove(old);
-                copy.getClassContents().add(index, newAtr);
-                fields.setListData(new Vector<>(getFields()));
-                checkForSize();
-            }
-        });
-
-        addMethod.addActionListener(e -> {
-            Metod at = MethodMenu.showForClass(null);
-            if (at == null) return;
-
-            copy.getClassContents().add(at);
-            methods.setListData(new Vector<>(getMethods()));
-            checkForSize();
-        });
-
-        addAttribute.addActionListener(e -> {
-            Atribut at = AttributeMenu.show(null);
-            if (at == null) return;
-
-            copy.getClassContents().add(at);
+        fields.addMouseListener((DoubleClickML) () -> {
+            Atribut old = fields.getSelectedValue();
+            AttributeMenu.show(old).ifPresent(atribut -> {
+            int index = copy.getClassContents().indexOf(old);
+            copy.getClassContents().remove(old);
+            copy.getClassContents().add(index, atribut);
             fields.setListData(new Vector<>(getFields()));
             checkForSize();
+            });
         });
+
+        addMethod.addActionListener(e -> MethodMenu.showForClass(null).ifPresent(metod -> {
+            copy.getClassContents().add(metod);
+            methods.setListData(new Vector<>(getMethods()));
+            checkForSize();
+        }));
+
+        addAttribute.addActionListener(e -> AttributeMenu.show(null).ifPresent(atribut -> {
+            copy.getClassContents().add(atribut);
+            fields.setListData(new Vector<>(getFields()));
+            checkForSize();
+        }));
 
         removeMethod.addActionListener(e -> {
             copy.getClassContents().remove(methods.getSelectedValue());
@@ -224,5 +176,15 @@ public class ClassMenu extends JPanel {
             fields.setListData(new Vector<>(getFields()));
             checkForSize();
         });
+    }
+
+    @Override
+    Klasa getDefaultValue() {
+        return new Klasa("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.PUBLIC, new ArrayList<>(), "");
+    }
+
+    @Override
+    Klasa getCopy(Klasa obj) {
+        return new Klasa(obj.getName(), obj.getPaint(), obj.getStroke(), obj.getDescription(), obj.getParent(), new Dimension(obj.getSize()), new Point(obj.getPosition()), obj.getVisibility(), getCopyOfAttributes(obj.getClassContents()), obj.longestString);
     }
 }

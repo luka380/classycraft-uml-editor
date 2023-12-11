@@ -4,12 +4,9 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Atribut;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import java.awt.*;
+import java.util.Optional;
 
-public class AttributeMenu extends JPanel {
-    private final Atribut copy;
+public class AttributeMenu extends StateView<Atribut> {
     private final JComboBox<AccessModifiers> accessModifiers;
     private final JComboBox<Boolean> isStatic;
     private final JTextField nameField;
@@ -20,13 +17,8 @@ public class AttributeMenu extends JPanel {
     private final JPanel staticPanel;
 
     private AttributeMenu(Atribut obj) {
-        super();
+        super(obj);
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
-
-        if (obj == null) copy = getDefaultAttribute();
-        else copy = new Atribut(obj);
-
-        Dimension nameSize = new Dimension(150, 25);
 
         this.accessModifiers = new JComboBox<>(AccessModifiers.values());
         this.accessModifiers.setSelectedItem(copy.getModifier());
@@ -38,8 +30,6 @@ public class AttributeMenu extends JPanel {
         this.accessModifiers.setPreferredSize(nameSize);
         this.nameField.setPreferredSize(nameSize);
         this.typeField.setPreferredSize(nameSize);
-
-        listeners();
 
         accPanel = new JPanel();
         accPanel.setLayout(new BoxLayout(accPanel, BoxLayout.Y_AXIS));
@@ -61,6 +51,8 @@ public class AttributeMenu extends JPanel {
         staticPanel.add(new JLabel("Is static:"), Box.LEFT_ALIGNMENT);
         staticPanel.add(isStatic);
 
+        initListeners();
+
         add(typePanel);
         add(Box.createHorizontalStrut(10));
         add(accPanel);
@@ -70,63 +62,35 @@ public class AttributeMenu extends JPanel {
         add(staticPanel);
     }
 
-    public static Atribut show(Atribut k) {
+    public static Optional<Atribut> show(Atribut k) {
         return show(k, false);
     }
 
-    public static Atribut show(Atribut k, boolean forMethod) {
+    public static Optional<Atribut> show(Atribut k, boolean forMethod) {
         AttributeMenu c = new AttributeMenu(k);
 
-        if(forMethod) {
+        if (forMethod) {
             c.staticPanel.setVisible(false);
             c.accPanel.setVisible(false);
         }
 
-        if (JOptionPane.showConfirmDialog(null, c, "Attribute Editor", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != 0)
-            return null;
-
-        return c.copy;
+        return startShowing(c, k, "Attribute editor");
     }
 
-    private void listeners() {
-        nameField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                copy.setName(nameField.getText());
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                copy.setName(nameField.getText());
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                copy.setName(nameField.getText());
-            }
-        });
-        typeField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                copy.setType(typeField.getText());
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                copy.setType(typeField.getText());
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                copy.setType(typeField.getText());
-            }
-        });
-
+    protected void initListeners() {
+        nameField.getDocument().addDocumentListener((CDocListener) () -> copy.setName(nameField.getText()));
+        typeField.getDocument().addDocumentListener((CDocListener) () -> copy.setType(typeField.getText()));
         accessModifiers.addActionListener(e -> copy.setModifier((AccessModifiers) accessModifiers.getSelectedItem()));
         isStatic.addActionListener(e -> copy.setStatic((Boolean) isStatic.getSelectedItem()));
     }
 
-    private Atribut getDefaultAttribute() {
+    @Override
+    Atribut getDefaultValue() {
         return new Atribut("NamePlaceholder", "TypePlaceholder", AccessModifiers.DEFAULT, false);
+    }
+
+    @Override
+    Atribut getCopy(Atribut obj) {
+        return new Atribut(obj);
     }
 }
