@@ -20,8 +20,12 @@ public class AddClassState implements State {
 
         ComponentFactory factory = new ComponentFactory();
         InterClass interClass = (InterClass) factory.createInterClass(chooser.type);
+        if(interClass == null)
+            return;
         interClass.setPosition(e.getPoint());
         ApplicationFramework.treeModel.getObject().insertNodeInto(interClass, diagramView.diagram);
+
+        //TODO ADD WHAT TO DO WHEN SIZE IS NOT RIGHT
     }
 
     @Override

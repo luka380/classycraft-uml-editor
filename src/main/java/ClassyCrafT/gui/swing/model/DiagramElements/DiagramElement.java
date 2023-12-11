@@ -17,8 +17,15 @@ public abstract class DiagramElement extends CTreeNode implements CNodeI {
 
     public DiagramElement(String name) {
         super(name);
-
         stroke = 5;
         paint = Color.BLACK;
+    }
+
+    public DiagramElement(String name, Color paint, int stroke, String description, CTreeNode parent) {
+        super(name);
+        this.parent = parent;
+        this.paint = paint;
+        this.stroke = stroke;
+        this.description = description;
     }
 }

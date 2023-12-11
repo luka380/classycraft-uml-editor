@@ -20,17 +20,19 @@ public class ClassPainter extends InterClassPainter {
 
         Point point = klasa.getPosition();
         Dimension dimension = klasa.getSize();
-
-        RoundRectangle2D rr = new RoundRectangle2D.Double(point.getX(), point.getY(), dimension.width, dimension.height, curveX, curveY);
+        FontMetrics fm = g.getFontMetrics();
+        dimension.width = fm.getStringBounds(klasa.longestString, g).getBounds().width;
+        dimension.width = Math.max(fm.getStringBounds(klasa.getName(), g).getBounds().width, dimension.width);
 
         g.setPaint(Color.BLACK);
         g.setStroke(new BasicStroke(2));
         g.setColor(Color.BLACK);
-        g.draw(rr);
-        shape = rr;
 
         MethodPainter mp = new MethodPainter();
         AttributePainter ap = new AttributePainter();
+
+        g.drawString(klasa.getName(), point.x, point.y + elementspacer);
+        elementspacer += 25;
 
         boolean line = false;
 
@@ -45,6 +47,12 @@ public class ClassPainter extends InterClassPainter {
             }
             elementspacer += 25;
         }
+
+        dimension.height = elementspacer;
+
+        RoundRectangle2D rr = new RoundRectangle2D.Double(point.getX(), point.getY(), dimension.width, dimension.height, curveX, curveY);
+        g.draw(rr);
+        shape = rr;
     }
 
     @Override

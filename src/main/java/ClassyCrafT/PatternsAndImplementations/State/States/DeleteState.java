@@ -75,7 +75,6 @@ public class DeleteState implements State {
         wasDragged = true;
 
         area = new Rectangle2D.Double(Double.min(e.getX(), area.getX()), Double.min(e.getY(), area.getY()), Math.abs(e.getX() - area.getX()), Math.abs(e.getY() - area.getY()));
-//        diagramView.setSelectionRectangle(new Rectangle2D.Double(Double.min(x, startX), Double.min(y, startY), Math.abs(x - startX), Math.abs(y - startY)));
 
         if (tempp != null)
             diagramView.painters.remove(tempp);

@@ -1,31 +1,28 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import lombok.Getter;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 public class Klasa extends InterClass {
 
-    private List<ClassContent> classContents;
+    private final List<ClassContent> classContents;
+    public String longestString = "";
 
     public Klasa(String name) {
         super(name);
         classContents = new ArrayList<>();
     }
 
-    public static Klasa copy(Klasa k) {
-        Klasa r = new Klasa(k.name);
-        r.classContents = new ArrayList<>(k.classContents);
-        r.parent = k.parent;
-        r.setSize(k.getSize());
-        r.setPosition(k.getPosition());
-        r.setPaint(k.getPaint());
-        r.setStroke(k.getStroke());
-        r.setVisibility(k.isVisibility());
-        r.setDescription(k.getDescription());
-        return r;
+    public Klasa(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, List<ClassContent> classContents, String longestString) {
+        super(name, paint, stroke, description, parent, size, position, visibility);
+        this.classContents = classContents;
+        this.longestString = longestString;
     }
 
     public void addContent(ClassContent content) {

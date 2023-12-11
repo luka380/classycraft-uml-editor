@@ -1,6 +1,8 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
 import ClassyCrafT.PatternsAndImplementations.AbstractFactory.IInterClass;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,10 +14,17 @@ public abstract class InterClass extends DiagramElement implements IInterClass {
 
     private Dimension size;
     private Point position;
-    private boolean visibility;
+    private AccessModifiers visibility;
 
     public InterClass(String name) {
         super(name);
+    }
+
+    public InterClass(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility) {
+        super(name, paint, stroke, description, parent);
+        this.size = size;
+        this.position = position;
+        this.visibility = visibility;
     }
 
     @Override

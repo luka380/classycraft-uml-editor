@@ -10,7 +10,7 @@ public class Atribut extends ClassContent {
     private String name;
     private String type;
     private AccessModifiers modifier;
-    private boolean isStatic = false;
+    private boolean isStatic;
 
     public Atribut(String name, String type, AccessModifiers modifier, boolean isStatic) {
         this.name = name;
@@ -19,9 +19,28 @@ public class Atribut extends ClassContent {
         this.isStatic = isStatic;
     }
 
+    public Atribut(Atribut atribut){
+        this.name = atribut.name;
+        this.type = atribut.type;
+        this.modifier = atribut.modifier;
+        this.isStatic = atribut.isStatic;
+    }
+
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder().append(type).append(" ").append(name);
         return result.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(obj instanceof Atribut) {
+            Atribut atr = (Atribut) obj;
+            return this.name.equals(atr.getName())
+                    && this.type.equals(atr.getType())
+                    && this.modifier.equals(atr.modifier)
+                    && this.isStatic == atr.isStatic;
+        }
+        return false;
     }
 }
