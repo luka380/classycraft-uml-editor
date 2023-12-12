@@ -30,7 +30,7 @@ public class Metod extends ClassContent {
         this.otherModifier = otherModifier;
     }
 
-    public Metod(Metod metod){
+    public Metod(Metod metod) {
         this.listOfAttributes = new ArrayList<>();
         for (Atribut at : metod.listOfAttributes)
             this.listOfAttributes.add(new Atribut(at));
@@ -72,7 +72,7 @@ public class Metod extends ClassContent {
 
     @Override
     public boolean equals(Object obj) {
-        if(obj instanceof Metod) {
+        if (obj instanceof Metod) {
             Metod atr = (Metod) obj;
             return this.methodName.equals(atr.methodName)
                     && this.listOfAttributes.equals(atr.listOfAttributes)

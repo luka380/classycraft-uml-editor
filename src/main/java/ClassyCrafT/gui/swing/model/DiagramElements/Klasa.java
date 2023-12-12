@@ -12,7 +12,6 @@ import java.util.List;
 public class Klasa extends InterClass {
 
     private final List<ClassContent> classContents;
-    public String longestString = "";
 
     public Klasa(String name) {
         super(name);
@@ -20,9 +19,24 @@ public class Klasa extends InterClass {
     }
 
     public Klasa(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, List<ClassContent> classContents, String longestString) {
-        super(name, paint, stroke, description, parent, size, position, visibility);
+        super(name, paint, stroke, description, parent, size, position, visibility, longestString);
         this.classContents = classContents;
-        this.longestString = longestString;
+    }
+
+    public Klasa(Klasa k){
+        super(k.name, k.getPaint(), k.getStroke(), k.getDescription(), null, new Dimension(k.getSize()), new Point(k.getPosition()), k.getVisibility(), k.longestString);
+
+        classContents = new ArrayList<>();
+        for (ClassContent cc : k.classContents) {
+            if (cc instanceof Metod) {
+                Metod m = (Metod) cc;
+                classContents.add(new Metod(m));
+            } else {
+                Atribut a = (Atribut) cc;
+                classContents.add(new Atribut(a));
+            }
+        }
+        longestString = k.longestString;
     }
 
     public void addContent(ClassContent content) {

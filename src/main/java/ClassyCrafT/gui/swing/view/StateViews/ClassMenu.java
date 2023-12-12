@@ -7,11 +7,7 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
 import ClassyCrafT.gui.swing.model.DiagramElements.Metod;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,22 +15,18 @@ import java.util.Vector;
 import java.util.stream.Collectors;
 
 public class ClassMenu extends StateView<Klasa> {
-    JList<Metod> methods;
-    JList<Atribut> fields;
-    JComboBox<AccessModifiers> accessModifiers;
-    JTextField nameField;
-    JButton addMethod;
-    JButton addAttribute;
-    JButton removeMethod;
-    JButton removeAttribute;
+    private final JList<Metod> methods;
+    private final JList<Atribut> fields;
+    private final JComboBox<AccessModifiers> accessModifiers;
+    private final JTextField nameField;
+    private final JButton addMethod;
+    private final JButton addAttribute;
+    private final JButton removeMethod;
+    private final JButton removeAttribute;
 
-    public ClassMenu(Klasa obj) {
+    public ClassMenu(Klasa obj) {// TODO ADD ABSTRACT POSSIBILITY
         super(obj);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-        Dimension nameSize = new Dimension(200, 25);
-        Dimension listsSize = new Dimension(400, 200);
-        Dimension buttonsSize = new Dimension(200, 25);
 
         this.methods = new JList<>(new Vector<>(getMethods()));
         this.fields = new JList<>(new Vector<>(getFields()));
@@ -91,6 +83,10 @@ public class ClassMenu extends StateView<Klasa> {
         add(ph1);
     }
 
+    public static Optional<Klasa> show(Klasa k) {
+        ClassMenu c = new ClassMenu(k);
+        return startShowing(c, k, "Class editor");
+    }
 
     private void checkForSize() {
         for (ClassContent cc : copy.getClassContents()) {
@@ -100,11 +96,6 @@ public class ClassMenu extends StateView<Klasa> {
 
     private List<Atribut> getFields() {
         return copy.getClassContents().stream().filter(p -> p instanceof Atribut).map(p -> (Atribut) p).collect(Collectors.toList());
-    }
-
-    public static Optional<Klasa> show(Klasa k) {
-        ClassMenu c = new ClassMenu(k);
-        return startShowing(c, k, "Class editor");
     }
 
     private List<Metod> getMethods() {
@@ -145,11 +136,11 @@ public class ClassMenu extends StateView<Klasa> {
         fields.addMouseListener((DoubleClickML) () -> {
             Atribut old = fields.getSelectedValue();
             AttributeMenu.show(old).ifPresent(atribut -> {
-            int index = copy.getClassContents().indexOf(old);
-            copy.getClassContents().remove(old);
-            copy.getClassContents().add(index, atribut);
-            fields.setListData(new Vector<>(getFields()));
-            checkForSize();
+                int index = copy.getClassContents().indexOf(old);
+                copy.getClassContents().remove(old);
+                copy.getClassContents().add(index, atribut);
+                fields.setListData(new Vector<>(getFields()));
+                checkForSize();
             });
         });
 

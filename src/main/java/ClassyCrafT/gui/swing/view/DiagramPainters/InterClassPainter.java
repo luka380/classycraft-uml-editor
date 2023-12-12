@@ -9,8 +9,7 @@ import java.awt.geom.RoundRectangle2D;
 
 public class InterClassPainter implements ElementPainter {
 
-    protected final int curveX = 40;
-    protected final int curveY = 40;
+    protected final int curve = 40;
     public InterClass model;
     protected Shape shape;
 
@@ -20,13 +19,7 @@ public class InterClassPainter implements ElementPainter {
 
     @Override
     public void paint(Graphics2D g) {
-        Point point = model.getPosition();
-        Dimension dimension = model.getSize();
-
-        RoundRectangle2D rr = new RoundRectangle2D.Double(point.getX(), point.getY(), dimension.width, dimension.height, curveX, curveY);
-
         g.setColor(Color.BLACK);
-        g.draw(rr);
     }
 
     @Override

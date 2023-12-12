@@ -1,8 +1,12 @@
 package ClassyCrafT.gui.swing.view.StateViews;
 
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
 
-public class InterfaceMenu extends StateView<Interfejs>{
+import java.awt.*;
+import java.util.ArrayList;
+
+public class InterfaceMenu extends StateView<Interfejs> {
     protected InterfaceMenu(Interfejs obj) {
         super(obj);
 
@@ -11,11 +15,11 @@ public class InterfaceMenu extends StateView<Interfejs>{
 
     @Override
     Interfejs getDefaultValue() {
-        return null;
+        return new Interfejs("NamePlaceholder", Color.BLACK, 5, "", null, new Dimension(0,0), new Point(0,0), AccessModifiers.DEFAULT, new ArrayList<>(), "");
     }
 
     @Override
     Interfejs getCopy(Interfejs obj) {
-        return null;
+        return new Interfejs(obj);
     }
 }

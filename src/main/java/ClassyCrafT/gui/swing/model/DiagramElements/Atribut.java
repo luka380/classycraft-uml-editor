@@ -19,7 +19,7 @@ public class Atribut extends ClassContent {
         this.isStatic = isStatic;
     }
 
-    public Atribut(Atribut atribut){
+    public Atribut(Atribut atribut) {
         this.name = atribut.name;
         this.type = atribut.type;
         this.modifier = atribut.modifier;
@@ -29,12 +29,12 @@ public class Atribut extends ClassContent {
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder().append(type).append(" ").append(name);
-        return result.toString();
+        return result.toString();//TODO MAKE A METHOD FOR DISPLAING AS STRING GENERALY OR IN CLASS
     }
 
     @Override
     public boolean equals(Object obj) {
-        if(obj instanceof Atribut) {
+        if (obj instanceof Atribut) {
             Atribut atr = (Atribut) obj;
             return this.name.equals(atr.getName())
                     && this.type.equals(atr.getType())

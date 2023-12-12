@@ -50,7 +50,7 @@ public class ClassPainter extends InterClassPainter {
 
         dimension.height = elementspacer;
 
-        RoundRectangle2D rr = new RoundRectangle2D.Double(point.getX(), point.getY(), dimension.width, dimension.height, curveX, curveY);
+        RoundRectangle2D rr = new RoundRectangle2D.Double(point.getX(), point.getY(), dimension.width, dimension.height, curve, curve);
         g.draw(rr);
         shape = rr;
     }
