@@ -30,7 +30,7 @@ public class MoveState implements State {
             if (el instanceof InterClassPainter) {
                 for(ElementPainter er : diagramView.painters)
                 {
-                    if(er.elementAt(((InterClassPainter) el).shape)!=null)
+                    if(er != el && er.elementAt(((InterClassPainter) el).shape)!=null)
                     {
                         ok = false;
                         break;
@@ -54,8 +54,12 @@ public class MoveState implements State {
 
     @Override
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
-        if (startPoints.isEmpty())
-            diagramView.selected.stream().filter(p -> p instanceof InterClassPainter).forEach(c -> startPoints.add(new Pair<>(new Point(((InterClassPainter) c).model.getPosition()), (InterClassPainter) c)));
+        if (startPoints.isEmpty()) {
+            for (ElementPainter elementPainter : diagramView.selected) {
+                if(elementPainter instanceof InterClassPainter)
+                    startPoints.add(new Pair<>(new Point(((InterClassPainter) elementPainter).model.getPosition()), (InterClassPainter) elementPainter));
+            }
+        }
 
         Dimension distance = new Dimension(e.getX() - start.x, e.getY() - start.y);
 

@@ -3,6 +3,7 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
@@ -16,7 +17,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class SelectionState implements State {
-    List<DiagramElement> selectedElements = new ArrayList<>();
+    List<ElementPainter> selectedElements = new ArrayList<>();
     boolean wasDragged = false;
     Point start;
     ElementPainter tempp;
@@ -26,9 +27,8 @@ public class SelectionState implements State {
         wasDragged = false;
         selectedElements.clear();
         for (ElementPainter p : diagramView.painters) {
-            DiagramElement el;
-            if ((el = p.elementAt(e.getPoint())) != null)
-                selectedElements.add(el);
+            if (p.elementAt(e.getPoint()) != null)
+                selectedElements.add(p);
         }
         start = e.getPoint();
     }
@@ -40,16 +40,18 @@ public class SelectionState implements State {
             selectedElements.clear();
             for (ElementPainter p : diagramView.painters) {
                 DiagramElement el;
-
                 if ((el = p.elementAt(new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY())))) != null) {
                     el.setPaint(new Color(78, 176, 219));
-                    selectedElements.add(el);
+                    selectedElements.add(p);
                 }
             }
         }
         diagramView.paintImmediately(diagramView.panel.getBounds());
-        selectedElements.forEach(p -> p.setPaint(Color.BLACK));
-        diagramView.selected = selectedElements.stream().map(Mappers::getPainter).collect(Collectors.toList());
+        selectedElements.forEach(p -> {
+            if(p instanceof InterClassPainter)
+                ((InterClassPainter) p).model.setPaint(Color.BLACK);
+        });
+        diagramView.selected = selectedElements;
     }
 
     @Override
