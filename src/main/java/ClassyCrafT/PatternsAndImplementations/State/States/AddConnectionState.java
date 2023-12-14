@@ -4,7 +4,7 @@ import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connections.Zavisnost;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.InterClassPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
@@ -27,6 +27,7 @@ public class AddConnectionState implements State {
                 findFirst();
 
         connection = new Zavisnost("veza1");//TODO INSERT TYPE OF CONNECTION
+        connection.setStroke(2);
         if (!op.isPresent())
             return;
         connection.from = ((InterClassPainter) (op.get())).model;

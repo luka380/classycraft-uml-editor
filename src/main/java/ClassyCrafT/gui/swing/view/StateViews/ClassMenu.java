@@ -88,12 +88,6 @@ public class ClassMenu extends StateView<Klasa> {
         return startShowing(c, k, "Class editor");
     }
 
-    private void checkForSize() {
-        for (ClassContent cc : copy.getClassContents()) {
-            copy.longestString = Math.max(copy.longestString.length(), cc.toString().length()) == cc.toString().length() ? cc.toString() : copy.longestString;
-        }
-    }
-
     private List<Atribut> getFields() {
         return copy.getClassContents().stream().filter(p -> p instanceof Atribut).map(p -> (Atribut) p).collect(Collectors.toList());
     }
@@ -117,19 +111,15 @@ public class ClassMenu extends StateView<Klasa> {
     }
 
     private void initlisteners() {
-        nameField.getDocument().addDocumentListener((CDocListener) () -> {
-            copy.setName(nameField.getText());
-            checkForSize();
-        });
+        nameField.getDocument().addDocumentListener((CDocListener) () -> copy.setName(nameField.getText()));
 
         methods.addMouseListener((DoubleClickML) () -> {
             Metod old = methods.getSelectedValue();
             MethodMenu.showForClass(old).ifPresent(metod -> {
                 int index = copy.getClassContents().indexOf(old);
                 copy.getClassContents().remove(old);
-                copy.getClassContents().add(index, metod);
+                copy.addContent(index, metod);
                 methods.setListData(new Vector<>(getMethods()));
-                checkForSize();
             });
         });
 
@@ -138,44 +128,39 @@ public class ClassMenu extends StateView<Klasa> {
             AttributeMenu.show(old).ifPresent(atribut -> {
                 int index = copy.getClassContents().indexOf(old);
                 copy.getClassContents().remove(old);
-                copy.getClassContents().add(index, atribut);
+                copy.addContent(index, atribut);
                 fields.setListData(new Vector<>(getFields()));
-                checkForSize();
             });
         });
 
         addMethod.addActionListener(e -> MethodMenu.showForClass(null).ifPresent(metod -> {
-            copy.getClassContents().add(metod);
+            copy.addContent(metod);
             methods.setListData(new Vector<>(getMethods()));
-            checkForSize();
         }));
 
         addAttribute.addActionListener(e -> AttributeMenu.show(null).ifPresent(atribut -> {
-            copy.getClassContents().add(atribut);
+            copy.addContent(atribut);
             fields.setListData(new Vector<>(getFields()));
-            checkForSize();
         }));
 
         removeMethod.addActionListener(e -> {
             copy.getClassContents().remove(methods.getSelectedValue());
             methods.setListData(new Vector<>(getMethods()));
-            checkForSize();
         });
 
         removeAttribute.addActionListener(e -> {
             copy.getClassContents().remove(fields.getSelectedValue());
             fields.setListData(new Vector<>(getFields()));
-            checkForSize();
         });
     }
 
     @Override
     Klasa getDefaultValue() {
-        return new Klasa("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.PUBLIC, new ArrayList<>(), "");
+        return new Klasa("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.PUBLIC, new ArrayList<>());
     }
 
     @Override
     Klasa getCopy(Klasa obj) {
-        return new Klasa(obj.getName(), obj.getPaint(), obj.getStroke(), obj.getDescription(), obj.getParent(), new Dimension(obj.getSize()), new Point(obj.getPosition()), obj.getVisibility(), getCopyOfAttributes(obj.getClassContents()), obj.longestString);
+        return new Klasa(obj.getName(), obj.getPaint(), obj.getStroke(), obj.getDescription(), obj.getParent(), new Dimension(obj.getSize()), new Point(obj.getPosition()), obj.getVisibility(), getCopyOfAttributes(obj.getClassContents()));
     }
 }

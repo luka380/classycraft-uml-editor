@@ -65,29 +65,36 @@ public class MethodMenu extends StateView<Metod> {
 
         add(nameField);
         add(returnTypeField);
+        add(otherModifiers);
         add(accessModifiers);
         add(Box.createVerticalStrut(25));
         add(fields);
         add(atrBtnsPanel);
     }
 
+    public void addModList(List<String> list){
+        othermodList.addAll(list);
+        list.forEach(otherModifiers::addItem);
+    }
+
     public static Optional<Metod> showForInterface(Metod k) {
         MethodMenu c = new MethodMenu(k);
-        c.othermodList.addAll(List.of("", "default", "static"));
+        c.addModList(List.of("", "default", "static"));
+        c.accessModifiers.setVisible(false);
 
         return startShowing(c, k, "Method editor");
     }
 
     public static Optional<Metod> showForAbstractC(Metod k) {
         MethodMenu c = new MethodMenu(k);
-        c.othermodList.addAll(List.of("", "abstract", "static"));
+        c.addModList(List.of("", "abstract", "static"));
 
         return startShowing(c, k, "Method editor");
     }
 
     public static Optional<Metod> showForClass(Metod k) {
         MethodMenu c = new MethodMenu(k);
-        c.othermodList.addAll(List.of("", "static"));
+        c.addModList(List.of("", "static"));
 
         return startShowing(c, k, "Method editor");
     }

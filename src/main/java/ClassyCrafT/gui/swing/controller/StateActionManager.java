@@ -10,12 +10,16 @@ public class StateActionManager {
                 return new DeleteActionState();
             case AddClass:
                 return new AddClassActionState();
-            case AddContent:
-                return new AddContentActionState();
+            case Edit:
+                return new EditActionState();
             case Selection:
                 return new SelectActionState();
             case AddConnection:
                 return new AddConnectionActionState();
+            case Duplicate:
+                return new DuplicateActionState();
+            case Zoom:
+                return new ZoomActionState();
             default:
                 return null;
         }
@@ -24,10 +28,10 @@ public class StateActionManager {
     public enum ActionType {
         Delete,
         AddClass,
-        AddEnum,
-        AddInterface,
-        AddContent,
+        Edit,
         AddConnection,
-        Selection
+        Selection,
+        Duplicate,
+        Zoom
     }
 }

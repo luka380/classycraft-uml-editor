@@ -22,7 +22,7 @@ public class ConnectionPainter implements ElementPainter {
     public void paint(Graphics2D g) {
         Point from = connection.from.getPosition();
         Point to = connection.to.getPosition();
-        Dimension fromd = connection.to.getSize();
+        Dimension fromd = connection.from.getSize();
         Dimension tod = connection.to.getSize();
 
         Point s = PointHelper.compMin(from.getLocation()).
@@ -39,9 +39,23 @@ public class ConnectionPainter implements ElementPainter {
                 min(new Point(from.getLocation().x + fromd.width, from.getLocation().y + fromd.height / 2)).
                 getmin();
 
-        Line2D line = new Line2D.Double(s, e);
-        shape = line;
+        shape = new Line2D.Double(s, e);
+        g.setColor(connection.getPaint());
+        g.setStroke(new BasicStroke(connection.getStroke()));
         g.draw(shape);
+
+        drawEnd(g);
+    }
+
+    private void drawEnd(Graphics2D g) {
+
+
+//        double offs = 20 * Math.PI / 180.0;
+//        double angle = Math.atan2(pocetak.y - kraj.y, pocetak.x - kraj.x);
+//        int[] xs = { kraj.x + (int) (20 * Math.cos(angle + offs)), kraj.x,
+//                kraj.x + (int) (20 * Math.cos(angle - offs)) };
+//        int[] ys = {kraj.y + (int) (20 * Math.sin(angle + offs)), kraj.y,
+//                kraj.y + (int) (20 * Math.sin(angle - offs)) };
     }
 
     @Override
@@ -54,5 +68,10 @@ public class ConnectionPainter implements ElementPainter {
         if (shape.intersects((Rectangle2D) s))
             return connection;
         return null;
+    }
+
+    @Override
+    public void approxSize() {
+
     }
 }

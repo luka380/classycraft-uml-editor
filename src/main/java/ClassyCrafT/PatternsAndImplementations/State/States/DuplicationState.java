@@ -6,7 +6,7 @@ import ClassyCrafT.gui.swing.view.DiagramView;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
-public class AddContentState implements State {
+public class DuplicationState implements State {
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
 

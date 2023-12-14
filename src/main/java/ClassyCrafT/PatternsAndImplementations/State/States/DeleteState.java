@@ -24,13 +24,13 @@ public class DeleteState implements State {
 
     List<DiagramElement> elementsForRemoval = new ArrayList<>();
     boolean wasDragged = false;
-    Rectangle2D area;
+    Point start;
     ElementPainter tempp;
 
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
-        elementsForRemoval = new ArrayList<>();
+        elementsForRemoval.clear();
         for (ElementPainter p : diagramView.painters) {
             DiagramElement el;
 
@@ -38,19 +38,19 @@ public class DeleteState implements State {
                 elementsForRemoval.add(el);
             }
         }
-        area = new Rectangle(e.getPoint());
+        start = e.getPoint();
     }
 
     @Override
     public void MouseReleased(MouseEvent e, DiagramView diagramView) {
-        if (wasDragged && (area.getX() * area.getY()) > 4) {
+        if (wasDragged) {
             diagramView.painters.remove(tempp);
             diagramView.repaint();
-            elementsForRemoval = new ArrayList<>();
+            elementsForRemoval.clear();
             for (ElementPainter p : diagramView.painters) {
                 DiagramElement el;
 
-                if ((el = p.elementAt(area)) != null) {
+                if ((el = p.elementAt(new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY())))) != null) {
                     elementsForRemoval.add(el);
                 }
             }
@@ -59,11 +59,15 @@ public class DeleteState implements State {
         Set<DiagramElement> connectionsForRemoval = new HashSet<>();
         for (DiagramElement p : elementsForRemoval) {
             connectionsForRemoval.addAll(diagramView.painters.stream().
-                    filter((painter) -> painter instanceof ConnectionPainter).map(Mappers::getDiagramElementsFromPainter).
+                    filter((painter) -> painter instanceof ConnectionPainter).
+                    map(Mappers::getDiagramElementsFromPainter).
                     filter(pain -> ((Connection) pain).to.equals(p) || ((Connection) pain).from.equals(p)).
                     collect(Collectors.toSet()));
 
-            ApplicationFramework.treeModel.getObject().removeNodeFromParent(p);
+            if (!(p instanceof Connection))
+                ApplicationFramework.treeModel.getObject().removeNodeFromParent(p);
+            else
+                connectionsForRemoval.add(p);
         }
         for (DiagramElement elp : connectionsForRemoval) {
             ApplicationFramework.treeModel.getObject().removeNodeFromParent(elp);
@@ -74,14 +78,12 @@ public class DeleteState implements State {
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
         wasDragged = true;
 
-        area = new Rectangle2D.Double(Double.min(e.getX(), area.getX()), Double.min(e.getY(), area.getY()), Math.abs(e.getX() - area.getX()), Math.abs(e.getY() - area.getY()));
-
         if (tempp != null)
             diagramView.painters.remove(tempp);
         tempp = new TemporaryPainter(g -> {
             float[] dashPattern = {10f};
             g.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, dashPattern, 0f));
-            g.draw(area);
+            g.draw(new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY())));
         });
         diagramView.painters.add(tempp);
         diagramView.repaint();

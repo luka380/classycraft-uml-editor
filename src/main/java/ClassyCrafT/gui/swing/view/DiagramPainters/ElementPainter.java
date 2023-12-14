@@ -11,4 +11,6 @@ public interface ElementPainter {
     DiagramElement elementAt(Point point);
 
     DiagramElement elementAt(Shape s);
+
+    void approxSize();
 }

@@ -8,11 +8,12 @@ public class StateManager {
 
     private final AddClassState addClassState;
     private final AddConnectionState addConnectionState;
-    private final AddContentState addContentState;
     private final DeleteState deleteState;
     private final SelectionState selectionState;
     private final NeutralState neutralState;
     private final EditState editState;
+    private final ZoomState zoomState;
+    private final DuplicationState duplicationState;
 
     @Getter
     @Setter
@@ -21,11 +22,12 @@ public class StateManager {
     public StateManager() {
         addClassState = new AddClassState();
         addConnectionState = new AddConnectionState();
-        addContentState = new AddContentState();
         deleteState = new DeleteState();
         selectionState = new SelectionState();
         neutralState = new NeutralState();
         editState = new EditState();
+        zoomState = new ZoomState();
+        duplicationState = new DuplicationState();
 
         currentState = neutralState;
     }
@@ -38,9 +40,6 @@ public class StateManager {
             case ConnectionState:
                 currentState = addConnectionState;
                 break;
-            case ContentState:
-                currentState = addContentState;
-                break;
             case DeleteState:
                 currentState = deleteState;
                 break;
@@ -49,6 +48,12 @@ public class StateManager {
                 break;
             case EditState:
                 currentState = editState;
+                break;
+            case DuplicateState:
+                currentState = duplicationState;
+                break;
+            case ZoomState:
+                currentState = zoomState;
                 break;
             case Neutral:
                 currentState = neutralState;
@@ -59,10 +64,11 @@ public class StateManager {
     public enum States {
         ClassState,
         ConnectionState,
-        ContentState,
         DeleteState,
         SelectionState,
         EditState,
+        DuplicateState,
+        ZoomState,
         Neutral
     }
 

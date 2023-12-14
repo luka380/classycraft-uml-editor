@@ -1,8 +1,9 @@
 package ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters;
 
-import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
-import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
-import ClassyCrafT.gui.swing.view.DiagramPainters.InterClassPainter;
+import ClassyCrafT.gui.swing.model.DiagramElements.*;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.AttributePainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.MethodPainter;
 
 import java.awt.*;
 
@@ -12,9 +13,35 @@ public class EnumPainter extends InterClassPainter {
     }
 
     @Override
-    public DiagramElement elementAt(Point point) {
-        if (shape.contains(point))
-            return model;//TODO PAINTERS
-        return null;
+    public void paint(Graphics2D g) {
+        super.paint(g);
+
+        Enum enum1 = (Enum) model;
+        Point point = enum1.getPosition();
+
+        spacer.increment();
+        spacer.increment();
+
+        for (String content : enum1.getValues()) {
+            g.drawString(content, point.x + 10, point.y + spacer.getSum());
+            longestString = Math.max(content.length(), longestString.length()) == longestString.length()? longestString : content;
+            spacer.increment();
+        }
+        printNameBoundary(g);
+    }
+
+    @Override
+    public void approxSize() {
+        Enum enum1 = (Enum) model;
+
+        spacer.increment();
+
+        for (String content : enum1.getValues()) {
+            spacer.increment();
+            longestString = Math.max(content.length() + 50, longestString.length()) == longestString.length() ? longestString : content;
+        }
+
+        evalSize(null);
+        spacer.reset();
     }
 }

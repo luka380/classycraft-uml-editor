@@ -14,4 +14,9 @@ public class TemporaryPainter extends AbstractElementPainter {
     public void paint(Graphics2D g) {
         consumer.accept(g);
     }
+
+    @Override
+    public void approxSize() {
+
+    }
 }

@@ -43,6 +43,19 @@ public class CNodeModel {
         Utils.getMessageGenerator().publish(message);
     }
 
+    public void replaceNode(CTreeNode nodeToBeReplaced, CTreeNode replacement) {
+        CTreeNodeComposite parent = (CTreeNodeComposite) nodeToBeReplaced.getParent();
+        parent.addChild(replacement);
+        fireNodeAdded(replacement, parent);
+
+        parent.removeChild(nodeToBeReplaced);
+        nodeToBeReplaced.removeAllSubscribers();
+        fireNodeRemoved(nodeToBeReplaced, parent);
+
+        Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child replaced", new Date());
+        Utils.getMessageGenerator().publish(message);
+    }
+
     public void setName(CTreeNode node, String name) {
         if (search((p) -> p.getName().equals(name) ? p : null) != null) {
             Utils.publishNameAlreadyUsed();

@@ -67,7 +67,6 @@ public class EnumMenu extends StateView<Enum> {
             copy.getValues().remove(old);
             copy.getValues().add(index, newS);
             listOfValues.setListData(new Vector<>(copy.getValues()));
-            checkForSize();
         });
 
         addValue.addActionListener(e -> {
@@ -76,25 +75,17 @@ public class EnumMenu extends StateView<Enum> {
                 return;
             copy.getValues().add(newS);
             listOfValues.setListData(new Vector<>(copy.getValues()));
-            checkForSize();
         });
 
         removeValue.addActionListener(e -> {
             copy.getValues().remove(listOfValues.getSelectedValue());
             listOfValues.setListData(new Vector<>(copy.getValues()));
-            checkForSize();
         });
-    }
-
-    private void checkForSize() {
-        for (String cc : copy.getValues()) {
-            copy.longestString = Math.max(copy.longestString.length(), cc.length()) == cc.length() ? cc : copy.longestString;
-        }
     }
 
     @Override
     Enum getDefaultValue() {
-        return new Enum("NamePlaceholder", Color.BLACK, 5, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.DEFAULT, new ArrayList<>(), "");
+        return new Enum("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.DEFAULT, new ArrayList<>());
     }
 
     @Override

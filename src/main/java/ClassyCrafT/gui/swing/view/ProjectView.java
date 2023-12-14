@@ -93,6 +93,7 @@ public class ProjectView extends JPanel {
         FrameworkMouseListener mouseListener = new FrameworkMouseListener(dv);
         dv.panel.addMouseListener(mouseListener);
         dv.panel.addMouseMotionListener(mouseListener);
+        dv.panel.addMouseWheelListener(mouseListener);
         tabbedPane.add(diagram.getName(), dv);
     }
 

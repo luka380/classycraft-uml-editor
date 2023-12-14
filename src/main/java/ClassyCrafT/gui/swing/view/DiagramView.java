@@ -4,8 +4,13 @@ import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
+import ClassyCrafT.gui.swing.model.DiagramElements.Atribut;
+import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.DiagramElements.Metod;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import javax.swing.*;
@@ -13,6 +18,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseWheelEvent;
 import java.awt.geom.Rectangle2D;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,7 +27,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public List<ElementPainter> painters;
     public JPanel panel;
     public CDiagram diagram;
-    public Point scale = ApplicationFramework.workingAreaView.projectView.zoomScale;
+    public Point scale = new Point(100, 100);
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);
@@ -37,13 +43,6 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
         this.add(scrollPane);
-        panel.addMouseWheelListener(new MouseAdapter() {
-            @Override
-            public void mouseWheelMoved(MouseWheelEvent e) {
-                scale.setLocation(new Point(scale.x - e.getUnitsToScroll(), scale.y - e.getUnitsToScroll()));
-                repaint();
-            }
-        });
     }
 
     @Override
@@ -97,14 +96,27 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
             ((Graphics2D) g).scale((double) scale.x / 100, (double) scale.y / 100);
             g.translate(-pe.x, -pe.y);
 
+            Rectangle2D rec = new Rectangle2D.Double(0, 0, this.getWidth(), this.getHeight());
+            g2d.draw(rec);
+
             g2d.setColor(Color.BLACK);
-            g2d.setStroke(new BasicStroke(5));
+            g2d.setStroke(new BasicStroke(2));
+
+            painters.sort((a, b) -> {
+                if (a instanceof InterClassPainter && b instanceof InterClassPainter || a instanceof ConnectionPainter && b instanceof ConnectionPainter)
+                    return 0;
+                else if (a instanceof InterClassPainter)
+                    return -1;
+                else if (a instanceof ConnectionPainter)
+                    return 1;
+                return 0;
+            });
 
             for (ElementPainter e : painters) {
                 e.paint(g2d);
+                g2d.setColor(Color.BLACK);
+                g2d.setStroke(new BasicStroke(2));
             }
-            Rectangle2D rec = new Rectangle2D.Double(0, 0, this.getWidth(), this.getHeight());
-            g2d.draw(rec);
         }
     }
 }

@@ -15,18 +15,16 @@ public abstract class InterClass extends DiagramElement implements IInterClass {
     private Dimension size;
     private Point position;
     private AccessModifiers visibility;
-    public String longestString = "";
 
     public InterClass(String name) {
         super(name);
     }
 
-    public InterClass(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, String longestString) {
+    public InterClass(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility) {
         super(name, paint, stroke, description, parent);
         this.size = size;
         this.position = position;
         this.visibility = visibility;
-        this.longestString = longestString;
     }
 
     @Override

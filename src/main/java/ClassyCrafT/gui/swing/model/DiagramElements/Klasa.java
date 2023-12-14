@@ -3,28 +3,24 @@ package ClassyCrafT.gui.swing.model.DiagramElements;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@Setter
 public class Klasa extends InterClass {
-
     private final List<ClassContent> classContents;
 
-    public Klasa(String name) {
-        super(name);
-        classContents = new ArrayList<>();
-    }
-
-    public Klasa(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, List<ClassContent> classContents, String longestString) {
-        super(name, paint, stroke, description, parent, size, position, visibility, longestString);
+    public Klasa(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, List<ClassContent> classContents) {
+        super(name, paint, stroke, description, parent, size, position, visibility);
         this.classContents = classContents;
     }
 
-    public Klasa(Klasa k){
-        super(k.name, k.getPaint(), k.getStroke(), k.getDescription(), null, new Dimension(k.getSize()), new Point(k.getPosition()), k.getVisibility(), k.longestString);
+    public Klasa(Klasa k) {
+        super(k.name, k.getPaint(), k.getStroke(), k.getDescription(), null, new Dimension(k.getSize()), new Point(k.getPosition()), k.getVisibility());
 
         classContents = new ArrayList<>();
         for (ClassContent cc : k.classContents) {
@@ -36,11 +32,19 @@ public class Klasa extends InterClass {
                 classContents.add(new Atribut(a));
             }
         }
-        longestString = k.longestString;
+    }
+
+    @Override
+    public InterClass Cbuild() {
+        return null;
     }
 
     public void addContent(ClassContent content) {
-        classContents.add(content);
+        addContent(classContents.size(), content);
+    }
+
+    public void addContent(int index, ClassContent content) {
+        classContents.add(index, content);
         classContents.sort((a, b) -> {
             if (a instanceof Atribut && b instanceof Atribut || a instanceof Metod && b instanceof Metod)
                 return 0;
@@ -50,14 +54,5 @@ public class Klasa extends InterClass {
                 return 1;
             return 0;
         });
-    }
-
-    public void removeContent(ClassContent content) {
-        classContents.remove(content);
-    }
-
-    @Override
-    public InterClass Cbuild() {
-        return null;
     }
 }
