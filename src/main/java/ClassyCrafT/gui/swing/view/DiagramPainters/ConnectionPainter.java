@@ -1,8 +1,9 @@
-package ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainters;
+package ClassyCrafT.gui.swing.view.DiagramPainters;
 
 import ClassyCrafT.gui.swing.controller.PointHelper;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import java.awt.*;
@@ -44,10 +45,10 @@ public class ConnectionPainter implements ElementPainter {
         g.setStroke(new BasicStroke(connection.getStroke()));
         g.draw(shape);
 
-        drawEnd(g);
+        drawEnd(g, connection.type);
     }
 
-    private void drawEnd(Graphics2D g) {
+    private void drawEnd(Graphics2D g, ConnectionType type) {
 
 
 //        double offs = 20 * Math.PI / 180.0;

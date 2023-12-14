@@ -14,6 +14,7 @@ public class StateManager {
     private final EditState editState;
     private final ZoomState zoomState;
     private final DuplicationState duplicationState;
+    private final MoveState moveState;
 
     @Getter
     @Setter
@@ -28,6 +29,7 @@ public class StateManager {
         editState = new EditState();
         zoomState = new ZoomState();
         duplicationState = new DuplicationState();
+        moveState = new MoveState();
 
         currentState = neutralState;
     }
@@ -55,6 +57,9 @@ public class StateManager {
             case ZoomState:
                 currentState = zoomState;
                 break;
+            case MoveState:
+                currentState = moveState;
+                break;
             case Neutral:
                 currentState = neutralState;
                 break;
@@ -69,6 +74,7 @@ public class StateManager {
         EditState,
         DuplicateState,
         ZoomState,
+        MoveState,
         Neutral
     }
 

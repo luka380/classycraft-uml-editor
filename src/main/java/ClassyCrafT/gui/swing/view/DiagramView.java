@@ -1,30 +1,24 @@
 package ClassyCrafT.gui.swing.view;
 
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
-import ClassyCrafT.gui.swing.model.DiagramElements.Atribut;
-import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
-import ClassyCrafT.gui.swing.model.DiagramElements.Metod;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainters.ConnectionPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseWheelEvent;
 import java.awt.geom.Rectangle2D;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeEvent> {
 
     public List<ElementPainter> painters;
+    public List<ElementPainter> selected;
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
@@ -52,7 +46,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     }
 
     public void reval() {
-        Dimension dimension = this.getPreferredSize();
+        Dimension dimension = panel.getPreferredSize();
 
         painters = diagram.children.
                 stream().

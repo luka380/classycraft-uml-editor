@@ -7,7 +7,7 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.*;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainters.ConnectionPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.StateViews.ClassMenu;

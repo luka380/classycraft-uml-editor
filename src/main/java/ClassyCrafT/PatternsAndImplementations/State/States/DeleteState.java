@@ -5,7 +5,7 @@ import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainters.ConnectionPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;

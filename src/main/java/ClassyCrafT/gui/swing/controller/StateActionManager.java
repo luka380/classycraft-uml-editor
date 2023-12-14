@@ -18,6 +18,8 @@ public class StateActionManager {
                 return new AddConnectionActionState();
             case Duplicate:
                 return new DuplicateActionState();
+            case Move:
+                return new MoveActionState();
             case Zoom:
                 return new ZoomActionState();
             default:
@@ -32,6 +34,7 @@ public class StateActionManager {
         AddConnection,
         Selection,
         Duplicate,
+        Move,
         Zoom
     }
 }

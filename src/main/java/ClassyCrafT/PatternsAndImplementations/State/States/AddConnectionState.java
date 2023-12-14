@@ -2,9 +2,10 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.model.DiagramElements.Connections.Zavisnost;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
+import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
@@ -15,7 +16,7 @@ import java.util.Optional;
 
 public class AddConnectionState implements State {
 
-    Zavisnost connection = new Zavisnost("veza1");
+    Connection connection;
     ElementPainter tempPainter;
     boolean wasDragged = false;
 
@@ -26,7 +27,7 @@ public class AddConnectionState implements State {
                 filter((p) -> p.elementAt(e.getPoint()) != null).
                 findFirst();
 
-        connection = new Zavisnost("veza1");//TODO INSERT TYPE OF CONNECTION
+        connection = new Connection("veza1", ConnectionType.AGGREGATION);//TODO INSERT TYPE OF CONNECTION
         connection.setStroke(2);
         if (!op.isPresent())
             return;

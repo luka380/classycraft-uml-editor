@@ -9,7 +9,6 @@ import java.awt.*;
 public class MethodPainter extends ContentPainter {
     @Override
     public void paint(Graphics2D g, ClassContent element, Point p) {
-        g.setPaint(Color.BLACK);
         Metod method = (Metod) element;
         int iconsize = 15;
         p.x = p.x + 10;

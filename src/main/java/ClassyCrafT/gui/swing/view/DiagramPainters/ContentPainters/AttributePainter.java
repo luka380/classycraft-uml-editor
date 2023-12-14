@@ -9,7 +9,6 @@ import java.awt.*;
 public class AttributePainter extends ContentPainter {
     @Override
     public void paint(Graphics2D g, ClassContent element, Point p) {
-        g.setPaint(Color.BLACK);
         Atribut attribute = (Atribut) element;
         int iconsize = 15;
         p.x = p.x + 10;

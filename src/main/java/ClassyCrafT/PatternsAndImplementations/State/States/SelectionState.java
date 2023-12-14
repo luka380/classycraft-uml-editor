@@ -1,11 +1,8 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.State.State;
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
-import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
@@ -15,9 +12,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 public class SelectionState implements State {
@@ -25,6 +20,7 @@ public class SelectionState implements State {
     boolean wasDragged = false;
     Point start;
     ElementPainter tempp;
+
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
@@ -52,7 +48,8 @@ public class SelectionState implements State {
             }
         }
         diagramView.paintImmediately(diagramView.panel.getBounds());
-        selectedElements.forEach(p->p.setPaint(Color.BLACK));
+        selectedElements.forEach(p -> p.setPaint(Color.BLACK));
+        diagramView.selected = selectedElements.stream().map(Mappers::getPainter).collect(Collectors.toList());
     }
 
     @Override
