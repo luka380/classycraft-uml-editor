@@ -23,6 +23,9 @@ public class MoveState implements State {
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         startPoints.clear();
         start = e.getPoint();
+        if (diagramView.selected.isEmpty())
+            diagramView.elementAt(e.getPoint()).
+                    ifPresent(o -> diagramView.selected.add(o));
     }
 
     @Override
@@ -41,10 +44,12 @@ public class MoveState implements State {
         if (!ok) {
             Utils.publishActionImpossible();
             for (int i = 0; i < diagramView.selected.size(); i++) {
-                ((InterClass) startPoints.get(i).getRight().diagramElement).setPosition(startPoints.get(i).getLeft());
+                if (i < startPoints.size())
+                    ((InterClass) startPoints.get(i).getRight().diagramElement).setPosition(startPoints.get(i).getLeft());
             }
             startPoints = new ArrayList<>();
-        }
+        } else
+            diagramView.selected.clear();
         startPoints.clear();
     }
 

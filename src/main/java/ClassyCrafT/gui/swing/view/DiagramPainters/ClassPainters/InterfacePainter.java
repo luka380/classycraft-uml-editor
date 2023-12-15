@@ -43,7 +43,7 @@ public class InterfacePainter extends InterClassPainter {
             longestString = Math.max(content.toString().length() + 50, longestString.length()) == longestString.length() ? longestString : content.toString();
         }
 
-        evalSize(null);
+        evalSize();
         spacer.reset();
     }
 }

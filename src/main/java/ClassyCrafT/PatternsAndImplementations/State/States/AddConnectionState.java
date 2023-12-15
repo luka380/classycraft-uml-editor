@@ -24,23 +24,25 @@ public class AddConnectionState implements State {
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
 
-        connection = new Connection("veza1", ConnectionType.AGGREGATION);//TODO INSERT TYPE OF CONNECTION
+        connection = new Connection("", ConnectionType.GENERALIZATION);
+
+        //TODO INSERT TYPE OF CONNECTION
         connection.setStroke(2);
         diagramView.elementAt(e.getPoint()).ifPresent(a -> connection.from = (InterClass) ((AbstractElementPainter) a).diagramElement);
     }
 
     @Override
     public void MouseReleased(MouseEvent e, DiagramView diagramView) {
-        if (!wasDragged)
-            return;
         if (tempPainter != null) {
             diagramView.painters.remove(tempPainter);
-//            diagramView.repaint();
         }
+        if (!wasDragged)
+            return;
         diagramView.elementAt(e.getPoint()).ifPresent(a -> {
             connection.to = (InterClass) ((AbstractElementPainter) a).diagramElement;
             ApplicationFramework.treeModel.getObject().insertNodeInto(connection, diagramView.diagram);
         });
+        diagramView.panel.repaint();
     }
 
     @Override

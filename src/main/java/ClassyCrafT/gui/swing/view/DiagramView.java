@@ -35,7 +35,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
         selected = new ArrayList<>();
 
-        reval();
+        referesh();
 
         JScrollPane scrollPane = new JScrollPane(panel);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -46,16 +46,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
     @Override
     public void update(CTreeNodeEvent message) {
-        reval();
+        referesh();
     }
 
-    public void repaintAll(CTreeNodeEvent e) {
-        repaint();
-    }
-
-    public void reval() {
-        Dimension dimension = panel.getPreferredSize();
-
+    private void referesh(){
         painters = diagram.children.
                 stream().
                 peek(p -> {
@@ -64,6 +58,15 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 }).
                 map(Mappers::getPainter).
                 collect(Collectors.toList());
+        reval();
+    }
+
+    public void repaintAll(CTreeNodeEvent e) {
+        reval();
+    }
+
+    public void reval() {
+        Dimension dimension = panel.getPreferredSize();
 
         diagram.children.forEach((d) -> {
             if (d instanceof InterClass) {

@@ -1,6 +1,7 @@
 package ClassyCrafT.gui.swing.Tree;
 
 import ClassyCrafT.gui.swing.controller.Utils;
+import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
 import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
@@ -70,6 +71,8 @@ public class CTreeCellRenderer extends DefaultTreeCellRenderer {
             icon = Utils.getAndScale("/images/i.png", size / 2, size / 2);
         } else if (node instanceof Enum) {
             icon = Utils.getAndScale("/images/e.png", size / 2, size / 2);
+        } else if (node instanceof Connection) {
+            icon = Utils.getAndScale("/images/link.png", size / 2, size / 2);
         }
 
         if (!tree.isEnabled()) {

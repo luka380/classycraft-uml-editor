@@ -39,7 +39,7 @@ public class EnumPainter extends InterClassPainter {
             longestString = Math.max(content.length() + 50, longestString.length()) == longestString.length() ? longestString : content;
         }
 
-        evalSize(null);
+        evalSize();
         spacer.reset();
     }
 }

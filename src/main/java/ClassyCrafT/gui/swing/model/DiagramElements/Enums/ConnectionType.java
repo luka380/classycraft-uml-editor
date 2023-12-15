@@ -4,5 +4,6 @@ public enum ConnectionType {
     DEPENDENCY,
     GENERALIZATION,
     COMPOSITION,
-    AGGREGATION
+    AGGREGATION,
+    NOTKNOWN
 }

@@ -16,6 +16,7 @@ public class CustomToolBox extends JToolBar {
         add(StateActionManager.getAction(StateActionManager.ActionType.Selection));
         add(StateActionManager.getAction(StateActionManager.ActionType.Zoom));
         add(StateActionManager.getAction(StateActionManager.ActionType.Move));
+        add(StateActionManager.getAction(StateActionManager.ActionType.Duplicate));
         add(StateActionManager.getAction(StateActionManager.ActionType.Delete));
     }
 }
