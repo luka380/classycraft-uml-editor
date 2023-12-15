@@ -51,7 +51,7 @@ public class DuplicationState implements State {
         }
 
         for (DiagramElement diagramElement : elementsForDuplication) {
-            diagramElement.setName(String.valueOf(((int) (Math.random() * 1000000))));
+            diagramElement.setName(diagramElement.getName() + (int) (Math.random() * 1000000));
             ApplicationFramework.treeModel.getObject().insertNodeInto(diagramElement, diagramView.diagram);
         }
 
