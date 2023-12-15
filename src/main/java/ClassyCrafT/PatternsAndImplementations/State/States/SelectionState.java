@@ -25,7 +25,7 @@ public class SelectionState implements State {
 
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
-        start = e.getPoint();
+        start = diagramView.transformMousePoint(e.getPoint());
         selectedElements.clear();
     }
 

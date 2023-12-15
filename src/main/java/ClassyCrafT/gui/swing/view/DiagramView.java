@@ -12,6 +12,7 @@ import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
+    public AffineTransform at;
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);
@@ -113,8 +115,18 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         for (ElementPainter p : painters) {
             if (p.elementAt(point) != null)
                 return Optional.of(p);
+
+
         }
         return Optional.empty();
+    }
+
+    public Point transformMousePoint(Point pt) {
+        try {
+            return (Point) at.inverseTransform(pt, null);
+        } catch (Exception e) {
+            return pt;
+        }
     }
 
     private class Framework extends JPanel {
