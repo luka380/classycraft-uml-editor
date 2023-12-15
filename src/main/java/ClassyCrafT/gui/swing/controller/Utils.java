@@ -35,6 +35,10 @@ public class Utils {
         Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "This action is not possible for selected component", new Date()));
     }
 
+    public static void publishActionImpossible(String additionalText) {
+        Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "This action is not possible for selected component " + additionalText, new Date()));
+    }
+
     public static void publishNameAlreadyUsed() {
         Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "The name is already in use", new Date()));
     }

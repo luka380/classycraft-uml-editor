@@ -7,11 +7,12 @@ import java.awt.event.MouseWheelEvent;
 
 public interface State {
 
-    void MouseClicked(MouseEvent e, DiagramView diagramView);
+    void stateChanged(DiagramView diagramView);
+    void mouseClicked(MouseEvent e, DiagramView diagramView);
 
-    void MouseReleased(MouseEvent e, DiagramView diagramView);
+    void mouseReleased(MouseEvent e, DiagramView diagramView);
 
-    void MouseDragged(MouseEvent e, DiagramView diagramView);
+    void mouseDragged(MouseEvent e, DiagramView diagramView);
 
-    void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView);
+    void mouseWheelChanged(MouseWheelEvent e, DiagramView diagramView);
 }

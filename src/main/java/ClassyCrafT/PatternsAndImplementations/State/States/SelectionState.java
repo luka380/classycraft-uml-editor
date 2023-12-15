@@ -19,13 +19,18 @@ public class SelectionState implements State {
     ElementPainter tempp;
 
     @Override
-    public void MouseClicked(MouseEvent e, DiagramView diagramView) {
+    public void stateChanged(DiagramView diagramView) {
+
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         start = e.getPoint();
         selectedElements.clear();
     }
 
     @Override
-    public void MouseReleased(MouseEvent e, DiagramView diagramView) {
+    public void mouseReleased(MouseEvent e, DiagramView diagramView) {
         diagramView.painters.remove(tempp);
 
         Rectangle2D rectangle2D = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
@@ -47,7 +52,7 @@ public class SelectionState implements State {
     }
 
     @Override
-    public void MouseDragged(MouseEvent e, DiagramView diagramView) {
+    public void mouseDragged(MouseEvent e, DiagramView diagramView) {
         Rectangle2D area = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
 
         if (tempp != null)
@@ -66,7 +71,7 @@ public class SelectionState implements State {
     }
 
     @Override
-    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
+    public void mouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
     }
 }

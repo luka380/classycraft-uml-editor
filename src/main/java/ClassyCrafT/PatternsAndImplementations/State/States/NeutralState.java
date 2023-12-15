@@ -8,22 +8,27 @@ import java.awt.event.MouseWheelEvent;
 
 public class NeutralState implements State {
     @Override
-    public void MouseClicked(MouseEvent e, DiagramView diagramView) {
+    public void stateChanged(DiagramView diagramView) {
 
     }
 
     @Override
-    public void MouseReleased(MouseEvent e, DiagramView diagramView) {
+    public void mouseClicked(MouseEvent e, DiagramView diagramView) {
 
     }
 
     @Override
-    public void MouseDragged(MouseEvent e, DiagramView diagramView) {
+    public void mouseReleased(MouseEvent e, DiagramView diagramView) {
 
     }
 
     @Override
-    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
+    public void mouseDragged(MouseEvent e, DiagramView diagramView) {
+
+    }
+
+    @Override
+    public void mouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
     }
 }

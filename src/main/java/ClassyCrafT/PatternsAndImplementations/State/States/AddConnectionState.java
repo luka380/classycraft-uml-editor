@@ -1,5 +1,6 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
+import ClassyCrafT.PatternsAndImplementations.AbstractFactory.ComponentFactory;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
@@ -21,32 +22,47 @@ public class AddConnectionState implements State {
     boolean wasDragged = false;
 
     @Override
-    public void MouseClicked(MouseEvent e, DiagramView diagramView) {
+    public void stateChanged(DiagramView diagramView) {
+
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
 
-        connection = new Connection("", ConnectionType.GENERALIZATION);
+        connection = new Connection("", ConnectionType.NOTKNOWN);
 
-        //TODO INSERT TYPE OF CONNECTION
         connection.setStroke(2);
         diagramView.elementAt(e.getPoint()).ifPresent(a -> connection.from = (InterClass) ((AbstractElementPainter) a).diagramElement);
     }
 
     @Override
-    public void MouseReleased(MouseEvent e, DiagramView diagramView) {
+    public void mouseReleased(MouseEvent e, DiagramView diagramView) {
         if (tempPainter != null) {
             diagramView.painters.remove(tempPainter);
         }
         if (!wasDragged)
             return;
+
+
         diagramView.elementAt(e.getPoint()).ifPresent(a -> {
             connection.to = (InterClass) ((AbstractElementPainter) a).diagramElement;
-            ApplicationFramework.treeModel.getObject().insertNodeInto(connection, diagramView.diagram);
         });
-        diagramView.panel.repaint();
+
+        ComponentFactory componentFactory = new ComponentFactory();
+        Connection connection1 = (Connection) componentFactory.createConnection();
+
+        Connection con = new Connection(connection);
+        if (connection1 != null) {
+            con.setName(connection1.getName());
+            con.type = connection1.type;
+
+            ApplicationFramework.treeModel.getObject().insertNodeInto(con, diagramView.diagram);
+        }
     }
 
     @Override
-    public void MouseDragged(MouseEvent e, DiagramView diagramView) {
+    public void mouseDragged(MouseEvent e, DiagramView diagramView) {
         if (connection.from == null)
             return;
 
@@ -63,7 +79,7 @@ public class AddConnectionState implements State {
     }
 
     @Override
-    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
+    public void mouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
     }
 }

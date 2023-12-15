@@ -20,51 +20,54 @@ import java.util.Optional;
 
 public class EditState implements State {
     @Override
-    public void MouseClicked(MouseEvent e, DiagramView diagramView) {
-        for (ElementPainter ep : diagramView.painters) {
-            if (ep.elementAt(e.getPoint()) != null) {
-                if (ep.elementAt(e.getPoint()) != null && ep instanceof InterClassPainter) {
-                    DiagramElement element = Mappers.getDiagramElementsFromPainter(ep);
-                    Optional<?> node;
-                    if (element instanceof Klasa) {
-                        node = ClassMenu.show((Klasa) ((InterClassPainter) ep).diagramElement);
-                    } else if (element instanceof Interfejs) {
-                        node = InterfaceMenu.show((Interfejs) ((InterClassPainter) ep).diagramElement);
-                    } else if (element instanceof Enum) {
-                        node = EnumMenu.show((Enum) ((InterClassPainter) ep).diagramElement);
-                    } else
-                        continue;
+    public void stateChanged(DiagramView diagramView) {
 
-                    node.ifPresent(o -> {
-                        diagramView.painters.stream().
-                                filter(p -> p instanceof ConnectionPainter).
-                                map(Mappers::getDiagramElementsFromPainter).
-                                map(r -> (Connection) r).
-                                forEach(t -> {
-                                    if (t.to.equals(element))
-                                        t.to = (InterClass) node.get();
-                                    if (t.from.equals(element))
-                                        t.from = (InterClass) node.get();
-                                });
-                        ApplicationFramework.treeModel.getObject().replaceNode(element, (CTreeNode) o);
-                    });
-                }
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e, DiagramView diagramView) {
+        for (ElementPainter ep : diagramView.painters) {
+            if (ep.elementAt(e.getPoint()) != null && ep instanceof InterClassPainter) {
+                DiagramElement element = Mappers.getDiagramElementsFromPainter(ep);
+                Optional<?> node;
+                if (element instanceof Klasa) {
+                    node = ClassMenu.show((Klasa) ((InterClassPainter) ep).diagramElement);
+                } else if (element instanceof Interfejs) {
+                    node = InterfaceMenu.show((Interfejs) ((InterClassPainter) ep).diagramElement);
+                } else if (element instanceof Enum) {
+                    node = EnumMenu.show((Enum) ((InterClassPainter) ep).diagramElement);
+                } else
+                    continue;
+
+                node.ifPresent(o -> {
+                    diagramView.painters.stream().
+                            filter(p -> p instanceof ConnectionPainter).
+                            map(Mappers::getDiagramElementsFromPainter).
+                            map(r -> (Connection) r).
+                            forEach(t -> {
+                                if (t.to.equals(element))
+                                    t.to = (InterClass) o;
+                                if (t.from.equals(element))
+                                    t.from = (InterClass) o;
+                            });
+                    ApplicationFramework.treeModel.getObject().replaceNode(element, (CTreeNode) o);
+                });
             }
         }
     }
 
     @Override
-    public void MouseReleased(MouseEvent e, DiagramView diagramView) {
+    public void mouseReleased(MouseEvent e, DiagramView diagramView) {
 
     }
 
     @Override
-    public void MouseDragged(MouseEvent e, DiagramView diagramView) {
+    public void mouseDragged(MouseEvent e, DiagramView diagramView) {
 
     }
 
     @Override
-    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
+    public void mouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
     }
 }
