@@ -2,6 +2,7 @@ package ClassyCrafT.gui.swing.controller;
 
 import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
 import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Project_Explorer.*;
 import ClassyCrafT.gui.swing.view.SwitchOptionPane;
@@ -37,6 +38,12 @@ public class WorkingAreaController {
     public void removeAction() {
         if (selectedItem.getObject() == null || selectedItem.getObject() instanceof ProjectExplorer) {
             publishActionImpossible();
+            return;
+        }
+
+        if(selectedItem.getObject() instanceof DiagramElement)
+        {
+            publishActionImpossible("Deleting a diagram element is done thru Delete button");
             return;
         }
 

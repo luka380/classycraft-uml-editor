@@ -2,6 +2,7 @@ package ClassyCrafT.gui.swing.controller;
 
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.Tree.CTreeItem;
+import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeCellEditor;
@@ -37,6 +38,11 @@ public class CTreeCellEditor extends DefaultTreeCellEditor implements ActionList
 
     public void actionPerformed(ActionEvent e) {
         if (!(clicked instanceof CTreeItem)) {
+            return;
+        }
+
+        if(((CTreeItem) clicked).getNode() instanceof DiagramElement) {
+            Utils.publishActionImpossible("Renaming for diagram elements must be done thru Edit button");
             return;
         }
 

@@ -29,10 +29,11 @@ public class DuplicationState implements State {
 
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
-        diagramView.elementAt(e.getPoint()).ifPresent(a -> {
-            diagramView.selected.clear();
-            diagramView.selected.add(a);
-        });
+        if (diagramView.selected.isEmpty())
+            diagramView.elementAt(e.getPoint()).ifPresent(a -> {
+                diagramView.selected.clear();
+                diagramView.selected.add(a);
+            });
 
         List<DiagramElement> elementsForDuplication = new ArrayList<>();
 

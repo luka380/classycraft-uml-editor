@@ -1,7 +1,10 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
 import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.Tree.CTreeItem;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
+import ClassyCrafT.gui.swing.controller.Utils;
+import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import ClassyCrafT.gui.swing.model.Project_Explorer.ProjectExplorer;
 
@@ -25,6 +28,11 @@ public class EditAction extends AbstractCAction {
         CTreeNode node = ApplicationFramework.selectedItem.getObject();
         if (node == null || node instanceof ProjectExplorer) {
             publishActionImpossible();
+            return;
+        }
+
+        if(node instanceof DiagramElement) {
+            Utils.publishActionImpossible("Renaming for diagram elements must be done thru Edit button");
             return;
         }
 
