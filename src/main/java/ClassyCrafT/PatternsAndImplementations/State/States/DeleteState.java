@@ -25,7 +25,7 @@ public class DeleteState implements State {
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         if (diagramView.selected.isEmpty())
-            diagramView.elementAt(e.getPoint()).
+            diagramView.elementAt(diagramView.transform(e.getPoint())).
                     ifPresent(o -> diagramView.selected.add(o));
     }
 

@@ -27,9 +27,9 @@ public class MoveState implements State {
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         startPoints.clear();
-        start = e.getPoint();
+        start = diagramView.transform(e.getPoint());
         if (diagramView.selected.isEmpty())
-            diagramView.elementAt(e.getPoint()).
+            diagramView.elementAt(start).
                     ifPresent(o -> diagramView.selected.add(o));
     }
 
@@ -63,7 +63,8 @@ public class MoveState implements State {
         if (startPoints.isEmpty())
             saveStaringPoints(diagramView);
 
-        Dimension distance = new Dimension(e.getX() - start.x, e.getY() - start.y);
+        Point y = diagramView.transform(e.getPoint());
+        Dimension distance = new Dimension(y.x - start.x, y.y - start.y);
 
         diagramView.selected.stream().
                 filter(p -> p instanceof InterClassPainter).

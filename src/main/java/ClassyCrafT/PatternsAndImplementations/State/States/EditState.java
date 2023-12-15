@@ -27,7 +27,7 @@ public class EditState implements State {
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         for (ElementPainter ep : diagramView.painters) {
-            if (ep.elementAt(e.getPoint()) != null && ep instanceof InterClassPainter) {
+            if (ep.elementAt(diagramView.transform(e.getPoint())) != null && ep instanceof InterClassPainter) {
                 DiagramElement element = Mappers.getDiagramElementsFromPainter(ep);
                 Optional<?> node;
                 if (element instanceof Klasa) {

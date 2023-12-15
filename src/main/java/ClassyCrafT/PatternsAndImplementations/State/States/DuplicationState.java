@@ -30,7 +30,7 @@ public class DuplicationState implements State {
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         if (diagramView.selected.isEmpty())
-            diagramView.elementAt(e.getPoint()).ifPresent(a -> {
+            diagramView.elementAt(diagramView.transform(e.getPoint())).ifPresent(a -> {
                 diagramView.selected.clear();
                 diagramView.selected.add(a);
             });

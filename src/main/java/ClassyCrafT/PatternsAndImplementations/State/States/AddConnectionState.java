@@ -33,7 +33,8 @@ public class AddConnectionState implements State {
         connection = new Connection("", ConnectionType.NOTKNOWN);
 
         connection.setStroke(2);
-        diagramView.elementAt(e.getPoint()).ifPresent(a -> connection.from = (InterClass) ((AbstractElementPainter) a).diagramElement);
+        diagramView.elementAt(diagramView.transform(e.getPoint())).
+                ifPresent(a -> connection.from = (InterClass) ((AbstractElementPainter) a).diagramElement);
     }
 
     @Override
@@ -46,9 +47,7 @@ public class AddConnectionState implements State {
 
         diagramView.panel.repaint();
 
-        diagramView.elementAt(e.getPoint()).ifPresent(a -> {
-            connection.to = (InterClass) ((AbstractElementPainter) a).diagramElement;
-        });
+        diagramView.elementAt(diagramView.transform(e.getPoint())).ifPresent(a -> connection.to = (InterClass) ((AbstractElementPainter) a).diagramElement);
 
         ComponentFactory componentFactory = new ComponentFactory();
         Connection connection1 = (Connection) componentFactory.createConnection();
@@ -73,7 +72,8 @@ public class AddConnectionState implements State {
             diagramView.painters.remove(tempPainter);
 
         Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width / 2, connection.from.getPosition().y + connection.from.getSize().height / 2);
-        tempPainter = new TemporaryPainter(g -> g.drawLine(point.x, point.y, e.getX(), e.getY()));
+        Point p = diagramView.transform(e.getPoint());
+        tempPainter = new TemporaryPainter(g -> g.drawLine(point.x, point.y, p.x, p.y));
 
         diagramView.painters.add(tempPainter);
         diagramView.repaint();

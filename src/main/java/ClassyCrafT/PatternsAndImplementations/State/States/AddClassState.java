@@ -34,7 +34,7 @@ public class AddClassState implements State {
         if (interClass == null)
             return;
 
-        interClass.setPosition(e.getPoint());
+        interClass.setPosition(diagramView.transform(e.getPoint()));
         ElementPainter pe = Mappers.getPainter(interClass);
         pe.approxSize();
 

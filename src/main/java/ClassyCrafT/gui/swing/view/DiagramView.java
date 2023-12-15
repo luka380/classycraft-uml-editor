@@ -13,6 +13,7 @@ import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +27,6 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
-    public AffineTransform at;
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);
@@ -121,12 +121,25 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         return Optional.empty();
     }
 
-    public Point transformMousePoint(Point pt) {
+    public Point transform(Point point) {
+        JViewport vp = (JViewport) panel.getParent();
+        Point pe = vp.getViewPosition();
+        pe.x = (int) (pe.x + vp.getSize().getWidth() / 2);
+        pe.y = (int) (pe.y + vp.getSize().getHeight() / 2);
+
+        Point2D p2d = new Point();
+
         try {
-            return (Point) at.inverseTransform(pt, null);
-        } catch (Exception e) {
-            return pt;
+            AffineTransform af = new AffineTransform();
+            af.translate(pe.x, pe.y);
+            af.scale((double) scale.x / 100, (double) scale.y / 100);
+            af.translate(-pe.x, -pe.y);
+            p2d = af.inverseTransform(point, null);
+        } catch (Exception t) {
+            return point;
         }
+
+        return new Point((int) p2d.getX(), (int) p2d.getY());
     }
 
     private class Framework extends JPanel {
