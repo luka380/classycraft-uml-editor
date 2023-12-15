@@ -1,12 +1,9 @@
 package ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters;
 
-import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import java.awt.*;
-import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
 public class InterClassPainter extends AbstractElementPainter {
@@ -37,7 +34,7 @@ public class InterClassPainter extends AbstractElementPainter {
         spacer.reset();
     }
 
-    protected void evalSize(Graphics2D g){
+    protected void evalSize(Graphics2D g) {
         InterClass model = (InterClass) diagramElement;
 
         Point location = model.getPosition();//TODO DO SOME REFACTORING
@@ -46,7 +43,7 @@ public class InterClassPainter extends AbstractElementPainter {
         Font font = new Font("Helvetica", Font.PLAIN, 12);
         Canvas c = new Canvas();
 
-        FontMetrics fm = g == null? c.getFontMetrics(font) : g.getFontMetrics();
+        FontMetrics fm = g == null ? c.getFontMetrics(font) : g.getFontMetrics();
 
         int nameWidth = fm.getStringBounds(model.getName(), g).getBounds().width;
         size.width = fm.getStringBounds(longestString, g).getBounds().width + 50;
@@ -55,7 +52,7 @@ public class InterClassPainter extends AbstractElementPainter {
 
         Point modelCenter = new Point(location.x + model.getSize().width / 2, location.y + model.getSize().height / 2);
         Point namePosition = new Point(modelCenter.x - nameWidth / 2, model.getPosition().y + 15);
-        if(g != null)
+        if (g != null)
             g.drawString(model.getName(), namePosition.x, namePosition.y);
 
         size.height = Math.max(spacer.getSum(), minimum.width);
@@ -79,7 +76,7 @@ public class InterClassPainter extends AbstractElementPainter {
             return sum;
         }
 
-        public void reset(){
+        public void reset() {
             sum = 0;
         }
     }

@@ -23,7 +23,7 @@ public class Interfejs extends InterClass {
     public Interfejs(Interfejs i) {
         super(i.getName(), i.getPaint(), i.getStroke(), "", null, new Dimension(i.getSize()), new Point(i.getPosition()), i.getVisibility());
         listOfMethods = new ArrayList<>();
-        for (Metod m : i.listOfMethods){
+        for (Metod m : i.listOfMethods) {
             listOfMethods.add(new Metod(m));
         }
     }

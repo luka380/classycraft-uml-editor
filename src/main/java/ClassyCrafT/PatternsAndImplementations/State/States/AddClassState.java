@@ -29,7 +29,7 @@ public class AddClassState implements State {
         ElementPainter pe = Mappers.getPainter(interClass);
         pe.approxSize();
 
-        if(diagramView.elementAt(((AbstractElementPainter) pe).shape).isPresent()){
+        if (diagramView.elementAt(((AbstractElementPainter) pe).shape).isPresent()) {
             int option = JOptionPane.showConfirmDialog(null, "This component is interfering with another component do you want to move it?");
             if (option != 0)
                 return;

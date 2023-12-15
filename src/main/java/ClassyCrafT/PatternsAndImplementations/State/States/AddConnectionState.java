@@ -6,7 +6,6 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
@@ -14,7 +13,6 @@ import ClassyCrafT.gui.swing.view.DiagramView;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
-import java.util.Optional;
 
 public class AddConnectionState implements State {
 
@@ -28,7 +26,7 @@ public class AddConnectionState implements State {
 
         connection = new Connection("veza1", ConnectionType.AGGREGATION);//TODO INSERT TYPE OF CONNECTION
         connection.setStroke(2);
-        diagramView.elementAt(e.getPoint()).ifPresent(a->connection.from = (InterClass) ((AbstractElementPainter)a).diagramElement);
+        diagramView.elementAt(e.getPoint()).ifPresent(a -> connection.from = (InterClass) ((AbstractElementPainter) a).diagramElement);
     }
 
     @Override
@@ -39,8 +37,8 @@ public class AddConnectionState implements State {
             diagramView.painters.remove(tempPainter);
 //            diagramView.repaint();
         }
-        diagramView.elementAt(e.getPoint()).ifPresent(a->{
-            connection.to = (InterClass) ((AbstractElementPainter)a).diagramElement;
+        diagramView.elementAt(e.getPoint()).ifPresent(a -> {
+            connection.to = (InterClass) ((AbstractElementPainter) a).diagramElement;
             ApplicationFramework.treeModel.getObject().insertNodeInto(connection, diagramView.diagram);
         });
     }

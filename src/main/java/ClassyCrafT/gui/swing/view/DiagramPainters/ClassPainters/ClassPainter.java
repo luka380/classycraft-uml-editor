@@ -6,7 +6,6 @@ import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.AttributePainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.MethodPainter;
-import ClassyCrafT.gui.swing.view.DiagramView;
 
 import java.awt.*;
 
@@ -32,8 +31,7 @@ public class ClassPainter extends InterClassPainter {
         for (ClassContent content : klasa.getClassContents()) {
             if (content instanceof Atribut) {
                 ap.paint(g, content, new Point(point.x, point.y + spacer.getSum()));
-            }
-            else {
+            } else {
                 if (!line) {
                     liney = point.y + spacer.getSum() - 2;
                     line = true;
@@ -44,7 +42,7 @@ public class ClassPainter extends InterClassPainter {
             longestString = Math.max(content.toString().length() + 50, longestString.length()) == longestString.length() ? longestString : content.toString();
         }
         printNameBoundary(g);
-        if(line)
+        if (line)
             drawLine(g, new Point(point.x, liney));
     }
 
@@ -63,9 +61,9 @@ public class ClassPainter extends InterClassPainter {
         spacer.reset();
     }
 
-    private void drawLine(Graphics2D g, Point point){
+    private void drawLine(Graphics2D g, Point point) {
         g.setStroke(new BasicStroke(1));
-        g.drawLine(point.x, point.y, point.x + ((InterClass)diagramElement).getSize().width, point.y);
+        g.drawLine(point.x, point.y, point.x + ((InterClass) diagramElement).getSize().width, point.y);
         g.setStroke(new BasicStroke(2));
     }
 }

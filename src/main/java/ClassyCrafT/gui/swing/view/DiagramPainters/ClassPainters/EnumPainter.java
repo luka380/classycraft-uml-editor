@@ -1,9 +1,7 @@
 package ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters;
 
-import ClassyCrafT.gui.swing.model.DiagramElements.*;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.AttributePainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.MethodPainter;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 
 import java.awt.*;
 
@@ -24,7 +22,7 @@ public class EnumPainter extends InterClassPainter {
 
         for (String content : enum1.getValues()) {
             g.drawString(content, point.x + 10, point.y + spacer.getSum());
-            longestString = Math.max(content.length(), longestString.length()) == longestString.length()? longestString : content;
+            longestString = Math.max(content.length(), longestString.length()) == longestString.length() ? longestString : content;
             spacer.increment();
         }
         printNameBoundary(g);

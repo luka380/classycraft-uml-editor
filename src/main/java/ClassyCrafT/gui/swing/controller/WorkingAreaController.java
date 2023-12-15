@@ -70,7 +70,7 @@ public class WorkingAreaController {
 
         MainFactory factory = new MainFactory();
         CTreeNode child = (CTreeNode) factory.getFactory(panel.commtype).create();
-        if(child == null)
+        if (child == null)
             return;
 
         ApplicationFramework.treeModel.getObject().insertNodeInto(child, (CTreeNodeComposite) node);

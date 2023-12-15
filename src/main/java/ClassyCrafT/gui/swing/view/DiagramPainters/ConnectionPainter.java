@@ -2,13 +2,10 @@ package ClassyCrafT.gui.swing.view.DiagramPainters;
 
 import ClassyCrafT.gui.swing.controller.PointHelper;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
-import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import java.awt.*;
 import java.awt.geom.Line2D;
-import java.awt.geom.Rectangle2D;
 
 public class ConnectionPainter extends AbstractElementPainter {
     Point s;
@@ -51,7 +48,7 @@ public class ConnectionPainter extends AbstractElementPainter {
 
     private void drawEnd(Graphics2D g, ConnectionType type) {
 
-        switch (type){
+        switch (type) {
             case DEPENDENCY:
                 drawDependency(g);
                 break;
@@ -71,10 +68,10 @@ public class ConnectionPainter extends AbstractElementPainter {
         g.setStroke(new BasicStroke(diagramElement.getStroke()));
         double offs = 20 * Math.PI / 180.0;
         double angle = Math.atan2(s.y - e.y, s.x - e.x);
-        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
-                e.x + (int) (20 * Math.cos(angle - offs)) };
+        int[] xs = {e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs))};
         int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
-                e.y + (int) (20 * Math.sin(angle - offs)) };
+                e.y + (int) (20 * Math.sin(angle - offs))};
         g.drawPolyline(xs, ys, 3);
     }
 
@@ -82,39 +79,39 @@ public class ConnectionPainter extends AbstractElementPainter {
         g.setStroke(new BasicStroke(diagramElement.getStroke()));
         double offs = 20 * Math.PI / 180.0;
         double angle = Math.atan2(s.y - e.y, s.x - e.x);
-        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
-                e.x + (int) (20 * Math.cos(angle - offs)),e.x + (int) (20 * Math.cos(angle + offs)) };
+        int[] xs = {e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)), e.x + (int) (20 * Math.cos(angle + offs))};
         int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
-                e.y + (int) (20 * Math.sin(angle - offs)),e.y + (int) (20 * Math.sin(angle + offs)) };
+                e.y + (int) (20 * Math.sin(angle - offs)), e.y + (int) (20 * Math.sin(angle + offs))};
         g.drawPolyline(xs, ys, 4);
         g.setColor(Color.WHITE);
-        g.fillPolygon(xs,ys,4);
+        g.fillPolygon(xs, ys, 4);
     }
 
     private void drawComposition(Graphics2D g) {
         g.setStroke(new BasicStroke(diagramElement.getStroke()));
         double offs = 25 * Math.PI / 180.0;
         double angle = Math.atan2(s.y - e.y, s.x - e.x);
-        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
-                e.x + (int) (20 * Math.cos(angle - offs)) ,e.x + (int) (20 * Math.cos(angle - offs)) +(int) (20 * Math.cos(angle + offs)), e.x + (int) (20 * Math.cos(angle + offs))};
+        int[] xs = {e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)), e.x + (int) (20 * Math.cos(angle - offs)) + (int) (20 * Math.cos(angle + offs)), e.x + (int) (20 * Math.cos(angle + offs))};
         int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
-                e.y + (int) (20 * Math.sin(angle - offs)),e.y + (int) (20 * Math.sin(angle - offs)) + (int) (20 * Math.sin(angle + offs)),e.y + (int) (20 * Math.sin(angle + offs))};
+                e.y + (int) (20 * Math.sin(angle - offs)), e.y + (int) (20 * Math.sin(angle - offs)) + (int) (20 * Math.sin(angle + offs)), e.y + (int) (20 * Math.sin(angle + offs))};
         g.drawPolyline(xs, ys, 5);
         g.setColor(Color.BLACK);
-        g.fillPolygon(xs,ys,5);
+        g.fillPolygon(xs, ys, 5);
     }
 
     private void drawAggregation(Graphics2D g) {
         g.setStroke(new BasicStroke(diagramElement.getStroke()));
         double offs = 25 * Math.PI / 180.0;
         double angle = Math.atan2(s.y - e.y, s.x - e.x);
-        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
-                e.x + (int) (20 * Math.cos(angle - offs)) ,e.x + (int) (20 * Math.cos(angle - offs)) +(int) (20 * Math.cos(angle + offs)), e.x + (int) (20 * Math.cos(angle + offs))};
+        int[] xs = {e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)), e.x + (int) (20 * Math.cos(angle - offs)) + (int) (20 * Math.cos(angle + offs)), e.x + (int) (20 * Math.cos(angle + offs))};
         int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
-                e.y + (int) (20 * Math.sin(angle - offs)),e.y + (int) (20 * Math.sin(angle - offs)) + (int) (20 * Math.sin(angle + offs)),e.y + (int) (20 * Math.sin(angle + offs))};
+                e.y + (int) (20 * Math.sin(angle - offs)), e.y + (int) (20 * Math.sin(angle - offs)) + (int) (20 * Math.sin(angle + offs)), e.y + (int) (20 * Math.sin(angle + offs))};
         g.drawPolyline(xs, ys, 5);
         g.setColor(Color.WHITE);
-        g.fillPolygon(xs,ys,5);
+        g.fillPolygon(xs, ys, 5);
     }
 
 

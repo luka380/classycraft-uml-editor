@@ -79,6 +79,41 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         panel.repaint();
     }
 
+    public Optional<ElementPainter> elementAt(Shape s) {
+        for (ElementPainter p : painters) {
+            if (p.elementAt(s) != null)
+                return Optional.of(p);
+        }
+        return Optional.empty();
+    }
+
+    public List<ElementPainter> elementListAt(Shape s) {
+        List<ElementPainter> ps = new ArrayList<>();
+        for (ElementPainter p : painters) {
+            if (p.elementAt(s) != null)
+                ps.add(p);
+        }
+        return ps;
+    }
+
+    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
+        for (ElementPainter p : painters) {
+            if (((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
+                if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
+                    return Optional.of(p);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<ElementPainter> elementAt(Point point) {
+        for (ElementPainter p : painters) {
+            if (p.elementAt(point) != null)
+                return Optional.of(p);
+        }
+        return Optional.empty();
+    }
+
     private class Framework extends JPanel {
         public Framework() {
             super();
@@ -125,40 +160,5 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 g2d.setStroke(new BasicStroke(2));
             }
         }
-    }
-
-    public Optional<ElementPainter> elementAt(Shape s) {
-        for (ElementPainter p : painters) {
-            if (p.elementAt(s) != null)
-                return Optional.of(p);
-        }
-        return Optional.empty();
-    }
-
-    public List<ElementPainter> elementListAt(Shape s) {
-        List<ElementPainter> ps = new ArrayList<>();
-        for (ElementPainter p : painters) {
-            if (p.elementAt(s) != null)
-                ps.add(p);
-        }
-        return ps;
-    }
-
-    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
-        for (ElementPainter p : painters) {
-            if (((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
-                if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
-                    return Optional.of(p);
-            }
-        }
-        return Optional.empty();
-    }
-
-    public Optional<ElementPainter> elementAt(Point point) {
-        for (ElementPainter p : painters) {
-            if (p.elementAt(point) != null)
-                return Optional.of(p);
-        }
-        return Optional.empty();
     }
 }

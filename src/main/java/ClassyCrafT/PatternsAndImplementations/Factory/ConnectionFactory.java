@@ -13,7 +13,7 @@ public class ConnectionFactory extends AbstractCNodeFactory {
         return new CDiagram(name);//TODO CONNECTION FACTORY
     }
 
-    private JPanel getView(){
+    private JPanel getView() {
         return new JPanel();
     }
 }

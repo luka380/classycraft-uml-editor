@@ -28,10 +28,9 @@ public class ZoomState implements State {
     public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
         Point old = diagramView.scale;
         Point newP = new Point(old.x - e.getUnitsToScroll(), old.y - e.getUnitsToScroll());
-        if(newP.x > 25 && newP.y > 25 && newP.x < 200 && newP.y < 200) {
+        if (newP.x > 25 && newP.y > 25 && newP.x < 200 && newP.y < 200) {
             diagramView.scale.setLocation(newP);
             diagramView.repaint();
-        }
-        else Utils.publishActionImpossible();
+        } else Utils.publishActionImpossible();
     }
 }

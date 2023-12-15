@@ -72,11 +72,6 @@ public class MethodMenu extends StateView<Metod> {
         add(atrBtnsPanel);
     }
 
-    public void addModList(List<String> list){
-        othermodList.addAll(list);
-        list.forEach(otherModifiers::addItem);
-    }
-
     public static Optional<Metod> showForInterface(Metod k) {
         MethodMenu c = new MethodMenu(k);
         c.addModList(List.of("", "default", "static"));
@@ -97,6 +92,11 @@ public class MethodMenu extends StateView<Metod> {
         c.addModList(List.of("", "static"));
 
         return startShowing(c, k, "Method editor");
+    }
+
+    public void addModList(List<String> list) {
+        othermodList.addAll(list);
+        list.forEach(otherModifiers::addItem);
     }
 
     private void initlisteners() {

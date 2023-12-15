@@ -37,15 +37,15 @@ public abstract class InterClass extends DiagramElement implements IInterClass {
     public void build() {
     }
 
-    public void setPosition(Point newPosition){
-        if(!this.position.equals(newPosition)) {
+    public void setPosition(Point newPosition) {
+        if (!this.position.equals(newPosition)) {
             this.position = newPosition;
             updateAll(new CTreeNodeEvent(CTreeNodeEvent.ChangeType.NodeValueChanged, this));
         }
     }
 
-    public void setSize(Dimension newSize){
-        if(!this.size.equals(newSize)) {
+    public void setSize(Dimension newSize) {
+        if (!this.size.equals(newSize)) {
             this.size = newSize;
             updateAll(new CTreeNodeEvent(CTreeNodeEvent.ChangeType.NodeValueChanged, this));
         }

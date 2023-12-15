@@ -1,7 +1,9 @@
 package ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters;
 
-import ClassyCrafT.gui.swing.model.DiagramElements.*;
-import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
+import ClassyCrafT.gui.swing.model.DiagramElements.ClassContent;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
+import ClassyCrafT.gui.swing.model.DiagramElements.Metod;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ContentPainters.MethodPainter;
 
 import java.awt.*;

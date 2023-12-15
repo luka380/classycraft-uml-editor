@@ -5,10 +5,10 @@ import ClassyCrafT.gui.swing.model.DiagramElements.*;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.ClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.EnumPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterfacePainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 
 public class Mappers {
     public static ElementPainter getPainter(CTreeNode element) {

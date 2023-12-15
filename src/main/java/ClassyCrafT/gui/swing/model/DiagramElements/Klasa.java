@@ -1,6 +1,5 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
-import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import lombok.Getter;

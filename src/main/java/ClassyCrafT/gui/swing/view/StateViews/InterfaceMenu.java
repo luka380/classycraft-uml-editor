@@ -1,6 +1,5 @@
 package ClassyCrafT.gui.swing.view.StateViews;
 
-import ClassyCrafT.gui.swing.model.DiagramElements.Atribut;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
 import ClassyCrafT.gui.swing.model.DiagramElements.Metod;
@@ -87,7 +86,7 @@ public class InterfaceMenu extends StateView<Interfejs> {
 
     @Override
     Interfejs getDefaultValue() {
-        return new Interfejs("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0,0), new Point(0,0), AccessModifiers.DEFAULT, new ArrayList<>());
+        return new Interfejs("NamePlaceholder", Color.BLACK, 2, "", null, new Dimension(0, 0), new Point(0, 0), AccessModifiers.DEFAULT, new ArrayList<>());
     }
 
     @Override

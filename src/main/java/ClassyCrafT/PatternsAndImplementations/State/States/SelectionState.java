@@ -34,9 +34,8 @@ public class SelectionState implements State {
             selectedElements.add(a);
         });
 
-        if(selectedElements.isEmpty())
-        {
-            diagramView.elementAt(start).ifPresent(a->{
+        if (selectedElements.isEmpty()) {
+            diagramView.elementAt(start).ifPresent(a -> {
                 ((AbstractElementPainter) a).diagramElement.setPaint(new Color(78, 176, 219));
                 selectedElements.add(a);
             });

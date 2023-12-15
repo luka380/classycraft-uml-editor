@@ -1,6 +1,5 @@
 package ClassyCrafT.gui.swing.view.StateViews;
 
-import ClassyCrafT.gui.swing.model.DiagramElements.ClassContent;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 
@@ -61,7 +60,7 @@ public class EnumMenu extends StateView<Enum> {
         listOfValues.addMouseListener((DoubleClickML) () -> {
             String old = listOfValues.getSelectedValue();
             String newS = JOptionPane.showInputDialog("Enter new value:");
-            if(newS == null || newS.isEmpty())
+            if (newS == null || newS.isEmpty())
                 return;
             int index = copy.getValues().indexOf(old);
             copy.getValues().remove(old);
@@ -71,7 +70,7 @@ public class EnumMenu extends StateView<Enum> {
 
         addValue.addActionListener(e -> {
             String newS = JOptionPane.showInputDialog("Enter new value:");
-            if(newS == null || newS.isEmpty())
+            if (newS == null || newS.isEmpty())
                 return;
             copy.getValues().add(newS);
             listOfValues.setListData(new Vector<>(copy.getValues()));
