@@ -56,7 +56,7 @@ public class WorkingAreaController {
         if (node instanceof CPackage) {
             panel = new SwitchOptionPane(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE));
         } else if (node instanceof CProject) {
-            panel = new SwitchOptionPane(List.of(MainFactory.Type.DIAGRAM, MainFactory.Type.PACKAGE));
+            panel = new SwitchOptionPane(List.of(MainFactory.Type.PACKAGE));
         } else if (node instanceof ProjectExplorer) {
             panel = new SwitchOptionPane(List.of(MainFactory.Type.PROJECT));
         } else

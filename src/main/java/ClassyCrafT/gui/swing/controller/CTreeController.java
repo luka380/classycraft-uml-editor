@@ -40,7 +40,6 @@ public class CTreeController {
             menu.add(getJMenuItem("Delete Package", treeNode, null, false));
 
         } else if (treeNode instanceof CProject) {
-            menu.add(getJMenuItem("Add Diagram", treeNode, () -> (CDiagram) factory.getFactory(MainFactory.Type.DIAGRAM).create(), true));
             menu.add(getJMenuItem("Add Package", treeNode, () -> (CPackage) factory.getFactory(MainFactory.Type.PACKAGE).create(), true));
             menu.add(getJMenuItem("Delete Project", treeNode, null, false));
 
