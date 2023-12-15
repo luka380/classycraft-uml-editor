@@ -52,7 +52,7 @@ public class InterClassPainter extends AbstractElementPainter {
         model.setSize(size);
     }
 
-    public void evalSize(){
+    public void evalSize() {
         InterClass model = (InterClass) diagramElement;
 
         Point location = model.getPosition();

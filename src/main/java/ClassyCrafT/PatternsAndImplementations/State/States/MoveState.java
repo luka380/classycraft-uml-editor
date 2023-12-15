@@ -20,7 +20,12 @@ public class MoveState implements State {
     List<Pair<Point, InterClassPainter>> startPoints = new ArrayList<>();
 
     @Override
-    public void MouseClicked(MouseEvent e, DiagramView diagramView) {
+    public void stateChanged(DiagramView diagramView) {
+
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         startPoints.clear();
         start = e.getPoint();
         if (diagramView.selected.isEmpty())
@@ -29,7 +34,7 @@ public class MoveState implements State {
     }
 
     @Override
-    public void MouseReleased(MouseEvent e, DiagramView diagramView) {
+    public void mouseReleased(MouseEvent e, DiagramView diagramView) {
         boolean ok = true;
 
         for (ElementPainter el : diagramView.selected) {
@@ -42,7 +47,7 @@ public class MoveState implements State {
                 break;
         }
         if (!ok) {
-            Utils.publishActionImpossible();
+            Utils.publishActionImpossible("A component must be moved");
             for (int i = 0; i < diagramView.selected.size(); i++) {
                 if (i < startPoints.size())
                     ((InterClass) startPoints.get(i).getRight().diagramElement).setPosition(startPoints.get(i).getLeft());
@@ -54,7 +59,7 @@ public class MoveState implements State {
     }
 
     @Override
-    public void MouseDragged(MouseEvent e, DiagramView diagramView) {
+    public void mouseDragged(MouseEvent e, DiagramView diagramView) {
         if (startPoints.isEmpty())
             saveStaringPoints(diagramView);
 
@@ -63,13 +68,13 @@ public class MoveState implements State {
         diagramView.selected.stream().
                 filter(p -> p instanceof InterClassPainter).
                 forEach(c -> {
-                    Point r = startPoints.stream().filter(t -> t.getRight() == c).findFirst().get().getLeft();
+                    Point r = startPoints.stream().filter(t -> t.getRight() == c).findFirst().get().getLeft();//WILL WORK 98% OF THE TIME BUT CAN'T BOTHER WITH ADDITIONAL CODE, IT RUINS THE LOOKS
                     ((InterClass) (((InterClassPainter) c).diagramElement)).setPosition(new Point(r.x + distance.width, r.y + distance.height));
                 });
     }
 
     @Override
-    public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
+    public void mouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
     }
 

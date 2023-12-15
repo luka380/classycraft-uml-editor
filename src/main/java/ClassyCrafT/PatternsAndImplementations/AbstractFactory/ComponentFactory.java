@@ -1,13 +1,15 @@
 package ClassyCrafT.PatternsAndImplementations.AbstractFactory;
 
 import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
+import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ClassType;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 
 public class ComponentFactory extends AbstractFactoryComponent {
+    private MainFactory factory = new MainFactory();
+
     @Override
     public IInterClass createInterClass(ClassType type) {
-        MainFactory factory = new MainFactory();
         switch (type) {
             case ENUM:
                 return (InterClass) factory.getFactory(MainFactory.Type.ENUM).create();
@@ -22,6 +24,6 @@ public class ComponentFactory extends AbstractFactoryComponent {
 
     @Override
     public IConnection createConnection() {
-        return null;
+        return (Connection) factory.getFactory(MainFactory.Type.CONNECTION).create();
     }
 }

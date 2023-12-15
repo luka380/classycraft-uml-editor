@@ -1,6 +1,7 @@
 package ClassyCrafT.PatternsAndImplementations.State;
 
 import ClassyCrafT.PatternsAndImplementations.State.States.*;
+import ClassyCrafT.gui.swing.view.DiagramView;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -64,6 +65,11 @@ public class StateManager {
                 currentState = neutralState;
                 break;
         }
+    }
+
+    public void internalChange(States type, DiagramView diagramView) {
+        setState(type);
+        currentState.stateChanged(diagramView);
     }
 
     public enum States {

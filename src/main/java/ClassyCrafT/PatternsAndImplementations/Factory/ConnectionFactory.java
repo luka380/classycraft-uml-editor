@@ -1,16 +1,16 @@
 package ClassyCrafT.PatternsAndImplementations.Factory;
 
-import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
+import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
+import ClassyCrafT.gui.swing.view.StateViews.ConnectionMenu;
 
 import javax.swing.*;
+import java.util.Optional;
 
 public class ConnectionFactory extends AbstractCNodeFactory {
     @Override
     protected CNodeI createCNode() {
-        String name = JOptionPane.showInputDialog(null, "Enter diagram name: ", "Diagram creation", JOptionPane.PLAIN_MESSAGE);
-        if (name == null)
-            return null;
-        return new CDiagram(name);//TODO CONNECTION FACTORY
+        Optional<Connection> node = ConnectionMenu.show(null);
+        return node.orElse(null);
     }
 
     private JPanel getView() {

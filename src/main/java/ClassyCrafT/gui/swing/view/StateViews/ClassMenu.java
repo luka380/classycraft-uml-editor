@@ -24,7 +24,7 @@ public class ClassMenu extends StateView<Klasa> {
     private final JButton removeMethod;
     private final JButton removeAttribute;
 
-    public ClassMenu(Klasa obj) {// TODO ADD ABSTRACT POSSIBILITY
+    public ClassMenu(Klasa obj) {
         super(obj);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 

@@ -49,7 +49,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         referesh();
     }
 
-    private void referesh(){
+    private void referesh() {
         painters = diagram.children.
                 stream().
                 peek(p -> {
