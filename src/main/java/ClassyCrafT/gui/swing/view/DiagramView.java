@@ -99,7 +99,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         return ps;
     }
 
-    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
+    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {//CAN BE ADJUSTED SO IT DOESN'T DETECT LINES FOR INSTANCE CONNECTIONS, FOR NOW IT DETECTS THEM BUT SINCE NOT USING AREA CLASS PRECISE INTERSECTION IS NOT POSSIBLE
         for (ElementPainter p : painters) {
             if (((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
                 if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
