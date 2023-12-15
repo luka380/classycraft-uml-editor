@@ -35,6 +35,11 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setTitle("ClassyCrafT");
 
+        JOptionPane.showMessageDialog(null, " za radnju sa jednim elementom izabrati akciju i kliknuti i drzati ili samo kliknuti \n " +
+                "za radnju sa vise elemenata izabrati selection tool selektovati stvari i izabrati sledecu akciju npr. brisanje kliknuti misem jednom i elementi ce se izbrisati \n " +
+                "nekad ce se desiti da se akcije same promene npr. ukoliko izmenite klasu tako da prelazi u neku drugu po velicini program sam prelazi u move state\n " +
+                "i forsira vas da komponentu premestine na odgovaracuje mesto, pomeranje je moguce ili samo kliko ili prethodno selektovanim elementima");
+
         MyMenyBar menu = new MyMenyBar();
         setJMenuBar(menu);
 
