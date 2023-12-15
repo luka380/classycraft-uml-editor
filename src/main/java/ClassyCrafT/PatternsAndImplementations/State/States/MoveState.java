@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class MoveState implements State {
-    Point start;
+    Point start = new Point(0, 0);
     List<Pair<Point, InterClassPainter>> startPoints = new ArrayList<>();
 
     @Override

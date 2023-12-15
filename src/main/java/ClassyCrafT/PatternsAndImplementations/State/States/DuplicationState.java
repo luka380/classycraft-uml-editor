@@ -46,13 +46,10 @@ public class DuplicationState implements State {
             if(absPainter instanceof EnumPainter){
                 elementsForDuplication.add(new Enum((Enum) absPainter.diagramElement));
             }
-            if(absPainter instanceof ConnectionPainter){
-                elementsForDuplication.add(new Connection((Connection) absPainter.diagramElement));
-            }
         }
 
         for (DiagramElement diagramElement : elementsForDuplication) {
-            diagramElement.setName(String.valueOf((Math.random()*10000)));
+            diagramElement.setName(String.valueOf(((int)(Math.random()*1000000))));
             ApplicationFramework.treeModel.getObject().insertNodeInto(diagramElement, diagramView.diagram);
         }
 
