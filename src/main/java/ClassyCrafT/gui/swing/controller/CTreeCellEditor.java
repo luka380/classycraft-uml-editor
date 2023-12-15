@@ -41,7 +41,7 @@ public class CTreeCellEditor extends DefaultTreeCellEditor implements ActionList
             return;
         }
 
-        if(((CTreeItem) clicked).getNode() instanceof DiagramElement) {
+        if (((CTreeItem) clicked).getNode() instanceof DiagramElement) {
             Utils.publishActionImpossible("Renaming for diagram elements must be done thru Edit button");
             return;
         }

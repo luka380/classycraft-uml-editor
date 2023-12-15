@@ -1,7 +1,6 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.Tree.CTreeItem;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
@@ -31,7 +30,7 @@ public class EditAction extends AbstractCAction {
             return;
         }
 
-        if(node instanceof DiagramElement) {
+        if (node instanceof DiagramElement) {
             Utils.publishActionImpossible("Renaming for diagram elements must be done thru Edit button");
             return;
         }

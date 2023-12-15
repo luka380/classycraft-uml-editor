@@ -41,8 +41,7 @@ public class WorkingAreaController {
             return;
         }
 
-        if(selectedItem.getObject() instanceof DiagramElement)
-        {
+        if (selectedItem.getObject() instanceof DiagramElement) {
             publishActionImpossible("Deleting a diagram element is done thru Delete button");
             return;
         }
