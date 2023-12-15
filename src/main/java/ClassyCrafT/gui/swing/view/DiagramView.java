@@ -135,11 +135,20 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         return Optional.empty();
     }
 
+    public List<ElementPainter> elementListAt(Shape s) {
+        List<ElementPainter> ps = new ArrayList<>();
+        for (ElementPainter p : painters) {
+            if (p.elementAt(s) != null)
+                ps.add(p);
+        }
+        return ps;
+    }
+
     public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
         for (ElementPainter p : painters) {
             if (((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
                 if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
-                    return Optional.of(p);// TODO IF NO ERROR FOUND ADD TRY CATCH
+                    return Optional.of(p);
             }
         }
         return Optional.empty();

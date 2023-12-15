@@ -15,38 +15,40 @@ import java.util.List;
 
 public class SelectionState implements State {
     List<ElementPainter> selectedElements = new ArrayList<>();
-    boolean wasDragged = false;
     Point start;
     ElementPainter tempp;
 
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
-        wasDragged = false;
         start = e.getPoint();
         selectedElements.clear();
     }
 
     @Override
     public void MouseReleased(MouseEvent e, DiagramView diagramView) {
-        if (wasDragged) {
-            diagramView.painters.remove(tempp);
-            selectedElements.clear();
+        diagramView.painters.remove(tempp);
 
-            Rectangle2D rectangle2D = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
-            diagramView.elementAt(rectangle2D).ifPresent(a -> {
+        Rectangle2D rectangle2D = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
+        diagramView.elementListAt(rectangle2D).forEach(a -> {
+            ((AbstractElementPainter) a).diagramElement.setPaint(new Color(78, 176, 219));
+            selectedElements.add(a);
+        });
+
+        if(selectedElements.isEmpty())
+        {
+            diagramView.elementAt(start).ifPresent(a->{
                 ((AbstractElementPainter) a).diagramElement.setPaint(new Color(78, 176, 219));
                 selectedElements.add(a);
             });
         }
         diagramView.paintImmediately(diagramView.panel.getBounds());
 
-        selectedElements.forEach(p -> ((AbstractElementPainter)p).diagramElement.setPaint(Color.BLACK));
+        selectedElements.forEach(p -> ((AbstractElementPainter) p).diagramElement.setPaint(Color.BLACK));
         diagramView.selected = selectedElements;
     }
 
     @Override
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
-        wasDragged = true;
         Rectangle2D area = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
 
         if (tempp != null)

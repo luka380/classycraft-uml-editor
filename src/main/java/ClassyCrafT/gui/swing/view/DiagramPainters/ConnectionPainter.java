@@ -11,6 +11,8 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 
 public class ConnectionPainter extends AbstractElementPainter {
+    Point s;
+    Point e;
 
     public ConnectionPainter(Connection connection) {
         super(connection);
@@ -25,14 +27,14 @@ public class ConnectionPainter extends AbstractElementPainter {
         Dimension fromd = connection.from.getSize();
         Dimension tod = connection.to.getSize();
 
-        Point s = PointHelper.compMin(from.getLocation()).
+        s = PointHelper.compMin(from.getLocation()).
                 min(new Point(to.getLocation().x + tod.width / 2, to.getLocation().y)).
                 min(new Point(to.getLocation().x + tod.width / 2, to.getLocation().y + tod.height)).
                 min(new Point(to.getLocation().x, to.getLocation().y + tod.height / 2)).
                 min(new Point(to.getLocation().x + tod.width, to.getLocation().y + tod.height / 2)).
                 getmin();
 
-        Point e = PointHelper.compMin(s).
+        e = PointHelper.compMin(s).
                 min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y)).
                 min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y + fromd.height)).
                 min(new Point(from.getLocation().x, from.getLocation().y + fromd.height / 2)).
@@ -49,14 +51,72 @@ public class ConnectionPainter extends AbstractElementPainter {
 
     private void drawEnd(Graphics2D g, ConnectionType type) {
 
-
-//        double offs = 20 * Math.PI / 180.0;
-//        double angle = Math.atan2(pocetak.y - kraj.y, pocetak.x - kraj.x);
-//        int[] xs = { kraj.x + (int) (20 * Math.cos(angle + offs)), kraj.x,
-//                kraj.x + (int) (20 * Math.cos(angle - offs)) };
-//        int[] ys = {kraj.y + (int) (20 * Math.sin(angle + offs)), kraj.y,
-//                kraj.y + (int) (20 * Math.sin(angle - offs)) };
+        switch (type){
+            case DEPENDENCY:
+                drawDependency(g);
+                break;
+            case GENERALIZATION:
+                drawGeneralization(g);
+                break;
+            case COMPOSITION:
+                drawComposition(g);
+                break;
+            case AGGREGATION:
+                drawAggregation(g);
+                break;
+        }
     }
+
+    private void drawDependency(Graphics2D g) {
+        g.setStroke(new BasicStroke(diagramElement.getStroke()));
+        double offs = 20 * Math.PI / 180.0;
+        double angle = Math.atan2(s.y - e.y, s.x - e.x);
+        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)) };
+        int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
+                e.y + (int) (20 * Math.sin(angle - offs)) };
+        g.drawPolyline(xs, ys, 3);
+    }
+
+    private void drawGeneralization(Graphics2D g) {
+        g.setStroke(new BasicStroke(diagramElement.getStroke()));
+        double offs = 20 * Math.PI / 180.0;
+        double angle = Math.atan2(s.y - e.y, s.x - e.x);
+        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)),e.x + (int) (20 * Math.cos(angle + offs)) };
+        int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
+                e.y + (int) (20 * Math.sin(angle - offs)),e.y + (int) (20 * Math.sin(angle + offs)) };
+        g.drawPolyline(xs, ys, 4);
+        g.setColor(Color.WHITE);
+        g.fillPolygon(xs,ys,4);
+    }
+
+    private void drawComposition(Graphics2D g) {
+        g.setStroke(new BasicStroke(diagramElement.getStroke()));
+        double offs = 25 * Math.PI / 180.0;
+        double angle = Math.atan2(s.y - e.y, s.x - e.x);
+        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)) ,e.x + (int) (20 * Math.cos(angle - offs)) +(int) (20 * Math.cos(angle + offs)), e.x + (int) (20 * Math.cos(angle + offs))};
+        int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
+                e.y + (int) (20 * Math.sin(angle - offs)),e.y + (int) (20 * Math.sin(angle - offs)) + (int) (20 * Math.sin(angle + offs)),e.y + (int) (20 * Math.sin(angle + offs))};
+        g.drawPolyline(xs, ys, 5);
+        g.setColor(Color.BLACK);
+        g.fillPolygon(xs,ys,5);
+    }
+
+    private void drawAggregation(Graphics2D g) {
+        g.setStroke(new BasicStroke(diagramElement.getStroke()));
+        double offs = 25 * Math.PI / 180.0;
+        double angle = Math.atan2(s.y - e.y, s.x - e.x);
+        int[] xs = { e.x + (int) (20 * Math.cos(angle + offs)), e.x,
+                e.x + (int) (20 * Math.cos(angle - offs)) ,e.x + (int) (20 * Math.cos(angle - offs)) +(int) (20 * Math.cos(angle + offs)), e.x + (int) (20 * Math.cos(angle + offs))};
+        int[] ys = {e.y + (int) (20 * Math.sin(angle + offs)), e.y,
+                e.y + (int) (20 * Math.sin(angle - offs)),e.y + (int) (20 * Math.sin(angle - offs)) + (int) (20 * Math.sin(angle + offs)),e.y + (int) (20 * Math.sin(angle + offs))};
+        g.drawPolyline(xs, ys, 5);
+        g.setColor(Color.WHITE);
+        g.fillPolygon(xs,ys,5);
+    }
+
 
     @Override
     public void approxSize() {
