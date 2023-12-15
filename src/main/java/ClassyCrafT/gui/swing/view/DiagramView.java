@@ -5,6 +5,7 @@ import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
+import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
@@ -12,7 +13,9 @@ import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeEvent> {
@@ -30,6 +33,8 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         diagram.addSubscriber(this);
         panel = new Framework();
 
+        selected = new ArrayList<>();
+
         reval();
 
         JScrollPane scrollPane = new JScrollPane(panel);
@@ -42,7 +47,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     @Override
     public void update(CTreeNodeEvent message) {
         reval();
-        panel.repaint();
+    }
+
+    public void repaintAll(CTreeNodeEvent e) {
+        repaint();
     }
 
     public void reval() {
@@ -50,6 +58,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
         painters = diagram.children.
                 stream().
+                peek(p -> {
+                    p.removeAllSubscribers();
+                    p.addSubscriber(this::repaintAll);
+                }).
                 map(Mappers::getPainter).
                 collect(Collectors.toList());
 
@@ -64,6 +76,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
         panel.setPreferredSize(dimension);
         panel.revalidate();
+        panel.repaint();
     }
 
     private class Framework extends JPanel {
@@ -112,5 +125,31 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 g2d.setStroke(new BasicStroke(2));
             }
         }
+    }
+
+    public Optional<ElementPainter> elementAt(Shape s) {
+        for (ElementPainter p : painters) {
+            if (p.elementAt(s) != null)
+                return Optional.of(p);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
+        for (ElementPainter p : painters) {
+            if (((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
+                if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
+                    return Optional.of(p);// TODO IF NO ERROR FOUND ADD TRY CATCH
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<ElementPainter> elementAt(Point point) {
+        for (ElementPainter p : painters) {
+            if (p.elementAt(point) != null)
+                return Optional.of(p);
+        }
+        return Optional.empty();
     }
 }

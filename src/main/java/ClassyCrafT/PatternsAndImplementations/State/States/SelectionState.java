@@ -1,9 +1,7 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.State.State;
-import ClassyCrafT.gui.swing.controller.Mappers;
-import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
@@ -14,7 +12,6 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class SelectionState implements State {
     List<ElementPainter> selectedElements = new ArrayList<>();
@@ -25,12 +22,8 @@ public class SelectionState implements State {
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
-        selectedElements.clear();
-        for (ElementPainter p : diagramView.painters) {
-            if (p.elementAt(e.getPoint()) != null)
-                selectedElements.add(p);
-        }
         start = e.getPoint();
+        selectedElements.clear();
     }
 
     @Override
@@ -38,19 +31,16 @@ public class SelectionState implements State {
         if (wasDragged) {
             diagramView.painters.remove(tempp);
             selectedElements.clear();
-            for (ElementPainter p : diagramView.painters) {
-                DiagramElement el;
-                if ((el = p.elementAt(new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY())))) != null) {
-                    el.setPaint(new Color(78, 176, 219));
-                    selectedElements.add(p);
-                }
-            }
+
+            Rectangle2D rectangle2D = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
+            diagramView.elementAt(rectangle2D).ifPresent(a -> {
+                ((AbstractElementPainter) a).diagramElement.setPaint(new Color(78, 176, 219));
+                selectedElements.add(a);
+            });
         }
         diagramView.paintImmediately(diagramView.panel.getBounds());
-        selectedElements.forEach(p -> {
-            if(p instanceof InterClassPainter)
-                ((InterClassPainter) p).model.setPaint(Color.BLACK);
-        });
+
+        selectedElements.forEach(p -> ((AbstractElementPainter)p).diagramElement.setPaint(Color.BLACK));
         diagramView.selected = selectedElements;
     }
 

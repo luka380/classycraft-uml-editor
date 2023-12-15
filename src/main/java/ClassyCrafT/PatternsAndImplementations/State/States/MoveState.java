@@ -2,6 +2,7 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.gui.swing.controller.Utils;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
@@ -12,54 +13,45 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class MoveState implements State {
     Point start;
-    List<Pair<Point, InterClassPainter>> startPoints;
+    List<Pair<Point, InterClassPainter>> startPoints = new ArrayList<>();
 
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
-        startPoints = new ArrayList<>();
+        startPoints.clear();
         start = e.getPoint();
     }
 
     @Override
     public void MouseReleased(MouseEvent e, DiagramView diagramView) {
         boolean ok = true;
+
         for (ElementPainter el : diagramView.selected) {
-            if (el instanceof InterClassPainter) {
-                for(ElementPainter er : diagramView.painters)
-                {
-                    if(er != el && er.elementAt(((InterClassPainter) el).shape)!=null)
-                    {
-                        ok = false;
-                        break;
-                    }
-                }
+            Optional<ElementPainter> present;
+            if (el instanceof InterClassPainter && (present = diagramView.elementAt(el)).isPresent()) {
+                if (present.get() != el)
+                    ok = false;
             }
-            if(!ok)
+            if (!ok)
                 break;
         }
         if (!ok) {
             Utils.publishActionImpossible();
             for (int i = 0; i < diagramView.selected.size(); i++) {
-                startPoints.get(i).getRight().model.setPosition(startPoints.get(i).getLeft());
+                ((InterClass) startPoints.get(i).getRight().diagramElement).setPosition(startPoints.get(i).getLeft());
             }
             startPoints = new ArrayList<>();
         }
         startPoints.clear();
-        diagramView.reval();
-        diagramView.panel.repaint();
     }
 
     @Override
     public void MouseDragged(MouseEvent e, DiagramView diagramView) {
-        if (startPoints.isEmpty()) {
-            for (ElementPainter elementPainter : diagramView.selected) {
-                if(elementPainter instanceof InterClassPainter)
-                    startPoints.add(new Pair<>(new Point(((InterClassPainter) elementPainter).model.getPosition()), (InterClassPainter) elementPainter));
-            }
-        }
+        if (startPoints.isEmpty())
+            saveStaringPoints(diagramView);
 
         Dimension distance = new Dimension(e.getX() - start.x, e.getY() - start.y);
 
@@ -67,15 +59,19 @@ public class MoveState implements State {
                 filter(p -> p instanceof InterClassPainter).
                 forEach(c -> {
                     Point r = startPoints.stream().filter(t -> t.getRight() == c).findFirst().get().getLeft();
-                    ((InterClassPainter) c).model.getPosition().x = r.x + distance.width;
-                    ((InterClassPainter) c).model.getPosition().y = r.y + distance.height;
+                    ((InterClass) (((InterClassPainter) c).diagramElement)).setPosition(new Point(r.x + distance.width, r.y + distance.height));
                 });
-        diagramView.reval();
-        diagramView.panel.repaint();
     }
 
     @Override
     public void MouseWheelChanged(MouseWheelEvent e, DiagramView diagramView) {
 
+    }
+
+    private void saveStaringPoints(DiagramView diagramView) {
+        for (ElementPainter elementPainter : diagramView.selected) {
+            if (elementPainter instanceof InterClassPainter)
+                startPoints.add(new Pair<>(new Point(((InterClass) ((InterClassPainter) elementPainter).diagramElement).getPosition()), (InterClassPainter) elementPainter));
+        }
     }
 }

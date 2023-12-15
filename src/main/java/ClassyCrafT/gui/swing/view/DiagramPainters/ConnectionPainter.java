@@ -10,17 +10,16 @@ import java.awt.*;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 
-public class ConnectionPainter implements ElementPainter {
-
-    public Connection connection;
-    Shape shape;
+public class ConnectionPainter extends AbstractElementPainter {
 
     public ConnectionPainter(Connection connection) {
-        this.connection = connection;
+        super(connection);
     }
 
     @Override
     public void paint(Graphics2D g) {
+        Connection connection = (Connection) this.diagramElement;
+
         Point from = connection.from.getPosition();
         Point to = connection.to.getPosition();
         Dimension fromd = connection.from.getSize();
@@ -57,18 +56,6 @@ public class ConnectionPainter implements ElementPainter {
 //                kraj.x + (int) (20 * Math.cos(angle - offs)) };
 //        int[] ys = {kraj.y + (int) (20 * Math.sin(angle + offs)), kraj.y,
 //                kraj.y + (int) (20 * Math.sin(angle - offs)) };
-    }
-
-    @Override
-    public DiagramElement elementAt(Point point) {
-        return shape.contains(point) ? connection : null;
-    }
-
-    @Override
-    public DiagramElement elementAt(Shape s) {
-        if (shape.intersects((Rectangle2D) s))
-            return connection;
-        return null;
     }
 
     @Override

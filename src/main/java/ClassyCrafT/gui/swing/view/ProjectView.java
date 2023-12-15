@@ -60,6 +60,7 @@ public class ProjectView extends JPanel {
     private void initComponents() {
 
         selectedPP.addSubscriber(obj -> {
+            //TODO REMOVE ALL SUB-CHILDREN LISTENERS FOR NULL POINTER EXCEPTION
             lastNode.removeAllSubscribers();
             projectName.setText(controller.getProjectName());
             creatorName.setText(controller.getProjectCreator());

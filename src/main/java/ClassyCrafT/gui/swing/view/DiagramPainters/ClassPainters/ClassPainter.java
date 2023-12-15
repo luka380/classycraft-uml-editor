@@ -19,7 +19,7 @@ public class ClassPainter extends InterClassPainter {
     public void paint(Graphics2D g) {
         super.paint(g);
 
-        Klasa klasa = (Klasa) model;
+        Klasa klasa = (Klasa) diagramElement;
         Point point = klasa.getPosition();
 
         MethodPainter mp = new MethodPainter();
@@ -50,7 +50,7 @@ public class ClassPainter extends InterClassPainter {
 
     @Override
     public void approxSize() {
-        Klasa klasa = (Klasa) model;
+        Klasa klasa = (Klasa) diagramElement;
 
         spacer.increment();
 
@@ -65,7 +65,7 @@ public class ClassPainter extends InterClassPainter {
 
     private void drawLine(Graphics2D g, Point point){
         g.setStroke(new BasicStroke(1));
-        g.drawLine(point.x, point.y, point.x + model.getSize().width, point.y);
+        g.drawLine(point.x, point.y, point.x + ((InterClass)diagramElement).getSize().width, point.y);
         g.setStroke(new BasicStroke(2));
     }
 }

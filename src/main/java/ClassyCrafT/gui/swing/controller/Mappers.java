@@ -29,14 +29,14 @@ public class Mappers {
     public static DiagramElement getDiagramElementsFromPainter(ElementPainter element) {
         if (element instanceof InterClassPainter) {
             if (element instanceof ClassPainter)
-                return ((ClassPainter) element).model;
+                return ((ClassPainter) element).diagramElement;
             if (element instanceof EnumPainter)
-                return ((EnumPainter) element).model;
+                return ((EnumPainter) element).diagramElement;
             if (element instanceof InterfacePainter)
-                return ((InterfacePainter) element).model;
+                return ((InterfacePainter) element).diagramElement;
         }
         if (element instanceof ConnectionPainter) {
-            return ((ConnectionPainter) element).connection;
+            return ((ConnectionPainter) element).diagramElement;
         }
         return null;
     }

@@ -5,7 +5,7 @@ import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
+import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.StateViews.InterClassChooser;
@@ -13,7 +13,6 @@ import ClassyCrafT.gui.swing.view.StateViews.InterClassChooser;
 import javax.swing.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class AddClassState implements State {
     @Override
@@ -30,17 +29,9 @@ public class AddClassState implements State {
         ElementPainter pe = Mappers.getPainter(interClass);
         pe.approxSize();
 
-        AtomicBoolean isIntersecting = new AtomicBoolean(false);
-        diagramView.painters.stream().filter(p-> p instanceof InterClassPainter).forEach(p->{
-            if(p.elementAt((((InterClassPainter)pe).shape)) != null) {
-                isIntersecting.set(true);
-            }
-        });
-
-        if(isIntersecting.get())
-        {
+        if(diagramView.elementAt(((AbstractElementPainter) pe).shape).isPresent()){
             int option = JOptionPane.showConfirmDialog(null, "This component is interfering with another component do you want to move it?");
-            if(option != 0)
+            if (option != 0)
                 return;
             //TODO ADD MOVE STATE
         }

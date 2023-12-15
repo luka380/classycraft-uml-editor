@@ -16,7 +16,7 @@ public class EnumPainter extends InterClassPainter {
     public void paint(Graphics2D g) {
         super.paint(g);
 
-        Enum enum1 = (Enum) model;
+        Enum enum1 = (Enum) diagramElement;
         Point point = enum1.getPosition();
 
         spacer.increment();
@@ -32,7 +32,7 @@ public class EnumPainter extends InterClassPainter {
 
     @Override
     public void approxSize() {
-        Enum enum1 = (Enum) model;
+        Enum enum1 = (Enum) diagramElement;
 
         spacer.increment();
 

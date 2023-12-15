@@ -4,6 +4,8 @@ import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.TemporaryPainter;
@@ -23,32 +25,24 @@ public class AddConnectionState implements State {
     @Override
     public void MouseClicked(MouseEvent e, DiagramView diagramView) {
         wasDragged = false;
-        Optional<ElementPainter> op = diagramView.painters.stream().
-                filter((p) -> p.elementAt(e.getPoint()) != null).
-                findFirst();
 
         connection = new Connection("veza1", ConnectionType.AGGREGATION);//TODO INSERT TYPE OF CONNECTION
         connection.setStroke(2);
-        if (!op.isPresent())
-            return;
-        connection.from = ((InterClassPainter) (op.get())).model;
+        diagramView.elementAt(e.getPoint()).ifPresent(a->connection.from = (InterClass) ((AbstractElementPainter)a).diagramElement);
     }
 
     @Override
     public void MouseReleased(MouseEvent e, DiagramView diagramView) {
         if (!wasDragged)
             return;
-        Optional<ElementPainter> op = diagramView.painters.stream().filter((p) -> p.elementAt(e.getPoint()) != null).findFirst();
         if (tempPainter != null) {
             diagramView.painters.remove(tempPainter);
-            diagramView.repaint();
+//            diagramView.repaint();
         }
-        if (!op.isPresent())
-            return;
-        if (op.get() instanceof InterClassPainter) {
-            connection.to = ((InterClassPainter) (op.get())).model;
+        diagramView.elementAt(e.getPoint()).ifPresent(a->{
+            connection.to = (InterClass) ((AbstractElementPainter)a).diagramElement;
             ApplicationFramework.treeModel.getObject().insertNodeInto(connection, diagramView.diagram);
-        }
+        });
     }
 
     @Override

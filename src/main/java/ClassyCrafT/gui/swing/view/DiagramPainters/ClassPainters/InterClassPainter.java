@@ -2,45 +2,33 @@ package ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters;
 
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
-public class InterClassPainter implements ElementPainter {
+public class InterClassPainter extends AbstractElementPainter {
 
     protected final int curve = 15;
-    public final InterClass model;
-    public Shape shape;
     private final Dimension minimum = new Dimension(50, 50);
     protected Spacer spacer = new Spacer(25);
     protected String longestString = "";
 
-    public InterClassPainter(InterClass model) {
-        this.model = model;
+    public InterClassPainter(InterClass interClass) {
+        super(interClass);
     }
 
     @Override
     public void paint(Graphics2D g) {
-        g.setPaint(model.getPaint());
-        g.setStroke(new BasicStroke(model.getStroke()));
-    }
-
-    @Override
-    public DiagramElement elementAt(Point point) {
-        if (shape.contains(point)) return model;
-        return null;
-    }
-
-    @Override
-    public DiagramElement elementAt(Shape s) {
-        if (shape.intersects(s.getBounds2D())) return model;
-        return null;
+        g.setPaint(diagramElement.getPaint());
+        g.setStroke(new BasicStroke(diagramElement.getStroke()));
     }
 
     @Override
     public void approxSize() {
+
     }
 
     protected void printNameBoundary(Graphics2D g) {
@@ -50,7 +38,9 @@ public class InterClassPainter implements ElementPainter {
     }
 
     protected void evalSize(Graphics2D g){
-        Point location = model.getPosition();
+        InterClass model = (InterClass) diagramElement;
+
+        Point location = model.getPosition();//TODO DO SOME REFACTORING
         Dimension size = model.getSize();
 
         Font font = new Font("Helvetica", Font.PLAIN, 12);
@@ -69,8 +59,8 @@ public class InterClassPainter implements ElementPainter {
             g.drawString(model.getName(), namePosition.x, namePosition.y);
 
         size.height = Math.max(spacer.getSum(), minimum.width);
+        this.shape = new RoundRectangle2D.Double(location.getX(), location.getY(), size.width, size.height, curve, curve);
         model.setSize(size);
-        shape = new RoundRectangle2D.Double(location.getX(), location.getY(), size.width, size.height, curve, curve);
     }
 
     protected static class Spacer {

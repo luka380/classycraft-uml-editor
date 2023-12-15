@@ -27,11 +27,11 @@ public class EditState implements State {
                     DiagramElement element = Mappers.getDiagramElementsFromPainter(ep);
                     Optional<?> node;
                     if (element instanceof Klasa) {
-                        node = ClassMenu.show((Klasa) ((InterClassPainter) ep).model);
+                        node = ClassMenu.show((Klasa) ((InterClassPainter) ep).diagramElement);
                     } else if (element instanceof Interfejs) {
-                        node = InterfaceMenu.show((Interfejs) ((InterClassPainter) ep).model);
+                        node = InterfaceMenu.show((Interfejs) ((InterClassPainter) ep).diagramElement);
                     } else if (element instanceof Enum) {
-                        node = EnumMenu.show((Enum) ((InterClassPainter) ep).model);
+                        node = EnumMenu.show((Enum) ((InterClassPainter) ep).diagramElement);
                     } else
                         continue;
 

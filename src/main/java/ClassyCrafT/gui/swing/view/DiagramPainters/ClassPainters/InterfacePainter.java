@@ -15,7 +15,7 @@ public class InterfacePainter extends InterClassPainter {
     public void paint(Graphics2D g) {
         super.paint(g);
 
-        Interfejs inteface = (Interfejs) model;
+        Interfejs inteface = (Interfejs) diagramElement;
         Point point = inteface.getPosition();
 
         MethodPainter mp = new MethodPainter();
@@ -32,7 +32,7 @@ public class InterfacePainter extends InterClassPainter {
 
     @Override
     public void approxSize() {
-        Interfejs interfejs = (Interfejs) model;
+        Interfejs interfejs = (Interfejs) diagramElement;
 
         spacer.increment();
 
