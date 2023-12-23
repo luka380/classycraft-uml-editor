@@ -58,7 +58,7 @@ public class DuplicationState implements State {
         }
 
         AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, elementsForDuplication);
-        diagramView.commandManager.addCommand(addComponentCommand);
+        diagramView.commandManager.addCommand(addComponentCommand);//TODO INCORPORATE MOVE INTO ADD TO BE ONE COMMAND
 
         diagramView.selected.clear();
         diagramView.selected.addAll(
@@ -66,7 +66,7 @@ public class DuplicationState implements State {
                 map(Mappers::getPainter).
                 collect(Collectors.toList()));
 
-        ProjectView.stateManager.setState(StateManager.States.MoveState);//TODO REQUIRES ADDITIONAL MOVE SO ADDCOMMAND ISN'T ENOUGH
+        ProjectView.stateManager.internalChange(StateManager.States.MoveState, diagramView);
     }
 
     @Override

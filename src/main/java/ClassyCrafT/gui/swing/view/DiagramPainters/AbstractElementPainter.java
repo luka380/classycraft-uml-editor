@@ -22,6 +22,8 @@ public abstract class AbstractElementPainter implements ElementPainter {
 
     @Override
     public DiagramElement elementAt(Shape s) {
+        if(this.shape == null)
+            this.approxSize();
         if (this.shape.getBounds2D().intersects(s.getBounds2D()))
             return this.diagramElement;
         return null;

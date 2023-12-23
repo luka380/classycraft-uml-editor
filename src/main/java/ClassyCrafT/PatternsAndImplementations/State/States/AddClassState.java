@@ -53,7 +53,7 @@ public class AddClassState implements State {
             diagramView.selected.clear();
             diagramView.selected.add(Mappers.getPainter(interClass));
 
-            ProjectView.stateManager.setState(StateManager.States.MoveState);//TODO NEEDS RE-WORK
+            ProjectView.stateManager.internalChange(StateManager.States.MoveState, diagramView);//TODO MUST CHANGE THE COMMAND TOO
         } else {
             AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, interClass);
             diagramView.commandManager.addCommand(addComponentCommand);
