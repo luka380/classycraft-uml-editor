@@ -3,10 +3,13 @@ package ClassyCrafT.gui.swing.model.Project_Explorer;
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.AbstractPublisher;
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public abstract class CTreeNode extends AbstractPublisher<CTreeNodeEvent, Subscriber<CTreeNodeEvent>> {
-
+    @JsonProperty
     protected String name;
+    @JsonIgnore
     protected CTreeNode parent;
 
     public CTreeNode(String name) {

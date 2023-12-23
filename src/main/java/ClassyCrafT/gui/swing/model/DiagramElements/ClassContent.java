@@ -1,7 +1,4 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
-public class ClassContent {
-
-    public ClassContent() {
-    }
+public abstract class ClassContent {
 }

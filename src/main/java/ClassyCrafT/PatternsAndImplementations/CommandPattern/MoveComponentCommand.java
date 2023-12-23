@@ -1,51 +1,55 @@
 package ClassyCrafT.PatternsAndImplementations.CommandPattern;
 
-import ClassyCrafT.PatternsAndImplementations.State.StateManager;
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.GenericModels.Pair;
+import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
-import ClassyCrafT.gui.swing.view.ProjectView;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
+/**
+ * This class represents a command for moving a component in a diagram.
+ * Does not check for collision!
+ * Collision checking must be done pre move command
+ */
 public class MoveComponentCommand extends AbstractCommand {
-    private final Point oldLocation;
-    private final Point newLocation;
+    private final List<Point> oldLocation;
+    private final Dimension distance;
     private final List<InterClass> components;
 
-    public MoveComponentCommand(DiagramView diagramView, Point oldLocation, Point newLocation, InterClass component) {
+    public MoveComponentCommand(DiagramView diagramView, Point oldLocation, Dimension distanceToMove, InterClass component) {
         super(diagramView);
-        this.oldLocation = oldLocation;
-        this.newLocation = newLocation;
+        this.oldLocation = new ArrayList<>();
         this.components = new ArrayList<>();
+        this.oldLocation.add(oldLocation);
         this.components.add(component);
+        this.distance = distanceToMove;
     }
 
-    public MoveComponentCommand(DiagramView diagramView, Point oldLocation, Point newLocation, List<InterClass> components) {
+    public MoveComponentCommand(DiagramView diagramView, List<Pair<Point, InterClassPainter>> startsAndComponents, Dimension distanceToMove) {
         super(diagramView);
-        this.oldLocation = oldLocation;
-        this.newLocation = newLocation;
-        this.components = new ArrayList<>();
-        this.components.addAll(components);
+        this.oldLocation = startsAndComponents.stream().map(Pair::getLeft).collect(Collectors.toList());
+        this.components = startsAndComponents.stream().map(r->(InterClass)Mappers.getElement(r.getRight())).collect(Collectors.toList());
+        this.distance = distanceToMove;
     }
 
     @Override
     public void doCommand() {
-        components.forEach(component->component.setPosition(newLocation));
+        IntStream.range(0, components.size()).forEach(i -> {
+            Point p = oldLocation.get(i);
+            components.get(i).setPosition(new Point(p.x + distance.width, p.y + distance.height));
+        });
         this.diagramView.selected.clear();
-        this.diagramView.selected.addAll(components.stream().map(Mappers::getPainter).collect(Collectors.toList()));
-        ProjectView.stateManager.setState(StateManager.States.MoveState);
     }
 
     @Override
     public void undoCommand() {
-        components.forEach(component->component.setPosition(oldLocation));
+        IntStream.range(0, components.size()).forEach(i -> components.get(i).setPosition(oldLocation.get(i)));
         this.diagramView.selected.clear();
-        this.diagramView.selected.addAll(components.stream().map(Mappers::getPainter).collect(Collectors.toList()));
-//        ProjectView.stateManager.setState(StateManager.States.MoveState);
     }
 }

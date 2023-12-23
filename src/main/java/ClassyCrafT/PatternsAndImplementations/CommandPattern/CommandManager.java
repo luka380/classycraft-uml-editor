@@ -4,25 +4,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CommandManager {
-    private final List<AbstractCommand> commands;
-    private int currentCommand = -1;
-
-    public CommandManager() {
-        this.commands = new ArrayList<>();
-    }
+    private final ArrayList<AbstractCommand> commands = new ArrayList<>();
+    private int currentCommand = 0;
 
     public void addCommand(AbstractCommand command){
+        while(currentCommand < commands.size())
+            commands.remove(currentCommand);
         commands.add(command);
-        currentCommand++;
         doCommand();
     }
 
     public void doCommand(){
-        commands.get(currentCommand).doCommand();
+        if(currentCommand < commands.size()){
+            commands.get(currentCommand++).doCommand();
+//            AppCore.getInstance().getActionManager().getUndoAction().setEnabled(true);
+        }
+        if(currentCommand==commands.size()){
+//            AppCore.getInstance().getActionManager().getRedoAction().setEnabled(false);
+        }
     }
 
     public void undoCommand(){
-        commands.get(currentCommand).undoCommand();
-        currentCommand--;
+        if(currentCommand > 0){
+//            AppCore.getInstance().getActionManager().getRedoAction().setEnabled(true);
+            commands.get(--currentCommand).undoCommand();
+        }
+        if(currentCommand==0){
+//            AppCore.getInstance().getActionManager().getUndoAction().setEnabled(false);
+        }
     }
 }
