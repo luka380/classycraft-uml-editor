@@ -1,6 +1,7 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.AbstractFactory.ComponentFactory;
+import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
 import ClassyCrafT.core.ApplicationFramework;
@@ -15,6 +16,8 @@ import ClassyCrafT.gui.swing.view.StateViews.InterClassChooser;
 import javax.swing.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class AddClassState implements State {
@@ -34,7 +37,7 @@ public class AddClassState implements State {
         if (interClass == null)
             return;
 
-        interClass.setPosition(diagramView.transform(e.getPoint()));
+        interClass.setPosition(e.getPoint());
         ElementPainter pe = Mappers.getPainter(interClass);
         pe.approxSize();
 
@@ -44,15 +47,16 @@ public class AddClassState implements State {
             if (option != 0)
                 return;
 
-            ApplicationFramework.treeModel.getObject().insertNodeInto(interClass, diagramView.diagram);
+            AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, interClass);
+            diagramView.commandManager.addCommand(addComponentCommand);
 
-            diagramView.selected = diagramView.painters.stream().filter(o -> {
-                AbstractElementPainter absp = (AbstractElementPainter) o;
-                return (absp).diagramElement.equals(interClass);
-            }).collect(Collectors.toList());
-            ProjectView.stateManager.setState(StateManager.States.MoveState);
+            diagramView.selected.clear();
+            diagramView.selected.add(Mappers.getPainter(interClass));
+
+            ProjectView.stateManager.setState(StateManager.States.MoveState);//TODO NEEDS RE-WORK
         } else {
-            ApplicationFramework.treeModel.getObject().insertNodeInto(interClass, diagramView.diagram);
+            AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, interClass);
+            diagramView.commandManager.addCommand(addComponentCommand);
         }
     }
 

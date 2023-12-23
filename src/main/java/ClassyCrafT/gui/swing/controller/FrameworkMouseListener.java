@@ -3,6 +3,7 @@ package ClassyCrafT.gui.swing.controller;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.ProjectView;
 
+import java.awt.*;
 import java.awt.event.*;
 
 public class FrameworkMouseListener implements MouseListener, MouseMotionListener, MouseWheelListener {
@@ -20,12 +21,12 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
 
     @Override
     public void mousePressed(MouseEvent e) {
-        ProjectView.stateManager.getCurrentState().mouseClicked(e, diagramView);
+        ProjectView.stateManager.getCurrentState().mouseClicked(transform(e), diagramView);
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        ProjectView.stateManager.getCurrentState().mouseReleased(e, diagramView);
+        ProjectView.stateManager.getCurrentState().mouseReleased(transform(e), diagramView);
     }
 
     @Override
@@ -40,7 +41,7 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
 
     @Override
     public void mouseDragged(MouseEvent e) {
-        ProjectView.stateManager.getCurrentState().mouseDragged(e, diagramView);
+        ProjectView.stateManager.getCurrentState().mouseDragged(transform(e), diagramView);
     }
 
     @Override
@@ -51,5 +52,10 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
     @Override
     public void mouseWheelMoved(MouseWheelEvent e) {
         ProjectView.stateManager.getCurrentState().mouseWheelChanged(e, diagramView);
+    }
+
+    private MouseEvent transform(MouseEvent e){
+        Point y = diagramView.transform(e.getPoint());
+        return new MouseEvent((Component) e.getSource(), e.getID(), e.getWhen(), e.getModifiersEx(), y.x, y.y, e.getClickCount(), e.isPopupTrigger());
     }
 }

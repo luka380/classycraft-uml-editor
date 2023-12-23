@@ -2,6 +2,9 @@ package ClassyCrafT.gui.swing.model.DiagramElements;
 
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,8 +15,10 @@ import java.util.List;
 @Getter
 @Setter
 public class Klasa extends InterClass {
+    @JsonProperty
     private final List<ClassContent> classContents;
 
+    @JsonCreator
     public Klasa(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, List<ClassContent> classContents) {
         super(name, paint, stroke, description, parent, size, position, visibility);
         this.classContents = classContents;

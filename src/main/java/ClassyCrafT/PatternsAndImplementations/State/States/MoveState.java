@@ -1,5 +1,6 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
+import ClassyCrafT.PatternsAndImplementations.CommandPattern.MoveComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
@@ -13,10 +14,13 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Represents the state of the move operation in a diagram view.
+ */
 public class MoveState implements State {
     Point start = new Point(0, 0);
+    Point end = new Point(0, 0);
     List<Pair<Point, InterClassPainter>> startPoints = new ArrayList<>();
 
     @Override
@@ -24,37 +28,28 @@ public class MoveState implements State {
 
     }
 
+
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         startPoints.clear();
-        start = diagramView.transform(e.getPoint());
+        start = e.getPoint();
         if (diagramView.selected.isEmpty())
-            diagramView.elementAt(start).
-                    ifPresent(o -> diagramView.selected.add(o));
+            diagramView.elementAt(start).ifPresent(diagramView.selected::add);
+        saveStaringPoints(diagramView);
     }
 
     @Override
     public void mouseReleased(MouseEvent e, DiagramView diagramView) {
-        boolean ok = true;
+        boolean collides = startPoints.stream().map(Pair::getRight).map(q -> diagramView.elementAt(q).isPresent()).reduce(false, (st1, st2) -> st1 || st2);
 
-        for (ElementPainter el : diagramView.selected) {
-            Optional<ElementPainter> present;
-            if (el instanceof InterClassPainter && (present = diagramView.elementAt(el)).isPresent()) {
-                if (present.get() != el)
-                    ok = false;
-            }
-            if (!ok)
-                break;
-        }
-        if (!ok) {
+        if (collides) {
             Utils.publishActionImpossible("A component must be moved");
-            for (int i = 0; i < diagramView.selected.size(); i++) {
-                if (i < startPoints.size())
-                    ((InterClass) startPoints.get(i).getRight().diagramElement).setPosition(startPoints.get(i).getLeft());
-            }
-            startPoints = new ArrayList<>();
-        } else
+            startPoints.forEach(p -> ((InterClass) p.getRight().diagramElement).setPosition(p.getLeft()));
+        } else {
             diagramView.selected.clear();
+            MoveComponentCommand command = new MoveComponentCommand(diagramView, startPoints, new Dimension(end.x - start.x, end.y - start.y));
+            diagramView.commandManager.addCommand(command);
+        }
         startPoints.clear();
     }
 
@@ -63,15 +58,9 @@ public class MoveState implements State {
         if (startPoints.isEmpty())
             saveStaringPoints(diagramView);
 
-        Point y = diagramView.transform(e.getPoint());
-        Dimension distance = new Dimension(y.x - start.x, y.y - start.y);
-
-        diagramView.selected.stream().
-                filter(p -> p instanceof InterClassPainter).
-                forEach(c -> {
-                    Point r = startPoints.stream().filter(t -> t.getRight() == c).findFirst().get().getLeft();//WILL WORK 98% OF THE TIME BUT CAN'T BOTHER WITH ADDITIONAL CODE, IT RUINS THE LOOKS
-                    ((InterClass) (((InterClassPainter) c).diagramElement)).setPosition(new Point(r.x + distance.width, r.y + distance.height));
-                });
+        end = e.getPoint();
+        Dimension distance = new Dimension(e.getX() - start.x, e.getY() - start.y);
+        startPoints.forEach(p -> ((InterClass) p.getRight().diagramElement).setPosition(new Point(p.getLeft().x + distance.width, p.getLeft().y + distance.height)));
     }
 
     @Override
@@ -80,9 +69,8 @@ public class MoveState implements State {
     }
 
     private void saveStaringPoints(DiagramView diagramView) {
-        for (ElementPainter elementPainter : diagramView.selected) {
+        for (ElementPainter elementPainter : diagramView.selected)
             if (elementPainter instanceof InterClassPainter)
                 startPoints.add(new Pair<>(new Point(((InterClass) ((InterClassPainter) elementPainter).diagramElement).getPosition()), (InterClassPainter) elementPainter));
-        }
     }
 }

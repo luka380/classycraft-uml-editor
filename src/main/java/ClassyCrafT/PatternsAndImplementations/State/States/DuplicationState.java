@@ -1,8 +1,10 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
+import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
 import ClassyCrafT.core.ApplicationFramework;
+import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
@@ -14,6 +16,7 @@ import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterfacePainter
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.ProjectView;
+import ClassyCrafT.gui.swing.view.StateViews.ClassMenu;
 
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
@@ -30,7 +33,7 @@ public class DuplicationState implements State {
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         if (diagramView.selected.isEmpty())
-            diagramView.elementAt(diagramView.transform(e.getPoint())).ifPresent(a -> {
+            diagramView.elementAt(e.getPoint()).ifPresent(a -> {
                 diagramView.selected.clear();
                 diagramView.selected.add(a);
             });
@@ -38,29 +41,32 @@ public class DuplicationState implements State {
         List<DiagramElement> elementsForDuplication = new ArrayList<>();
 
         for (ElementPainter elementPainter : diagramView.selected) {
-            AbstractElementPainter absPainter = (AbstractElementPainter) elementPainter;
-            if (absPainter instanceof ClassPainter) {
-                elementsForDuplication.add(new Klasa((Klasa) absPainter.diagramElement));
-            }
-            if (absPainter instanceof InterfacePainter) {
-                elementsForDuplication.add(new Interfejs((Interfejs) absPainter.diagramElement));
-            }
-            if (absPainter instanceof EnumPainter) {
-                elementsForDuplication.add(new Enum((Enum) absPainter.diagramElement));
+            DiagramElement elem = Mappers.getElement(elementPainter);
+            DiagramElement element = null;
+
+            if (elem instanceof Klasa)
+                element = new Klasa((Klasa) elem);
+            else if (elem instanceof Interfejs)
+                element = new Interfejs((Interfejs) elem);
+            else if (elem instanceof Enum)
+                element = new Enum((Enum) elem);
+
+            if(element != null) {
+                element.setName(element.getName() + (int) (Math.random() * 1000000));
+                elementsForDuplication.add(element);
             }
         }
 
-        for (DiagramElement diagramElement : elementsForDuplication) {
-            diagramElement.setName(diagramElement.getName() + (int) (Math.random() * 1000000));
-            ApplicationFramework.treeModel.getObject().insertNodeInto(diagramElement, diagramView.diagram);
-        }
+        AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, elementsForDuplication);
+        diagramView.commandManager.addCommand(addComponentCommand);
 
-        diagramView.selected = diagramView.painters.stream().filter(o -> {
-            AbstractElementPainter absp = (AbstractElementPainter) o;
-            return elementsForDuplication.contains(absp.diagramElement);
-        }).collect(Collectors.toList());
+        diagramView.selected.clear();
+        diagramView.selected.addAll(
+                elementsForDuplication.stream().
+                map(Mappers::getPainter).
+                collect(Collectors.toList()));
 
-        ProjectView.stateManager.setState(StateManager.States.MoveState);
+        ProjectView.stateManager.setState(StateManager.States.MoveState);//TODO REQUIRES ADDITIONAL MOVE SO ADDCOMMAND ISN'T ENOUGH
     }
 
     @Override

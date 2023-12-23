@@ -1,17 +1,26 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
+@JsonSerialize
 public class Atribut extends ClassContent {
+    @JsonProperty("Name")
     private String name;
+    @JsonProperty("Type")
     private String type;
+    @JsonProperty("Modifier")
     private AccessModifiers modifier;
+    @JsonProperty("Static")
     private boolean isStatic;
 
+    @JsonCreator
     public Atribut(String name, String type, AccessModifiers modifier, boolean isStatic) {
         this.name = name;
         this.type = type;

@@ -1,10 +1,13 @@
 package ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public abstract class AbstractPublisher<T, V extends Subscriber<T>> implements Publisher<T, V> {
 
+    @JsonIgnore
     protected List<V> subscriberList = new ArrayList<>();
 
     public List<V> getSubscriberList() {

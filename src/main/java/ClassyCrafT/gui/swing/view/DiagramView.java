@@ -1,5 +1,6 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.PatternsAndImplementations.CommandPattern.CommandManager;
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
@@ -23,10 +24,11 @@ import java.util.stream.Collectors;
 public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeEvent> {
 
     public List<ElementPainter> painters;
-    public List<ElementPainter> selected;
+    public final List<ElementPainter> selected;
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
+    public CommandManager commandManager = new CommandManager();
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);
@@ -101,9 +103,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         return ps;
     }
 
-    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {//CAN BE ADJUSTED SO IT DOESN'T DETECT LINES FOR INSTANCE CONNECTIONS, FOR NOW IT DETECTS THEM BUT SINCE NOT USING AREA CLASS PRECISE INTERSECTION IS NOT POSSIBLE
+    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
         for (ElementPainter p : painters) {
-            if (((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
+            if (!(p instanceof ConnectionPainter) && ((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
+                elementPainter.approxSize();
                 if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
                     return Optional.of(p);
             }
@@ -115,8 +118,6 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         for (ElementPainter p : painters) {
             if (p.elementAt(point) != null)
                 return Optional.of(p);
-
-
         }
         return Optional.empty();
     }

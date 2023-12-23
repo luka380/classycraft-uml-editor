@@ -1,6 +1,9 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,17 +14,27 @@ import java.util.List;
 @Setter
 public class Metod extends ClassContent {
 
+    @JsonIgnore
     public static final int NO = -1;
+    @JsonIgnore
     public static final int ABSTRACT = 0;
+    @JsonIgnore
     public static final int DEFAULT = 1;
+    @JsonIgnore
     public static final int STATIC = 2;
 
+    @JsonProperty
     private List<Atribut> listOfAttributes;
+    @JsonProperty
     private AccessModifiers modifier;
+    @JsonProperty
     private String returnType;
+    @JsonProperty
     private String methodName;
+    @JsonProperty
     private int otherModifier;
 
+    @JsonCreator
     public Metod(List<Atribut> listOfAttributes, AccessModifiers modifier, String returnType, String methodName, int otherModifier) {
         this.listOfAttributes = listOfAttributes;
         this.modifier = modifier;
