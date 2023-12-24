@@ -12,6 +12,7 @@ public class PaintSerializer extends StdSerializer<Color> {
     public PaintSerializer() {
         this(null);
     }
+
     protected PaintSerializer(Class<Color> t) {
         super(t);
     }

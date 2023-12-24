@@ -2,11 +2,9 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.CommandPattern.EditComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.*;
-import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.StateViews.ClassMenu;

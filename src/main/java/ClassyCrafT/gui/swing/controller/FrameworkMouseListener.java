@@ -54,7 +54,7 @@ public class FrameworkMouseListener implements MouseListener, MouseMotionListene
         ProjectView.stateManager.getCurrentState().mouseWheelChanged(e, diagramView);
     }
 
-    private MouseEvent transform(MouseEvent e){
+    private MouseEvent transform(MouseEvent e) {
         Point y = diagramView.transform(e.getPoint());
         return new MouseEvent((Component) e.getSource(), e.getID(), e.getWhen(), e.getModifiersEx(), y.x, y.y, e.getClickCount(), e.isPopupTrigger());
     }

@@ -23,11 +23,11 @@ public class AddComponentCommand extends AbstractCommand {
 
     @Override
     public void doCommand() {
-        element.forEach(e->ApplicationFramework.treeModel.getObject().insertNodeInto(e, diagramView.diagram));
+        element.forEach(e -> ApplicationFramework.treeModel.getObject().insertNodeInto(e, diagramView.diagram));
     }
 
     @Override
     public void undoCommand() {
-        element.forEach(e->ApplicationFramework.treeModel.getObject().removeNodeFromParent(e));
+        element.forEach(e -> ApplicationFramework.treeModel.getObject().removeNodeFromParent(e));
     }
 }
