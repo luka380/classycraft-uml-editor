@@ -36,6 +36,6 @@ public class ZoomState implements State {
         if (newP.x > 25 && newP.y > 25 && newP.x < 200 && newP.y < 200) {
             diagramView.scale.setLocation(newP);
             diagramView.repaint();
-        } else Utils.publishActionImpossible();
+        } else Utils.publishActionImpossible("Zoomed too far or too close");
     }
 }
