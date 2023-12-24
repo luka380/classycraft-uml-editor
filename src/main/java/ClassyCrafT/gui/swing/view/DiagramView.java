@@ -5,6 +5,7 @@ import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
 import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
@@ -25,6 +26,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
     public List<ElementPainter> painters;
     public final List<ElementPainter> selected;
+    public final CObModel<ElementPainter> temporaryPainter;
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
@@ -38,6 +40,8 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         panel = new Framework();
 
         selected = new ArrayList<>();
+        temporaryPainter = new CObModel<>(null);
+        temporaryPainter.addSubscriber(message -> reval());
 
         referesh();
 
@@ -187,6 +191,11 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 e.paint(g2d);
                 g2d.setColor(Color.BLACK);
                 g2d.setStroke(new BasicStroke(2));
+            }
+
+            if(temporaryPainter.getObject()!=null) {
+                temporaryPainter.getObject().paint(g2d);
+                temporaryPainter.setObject(null);
             }
         }
     }

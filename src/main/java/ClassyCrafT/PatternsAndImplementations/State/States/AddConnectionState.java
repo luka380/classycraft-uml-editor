@@ -1,6 +1,7 @@
 package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.AbstractFactory.ComponentFactory;
+import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
@@ -18,9 +19,6 @@ import java.awt.event.MouseWheelEvent;
 public class AddConnectionState implements State {
 
     Connection connection;
-    ElementPainter tempPainter;
-    boolean wasDragged = false;
-
     @Override
     public void stateChanged(DiagramView diagramView) {
 
@@ -28,8 +26,6 @@ public class AddConnectionState implements State {
 
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
-        wasDragged = false;
-
         connection = new Connection("", ConnectionType.NOTKNOWN);
 
         connection.setStroke(2);
@@ -39,13 +35,8 @@ public class AddConnectionState implements State {
 
     @Override
     public void mouseReleased(MouseEvent e, DiagramView diagramView) {
-        if (tempPainter != null) {
-            diagramView.painters.remove(tempPainter);
-        }
-        if (!wasDragged)
+        if(connection.from != null)
             return;
-
-        diagramView.panel.repaint();
 
         diagramView.elementAt(e.getPoint()).ifPresent(a -> connection.to = (InterClass) ((AbstractElementPainter) a).diagramElement);
 
@@ -57,7 +48,8 @@ public class AddConnectionState implements State {
             con.setName(connection1.getName());
             con.type = connection1.type;
 
-            ApplicationFramework.treeModel.getObject().insertNodeInto(con, diagramView.diagram);
+            AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, con);
+            diagramView.commandManager.addCommand(addComponentCommand);
         }
     }
 
@@ -66,16 +58,8 @@ public class AddConnectionState implements State {
         if (connection.from == null)
             return;
 
-        wasDragged = true;
-
-        if (tempPainter != null)
-            diagramView.painters.remove(tempPainter);
-
         Point point = new Point(connection.from.getPosition().x + connection.from.getSize().width / 2, connection.from.getPosition().y + connection.from.getSize().height / 2);
-        tempPainter = new TemporaryPainter(g -> g.drawLine(point.x, point.y, e.getX(), e.getY()));
-
-        diagramView.painters.add(tempPainter);
-        diagramView.repaint();
+        diagramView.temporaryPainter.setObject(new TemporaryPainter(g -> g.drawLine(point.x, point.y, e.getX(), e.getY())));
     }
 
     @Override

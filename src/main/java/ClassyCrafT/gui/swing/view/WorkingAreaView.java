@@ -25,6 +25,7 @@ public class WorkingAreaView extends JSplitPane {
     protected CTreeImp cTreeImp = new CTreeImp();
     protected CTreeView treeView = cTreeImp.generateTree(new ProjectExplorer("Project explorer"));
     protected JScrollPane treeScroll = new JScrollPane(treeView);
+    @Getter
     protected ProjectView projectView;
 
     public WorkingAreaView(WorkingAreaController controller, CObModel<CNodeModel> treeModel, CObModel<CTreeNodeComposite> selectedPP) {

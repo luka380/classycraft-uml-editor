@@ -4,20 +4,44 @@ import ClassyCrafT.gui.swing.controller.buttonsMainToolBox.*;
 
 public class ActionManager {
 
-    public static AbstractCAction getAction(ActionType type) {
+    private AboutAction aboutAction;
+    private ExitAction exitAction;
+    private AddComponentAction addComponentAction;
+    private RemoveComponentAction removeComponentAction;
+    private EditAction editAction;
+    private EditCreatorAction editCreatorAction;
+    private UndoAction undoAction;
+    private RedoAction redoAction;
+
+    public ActionManager() {
+        this.aboutAction = new AboutAction();
+        this.exitAction = new ExitAction();
+        this.addComponentAction = new AddComponentAction();
+        this.removeComponentAction = new RemoveComponentAction();
+        this.editAction = new EditAction();
+        this.editCreatorAction = new EditCreatorAction();
+        this.undoAction = new UndoAction();
+        this.redoAction = new RedoAction();
+    }
+
+    public AbstractCAction getAction(ActionType type) {
         switch (type) {
             case AboutAction:
-                return new AboutAction();
+                return aboutAction;
             case ExitAction:
-                return new ExitAction();
+                return exitAction;
             case AddComponentAction:
-                return new AddComponentAction();
+                return addComponentAction;
             case RemoveComponentAction:
-                return new RemoveComponentAction();
+                return removeComponentAction;
             case EditAction:
-                return new EditAction();
+                return editAction;
             case EditCreatorAction:
-                return new EditCreatorAction();
+                return editCreatorAction;
+            case UndoAction:
+                return undoAction;
+            case RedoAction:
+                return redoAction;
             default:
                 return null;
         }
@@ -29,6 +53,8 @@ public class ActionManager {
         AddComponentAction,
         RemoveComponentAction,
         EditAction,
-        EditCreatorAction
+        EditCreatorAction,
+        UndoAction,
+        RedoAction
     }
 }

@@ -1,5 +1,6 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.AppCore;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.ActionManager;
 import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
@@ -15,12 +16,12 @@ public class MyMenyBar extends JMenuBar {
     public MyMenyBar() {
         JMenu fileMenu = new JMenu("File");
         fileMenu.setMnemonic(KeyEvent.VK_F);
-        fileMenu.add(ActionManager.getAction(ActionManager.ActionType.ExitAction));
+        fileMenu.add(AppCore.actionManager.getAction(ActionManager.ActionType.ExitAction));
         add(fileMenu);
 
         JMenu info = new JMenu("Info");
         info.setMnemonic(KeyEvent.VK_F);
-        info.add(ActionManager.getAction(ActionManager.ActionType.AboutAction));
+        info.add(AppCore.actionManager.getAction(ActionManager.ActionType.AboutAction));
         info.add(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {

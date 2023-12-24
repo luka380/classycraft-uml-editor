@@ -9,6 +9,7 @@ import ClassyCrafT.gui.swing.model.CTreeModelEvent;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
 import ClassyCrafT.gui.swing.model.GenericModels.CObModel;
 import ClassyCrafT.gui.swing.model.Project_Explorer.*;
+import lombok.Getter;
 
 import javax.swing.*;
 import java.awt.*;
@@ -21,6 +22,7 @@ public class ProjectView extends JPanel {
     private final ProjectController controller;
     protected JLabel projectName;
     protected JLabel creatorName;
+    @Getter
     protected JTabbedPane tabbedPane;
     protected CustomToolBox customToolBox;
     protected Point zoomScale;

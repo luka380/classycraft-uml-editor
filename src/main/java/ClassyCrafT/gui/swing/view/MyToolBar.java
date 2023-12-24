@@ -1,5 +1,6 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.AppCore;
 import ClassyCrafT.gui.swing.controller.ActionManager;
 
 import javax.swing.*;
@@ -9,11 +10,14 @@ public class MyToolBar extends JToolBar {
         super(HORIZONTAL);
         setFloatable(false);
 
-        add(ActionManager.getAction(ActionManager.ActionType.ExitAction));
-        add(ActionManager.getAction(ActionManager.ActionType.AboutAction));
-        add(ActionManager.getAction(ActionManager.ActionType.AddComponentAction));
-        add(ActionManager.getAction(ActionManager.ActionType.RemoveComponentAction));
-        add(ActionManager.getAction(ActionManager.ActionType.EditAction));
-        add(ActionManager.getAction(ActionManager.ActionType.EditCreatorAction));
+        ActionManager actionManager = AppCore.actionManager;
+        add(actionManager.getAction(ActionManager.ActionType.ExitAction));
+        add(actionManager.getAction(ActionManager.ActionType.AboutAction));
+        add(actionManager.getAction(ActionManager.ActionType.AddComponentAction));
+        add(actionManager.getAction(ActionManager.ActionType.RemoveComponentAction));
+        add(actionManager.getAction(ActionManager.ActionType.EditAction));
+        add(actionManager.getAction(ActionManager.ActionType.EditCreatorAction));
+        add(actionManager.getAction(ActionManager.ActionType.UndoAction));
+        add(actionManager.getAction(ActionManager.ActionType.RedoAction));
     }
 }
