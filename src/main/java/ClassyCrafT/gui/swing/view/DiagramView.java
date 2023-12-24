@@ -41,7 +41,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
         selected = new ArrayList<>();
         temporaryPainter = new CObModel<>(null);
-        temporaryPainter.addSubscriber(message -> reval());
+        temporaryPainter.addSubscriber(message -> {
+            if(message!=null)
+                reval();
+        });
 
         referesh();
 
@@ -170,9 +173,6 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
             g.translate(pe.x, pe.y);
             ((Graphics2D) g).scale((double) scale.x / 100, (double) scale.y / 100);
             g.translate(-pe.x, -pe.y);
-
-            Rectangle2D rec = new Rectangle2D.Double(0, 0, this.getWidth(), this.getHeight());
-            g2d.draw(rec);
 
             g2d.setColor(Color.BLACK);
             g2d.setStroke(new BasicStroke(2));

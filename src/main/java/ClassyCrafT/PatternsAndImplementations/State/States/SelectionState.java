@@ -14,9 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SelectionState implements State {
-    List<ElementPainter> selectedElements = new ArrayList<>();
-    Point start;
-    ElementPainter tempp;
+    private List<ElementPainter> selectedElements = new ArrayList<>();
+    private Point start;
 
     @Override
     public void stateChanged(DiagramView diagramView) {
@@ -31,8 +30,6 @@ public class SelectionState implements State {
 
     @Override
     public void mouseReleased(MouseEvent e, DiagramView diagramView) {
-        diagramView.painters.remove(tempp);
-
         Rectangle2D rectangle2D = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
         diagramView.elementListAt(rectangle2D).forEach(a -> {
             ((AbstractElementPainter) a).diagramElement.setPaint(new Color(78, 176, 219));
@@ -55,13 +52,7 @@ public class SelectionState implements State {
     @Override
     public void mouseDragged(MouseEvent e, DiagramView diagramView) {
         Rectangle2D area = new Rectangle2D.Double(Double.min(e.getX(), start.getX()), Double.min(e.getY(), start.getY()), Math.abs(e.getX() - start.getX()), Math.abs(e.getY() - start.getY()));
-
-        if (tempp != null)
-            diagramView.painters.remove(tempp);
-
-        tempp = new TemporaryPainter(area);
-        diagramView.painters.add(tempp);
-        diagramView.repaint();
+        diagramView.temporaryPainter.setObject(new TemporaryPainter(area));
     }
 
     @Override
