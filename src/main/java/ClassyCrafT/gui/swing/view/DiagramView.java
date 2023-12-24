@@ -30,6 +30,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
+    private AffineTransform af = new AffineTransform();
     public CommandManager commandManager = new CommandManager();
 
     public DiagramView(CDiagram diagram) {
@@ -46,11 +47,12 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 reval();
         });
 
-        referesh();
-
         JScrollPane scrollPane = new JScrollPane(panel);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+
+        evalScale();
+        referesh();
 
         this.add(scrollPane);
     }
@@ -93,6 +95,70 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         panel.repaint();
     }
 
+    public void evalScale(){
+        JViewport vp = (JViewport) panel.getParent();
+        Point pe = vp.getViewPosition();
+        pe.x = (int) (pe.x + vp.getSize().getWidth() / 2);
+        pe.y = (int) (pe.y + vp.getSize().getHeight() / 2);
+
+        af = new AffineTransform();
+        af.translate(pe.x, pe.y);
+        af.scale((double) scale.x / 100, (double) scale.y / 100);
+        af.translate(-pe.x, -pe.y);
+    }
+    public Point transform(Point point) {
+        try {
+            Point2D p = af.inverseTransform(point, null);
+            return new Point((int) p.getX(), (int) p.getY());
+        } catch (Exception t) {
+            return point;
+        }
+    }
+
+    private class Framework extends JPanel {
+        public Framework() {
+            super();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2d = (Graphics2D) g;
+
+            RenderingHints rh = new RenderingHints(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            rh.add(new RenderingHints(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY));
+            rh.add(new RenderingHints(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON));
+            g2d.setRenderingHints(rh);
+
+            evalScale();
+            g2d.transform(af);
+
+            g2d.setColor(Color.BLACK);
+            g2d.setStroke(new BasicStroke(2));
+
+            painters.sort((a, b) -> {
+                if (a instanceof InterClassPainter && b instanceof InterClassPainter || a instanceof ConnectionPainter && b instanceof ConnectionPainter)
+                    return 0;
+                else if (a instanceof InterClassPainter)
+                    return -1;
+                else if (a instanceof ConnectionPainter)
+                    return 1;
+                return 0;
+            });
+
+            for (ElementPainter e : painters) {
+                e.paint(g2d);
+                g2d.setColor(Color.BLACK);
+                g2d.setStroke(new BasicStroke(2));
+            }
+
+            if(temporaryPainter.getObject()!=null) {
+                temporaryPainter.getObject().paint(g2d);
+                temporaryPainter.setObject(null);
+            }
+        }
+    }
+
     public Optional<ElementPainter> elementAt(Shape s) {
         for (ElementPainter p : painters) {
             if (p.elementAt(s) != null)
@@ -127,76 +193,5 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 return Optional.of(p);
         }
         return Optional.empty();
-    }
-
-    public Point transform(Point point) {
-        JViewport vp = (JViewport) panel.getParent();
-        Point pe = vp.getViewPosition();
-        pe.x = (int) (pe.x + vp.getSize().getWidth() / 2);
-        pe.y = (int) (pe.y + vp.getSize().getHeight() / 2);
-
-        Point2D p2d = new Point();
-
-        try {
-            AffineTransform af = new AffineTransform();
-            af.translate(pe.x, pe.y);
-            af.scale((double) scale.x / 100, (double) scale.y / 100);
-            af.translate(-pe.x, -pe.y);
-            p2d = af.inverseTransform(point, null);
-        } catch (Exception t) {
-            return point;
-        }
-
-        return new Point((int) p2d.getX(), (int) p2d.getY());
-    }
-
-    private class Framework extends JPanel {
-        public Framework() {
-            super();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2d = (Graphics2D) g;
-
-            RenderingHints rh = new RenderingHints(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            rh.add(new RenderingHints(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY));
-            rh.add(new RenderingHints(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON));
-            g2d.setRenderingHints(rh);
-
-            JViewport vp = ((JScrollPane) panel.getParent().getParent()).getViewport();
-            Point pe = vp.getViewPosition();
-            pe.x = (int) (pe.x + vp.getSize().getWidth() / 2);
-            pe.y = (int) (pe.y + vp.getSize().getHeight() / 2);
-
-            g.translate(pe.x, pe.y);
-            ((Graphics2D) g).scale((double) scale.x / 100, (double) scale.y / 100);
-            g.translate(-pe.x, -pe.y);
-
-            g2d.setColor(Color.BLACK);
-            g2d.setStroke(new BasicStroke(2));
-
-            painters.sort((a, b) -> {
-                if (a instanceof InterClassPainter && b instanceof InterClassPainter || a instanceof ConnectionPainter && b instanceof ConnectionPainter)
-                    return 0;
-                else if (a instanceof InterClassPainter)
-                    return -1;
-                else if (a instanceof ConnectionPainter)
-                    return 1;
-                return 0;
-            });
-
-            for (ElementPainter e : painters) {
-                e.paint(g2d);
-                g2d.setColor(Color.BLACK);
-                g2d.setStroke(new BasicStroke(2));
-            }
-
-            if(temporaryPainter.getObject()!=null) {
-                temporaryPainter.getObject().paint(g2d);
-                temporaryPainter.setObject(null);
-            }
-        }
     }
 }
