@@ -4,7 +4,7 @@ import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
-public class EditComponentCommand extends AbstractCommand{
+public class EditComponentCommand extends AbstractCommand {
 
     private final InterClass oldComponent;
     private final InterClass newComponent;

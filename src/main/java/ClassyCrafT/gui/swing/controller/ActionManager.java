@@ -4,14 +4,17 @@ import ClassyCrafT.gui.swing.controller.buttonsMainToolBox.*;
 
 public class ActionManager {
 
-    private AboutAction aboutAction;
-    private ExitAction exitAction;
-    private AddComponentAction addComponentAction;
-    private RemoveComponentAction removeComponentAction;
-    private EditAction editAction;
-    private EditCreatorAction editCreatorAction;
-    private UndoAction undoAction;
-    private RedoAction redoAction;
+    private final AboutAction aboutAction;
+    private final ExitAction exitAction;
+    private final AddComponentAction addComponentAction;
+    private final RemoveComponentAction removeComponentAction;
+    private final EditAction editAction;
+    private final EditCreatorAction editCreatorAction;
+    private final UndoAction undoAction;
+    private final RedoAction redoAction;
+    private final SaveAction saveAction;
+    private final SaveAsAction saveAsAction;
+    private final OpenAction openAction;
 
     public ActionManager() {
         this.aboutAction = new AboutAction();
@@ -22,6 +25,9 @@ public class ActionManager {
         this.editCreatorAction = new EditCreatorAction();
         this.undoAction = new UndoAction();
         this.redoAction = new RedoAction();
+        this.saveAction = new SaveAction();
+        this.saveAsAction = new SaveAsAction();
+        this.openAction = new OpenAction();
     }
 
     public AbstractCAction getAction(ActionType type) {
@@ -42,6 +48,12 @@ public class ActionManager {
                 return undoAction;
             case RedoAction:
                 return redoAction;
+            case SaveAction:
+                return saveAction;
+            case SaveAsAction:
+                return saveAsAction;
+            case OpenAction:
+                return openAction;
             default:
                 return null;
         }
@@ -55,6 +67,9 @@ public class ActionManager {
         EditAction,
         EditCreatorAction,
         UndoAction,
-        RedoAction
+        RedoAction,
+        SaveAction,
+        SaveAsAction,
+        OpenAction
     }
 }

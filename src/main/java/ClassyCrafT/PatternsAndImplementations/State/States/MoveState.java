@@ -5,7 +5,6 @@ import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.model.GenericModels.Pair;
-import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterClassPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;

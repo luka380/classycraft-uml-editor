@@ -34,7 +34,7 @@ public class MoveComponentCommand extends AbstractCommand {
     public MoveComponentCommand(DiagramView diagramView, List<Pair<Point, InterClassPainter>> startsAndComponents, Dimension distanceToMove) {
         super(diagramView);
         this.oldLocation = startsAndComponents.stream().map(Pair::getLeft).collect(Collectors.toList());
-        this.components = startsAndComponents.stream().map(r->(InterClass)Mappers.getElement(r.getRight())).collect(Collectors.toList());
+        this.components = startsAndComponents.stream().map(r -> (InterClass) Mappers.getElement(r.getRight())).collect(Collectors.toList());
         this.distance = distanceToMove;
     }
 

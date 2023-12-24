@@ -4,7 +4,6 @@ import ClassyCrafT.PatternsAndImplementations.AbstractFactory.ComponentFactory;
 import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
@@ -16,9 +15,6 @@ import ClassyCrafT.gui.swing.view.StateViews.InterClassChooser;
 import javax.swing.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class AddClassState implements State {
     @Override

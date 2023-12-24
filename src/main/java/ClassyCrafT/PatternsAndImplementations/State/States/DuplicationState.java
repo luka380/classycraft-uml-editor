@@ -3,20 +3,14 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
 import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
 import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
-import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.ClassPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.EnumPainter;
-import ClassyCrafT.gui.swing.view.DiagramPainters.ClassPainters.InterfacePainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.ProjectView;
-import ClassyCrafT.gui.swing.view.StateViews.ClassMenu;
 
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
@@ -51,7 +45,7 @@ public class DuplicationState implements State {
             else if (elem instanceof Enum)
                 element = new Enum((Enum) elem);
 
-            if(element != null) {
+            if (element != null) {
                 element.setName(element.getName() + (int) (Math.random() * 1000000));
                 elementsForDuplication.add(element);
             }
@@ -63,8 +57,8 @@ public class DuplicationState implements State {
         diagramView.selected.clear();
         diagramView.selected.addAll(
                 elementsForDuplication.stream().
-                map(Mappers::getPainter).
-                collect(Collectors.toList()));
+                        map(Mappers::getPainter).
+                        collect(Collectors.toList()));
 
         ProjectView.stateManager.internalChange(StateManager.States.MoveState, diagramView);
     }

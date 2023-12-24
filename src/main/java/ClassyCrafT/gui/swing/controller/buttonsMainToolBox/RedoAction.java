@@ -1,11 +1,8 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
-import ClassyCrafT.AppCore;
-import ClassyCrafT.PatternsAndImplementations.CommandPattern.CommandManager;
 import ClassyCrafT.PatternsAndImplementations.Logger.Message;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
-import ClassyCrafT.gui.swing.controller.ActionManager;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
@@ -25,8 +22,8 @@ public class RedoAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        DiagramView dw = ((DiagramView)ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent());
-        if(dw == null)
+        DiagramView dw = ((DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent());
+        if (dw == null)
             return;
 
         dw.commandManager.doCommand();

@@ -22,7 +22,7 @@ public class TemporaryPainter implements ElementPainter {
 
     @Override
     public void paint(Graphics2D g) {
-        if(consumer == null) {
+        if (consumer == null) {
             g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
             float[] dashPattern = {5f};
             g.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, dashPattern, 0f));
@@ -30,8 +30,7 @@ public class TemporaryPainter implements ElementPainter {
             g.fill(area);
             g.setColor(Color.BLACK);
             g.draw(area);
-        }
-        else
+        } else
             consumer.accept(g);
     }
 

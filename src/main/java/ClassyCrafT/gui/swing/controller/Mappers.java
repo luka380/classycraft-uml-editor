@@ -27,6 +27,6 @@ public class Mappers {
     }
 
     public static DiagramElement getElement(ElementPainter element) {
-        return ((AbstractElementPainter)element).diagramElement;
+        return ((AbstractElementPainter) element).diagramElement;
     }
 }

@@ -16,7 +16,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,14 +23,14 @@ import java.util.stream.Collectors;
 
 public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeEvent> {
 
-    public List<ElementPainter> painters;
     public final List<ElementPainter> selected;
     public final CObModel<ElementPainter> temporaryPainter;
+    public List<ElementPainter> painters;
     public JPanel panel;
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
-    private AffineTransform af = new AffineTransform();
     public CommandManager commandManager = new CommandManager();
+    private AffineTransform af = new AffineTransform();
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);
@@ -43,7 +42,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         selected = new ArrayList<>();
         temporaryPainter = new CObModel<>(null);
         temporaryPainter.addSubscriber(message -> {
-            if(message!=null)
+            if (message != null)
                 reval();
         });
 
@@ -95,7 +94,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         panel.repaint();
     }
 
-    public void evalScale(){
+    public void evalScale() {
         JViewport vp = (JViewport) panel.getParent();
         Point pe = vp.getViewPosition();
         pe.x = (int) (pe.x + vp.getSize().getWidth() / 2);
@@ -106,6 +105,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         af.scale((double) scale.x / 100, (double) scale.y / 100);
         af.translate(-pe.x, -pe.y);
     }
+
     public Point transform(Point point) {
         try {
             Point2D p = af.inverseTransform(point, null);
@@ -113,6 +113,42 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
         } catch (Exception t) {
             return point;
         }
+    }
+
+    public Optional<ElementPainter> elementAt(Shape s) {
+        for (ElementPainter p : painters) {
+            if (p.elementAt(s) != null)
+                return Optional.of(p);
+        }
+        return Optional.empty();
+    }
+
+    public List<ElementPainter> elementListAt(Shape s) {
+        List<ElementPainter> ps = new ArrayList<>();
+        for (ElementPainter p : painters) {
+            if (p.elementAt(s) != null)
+                ps.add(p);
+        }
+        return ps;
+    }
+
+    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
+        for (ElementPainter p : painters) {
+            if (!(p instanceof ConnectionPainter) && ((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
+                elementPainter.approxSize();
+                if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
+                    return Optional.of(p);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<ElementPainter> elementAt(Point point) {
+        for (ElementPainter p : painters) {
+            if (p.elementAt(point) != null)
+                return Optional.of(p);
+        }
+        return Optional.empty();
     }
 
     private class Framework extends JPanel {
@@ -152,46 +188,10 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
                 g2d.setStroke(new BasicStroke(2));
             }
 
-            if(temporaryPainter.getObject()!=null) {
+            if (temporaryPainter.getObject() != null) {
                 temporaryPainter.getObject().paint(g2d);
                 temporaryPainter.setObject(null);
             }
         }
-    }
-
-    public Optional<ElementPainter> elementAt(Shape s) {
-        for (ElementPainter p : painters) {
-            if (p.elementAt(s) != null)
-                return Optional.of(p);
-        }
-        return Optional.empty();
-    }
-
-    public List<ElementPainter> elementListAt(Shape s) {
-        List<ElementPainter> ps = new ArrayList<>();
-        for (ElementPainter p : painters) {
-            if (p.elementAt(s) != null)
-                ps.add(p);
-        }
-        return ps;
-    }
-
-    public Optional<ElementPainter> elementAt(ElementPainter elementPainter) {
-        for (ElementPainter p : painters) {
-            if (!(p instanceof ConnectionPainter) && ((AbstractElementPainter) p).diagramElement != ((AbstractElementPainter) elementPainter).diagramElement) {
-                elementPainter.approxSize();
-                if (p.elementAt(((AbstractElementPainter) elementPainter).shape) != null)
-                    return Optional.of(p);
-            }
-        }
-        return Optional.empty();
-    }
-
-    public Optional<ElementPainter> elementAt(Point point) {
-        for (ElementPainter p : painters) {
-            if (p.elementAt(point) != null)
-                return Optional.of(p);
-        }
-        return Optional.empty();
     }
 }
