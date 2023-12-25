@@ -5,6 +5,8 @@ import ClassyCrafT.gui.swing.controller.Serializers.PaintSerializer;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,6 +15,15 @@ import java.awt.*;
 
 @Setter
 @Getter
+@JsonSerialize
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Klasa.class, name = "Klasa"),
+        @JsonSubTypes.Type(value = Enum.class, name = "Enum"),
+        @JsonSubTypes.Type(value = Connection.class, name = "Connection"),
+        @JsonSubTypes.Type(value = InterClass.class, name = "InterClass"),
+        @JsonSubTypes.Type(value = Interfejs.class, name = "Interfejs")
+})
 public abstract class DiagramElement extends CTreeNode implements CNodeI {
     @JsonProperty()
     @JsonSerialize(using = PaintSerializer.class)
@@ -29,6 +40,10 @@ public abstract class DiagramElement extends CTreeNode implements CNodeI {
     }
 
     @JsonCreator
+    public DiagramElement(@JsonProperty("name") String name, @JsonProperty("paint") Color paint, @JsonProperty("stroke") int stroke, @JsonProperty String description) {
+        this(name, paint, stroke, description, null);
+    }
+
     public DiagramElement(String name, Color paint, int stroke, String description, CTreeNode parent) {
         super(name);
         this.parent = parent;

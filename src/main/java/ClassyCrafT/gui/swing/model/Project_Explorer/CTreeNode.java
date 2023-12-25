@@ -3,16 +3,27 @@ package ClassyCrafT.gui.swing.model.Project_Explorer;
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.AbstractPublisher;
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
 import ClassyCrafT.gui.swing.model.CTreeNodeEvent;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+@JsonSerialize
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = CTreeNodeComposite.class, name = "CTreeNodeComposite"),
+        @JsonSubTypes.Type(value = CTreeNodeComposite.class, name = "CDiagram"),
+        @JsonSubTypes.Type(value = CTreeNodeComposite.class, name = "CPackage"),
+        @JsonSubTypes.Type(value = CTreeNodeComposite.class, name = "CProject"),
+        @JsonSubTypes.Type(value = CTreeNodeComposite.class, name = "DiagramElement"),
+})
 public abstract class CTreeNode extends AbstractPublisher<CTreeNodeEvent, Subscriber<CTreeNodeEvent>> {
     @JsonProperty
     protected String name;
     @JsonIgnore
     protected CTreeNode parent;
 
-    public CTreeNode(String name) {
+    @JsonCreator
+    public CTreeNode(@JsonProperty("name") String name) {
+        super();
         this.name = name;
     }
 

@@ -4,12 +4,14 @@ import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CProject;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
-import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -18,31 +20,27 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 public class Serializer {
+    private final JFileChooser folderChooser;
     private final JFileChooser fileChooser;
     public File defaultSaveFolder;
 
     public Serializer() {
-        this.fileChooser = new JFileChooser();
-        fileChooser.setMultiSelectionEnabled(false);
-        fileChooser.setFileFilter(new FileFilter() {
-            @Override
-            public boolean accept(File f) {
-                return f.isFile() && f.getName().endsWith(".classyp");
-            }
-
-            @Override
-            public String getDescription() {
-                return ".classyp";
-            }
-        });
+        this.folderChooser = new JFileChooser();
+        folderChooser.setMultiSelectionEnabled(false);
+        folderChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
         while (defaultSaveFolder == null) {
-            fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            folderChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
-            if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
-                defaultSaveFolder = fileChooser.getSelectedFile();
+            if (folderChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
+                defaultSaveFolder = folderChooser.getSelectedFile();
             }
         }
+
+        this.fileChooser = new JFileChooser(defaultSaveFolder);
+        fileChooser.setMultiSelectionEnabled(false);
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        fileChooser.setFileFilter(new FileNameExtensionFilter("Project/Diagram", "classyp", "classyn"));
     }
 
     public void saveProject() {
@@ -62,55 +60,72 @@ public class Serializer {
     }
 
     private void saveNode(File file, CTreeNode node) {
-        try (FileWriter fileWriter = new FileWriter(file); PrintWriter printWriter = new PrintWriter(fileWriter)) {
+        File nodeDestination = new File(file, node.getName() + ".classyp");
+        try {
+            nodeDestination.createNewFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        try (FileWriter fileWriter = new FileWriter(nodeDestination); PrintWriter printWriter = new PrintWriter(fileWriter)) {
             ObjectMapper objectMapper = new ObjectMapper();
-            //TODO Make a new txt file that will be written to
-            objectMapper.writeValue(printWriter, node);
+            String json = objectMapper.writeValueAsString(node);
+            System.out.println(json);
+            printWriter.print(json);
         } catch (IOException e) {
             Utils.publishActionImpossible();
         }
     }
 
     public void exportDiagram() {
-        if (fileChooser.showSaveDialog(ApplicationFramework.workingAreaView) != JFileChooser.APPROVE_OPTION)
-            return;
-
-        File file = fileChooser.getSelectedFile();
-
         DiagramView diagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
         if (diagram == null)
             return;
 
         JPanel panel = diagram.panel;
-        //TODO DETERMINE REAL PANEL SIZE (INCLUDING BELOW 0 COORDINATES)
         BufferedImage image = new BufferedImage(panel.getWidth(), panel.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         panel.printAll(g);
 
+        File expFile = new File(defaultSaveFolder, "image.png");
         try {
-            ImageIO.write(image, "png", file);
+            expFile.createNewFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        try {
+            ImageIO.write(image, "png", expFile);
         } catch (IOException e) {
             Utils.publishActionImpossible();
         }
     }
 
     public void saveAsProject() {
-        fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-
-        if (fileChooser.showSaveDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
-            defaultSaveFolder = fileChooser.getSelectedFile();
+        if (folderChooser.showSaveDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
+            defaultSaveFolder = folderChooser.getSelectedFile();
             saveProject(defaultSaveFolder);
         }
     }
 
     public void openProject() {
-        fileChooser.showOpenDialog(ApplicationFramework.workingAreaView);
-        File file = fileChooser.getSelectedFile();
+        if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
+            File file = fileChooser.getSelectedFile();
+            ObjectMapper obm = new ObjectMapper();
+            SimpleModule module = new SimpleModule();
+            module.addDeserializer(Color.class, new PaintDeserializer());
+            obm.registerModule(module);
+            try {
+                CTreeNodeComposite node = obm.readValue(file, CProject.class);
+                ApplicationFramework.treeModel.getObject().insertNodeInto(node, (CTreeNodeComposite) ApplicationFramework.treeModel.getObject().getRoot());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     public void openDiagram() {
-        fileChooser.showOpenDialog(ApplicationFramework.workingAreaView);
-        File file = fileChooser.getSelectedFile();
+        folderChooser.showOpenDialog(ApplicationFramework.workingAreaView);
+        File file = folderChooser.getSelectedFile();
 
     }
 

@@ -4,6 +4,8 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,15 +15,29 @@ import java.util.List;
 
 @Getter
 @Setter
+@JsonSerialize
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 public class Klasa extends InterClass {
     @JsonProperty
     private final List<ClassContent> classContents;
 
     @JsonCreator
+    public Klasa(@JsonProperty("name") String name,
+                 @JsonProperty("paint") Color paint,
+                 @JsonProperty("stroke") int stroke,
+                 @JsonProperty("description") String description,
+                 @JsonProperty("size") Dimension size,
+                 @JsonProperty("position") Point position,
+                 @JsonProperty("visibility") AccessModifiers visibility,
+                 @JsonProperty("classContents") List<ClassContent> classContents) {
+        this(name, paint, stroke, description, null, size, position, visibility, classContents);
+    }
+
     public Klasa(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility, List<ClassContent> classContents) {
         super(name, paint, stroke, description, parent, size, position, visibility);
         this.classContents = classContents;
     }
+
 
     public Klasa(Klasa k) {
         super(k.name, k.getPaint(), k.getStroke(), k.getDescription(), null, new Dimension(k.getSize()), new Point(k.getPosition()), k.getVisibility());

@@ -4,6 +4,8 @@ import ClassyCrafT.gui.swing.controller.CTreeController;
 import ClassyCrafT.gui.swing.controller.Listeners.CTreeModelListener;
 import ClassyCrafT.gui.swing.model.CTreeModelEvent;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CNodeModel;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
 import ClassyCrafT.gui.swing.model.Project_Explorer.ProjectExplorer;
 
 import javax.swing.event.TreeExpansionEvent;
@@ -33,10 +35,8 @@ public class CTreeImp implements CTree {
         nodeModel.addListener(new CTreeModelListener() {
             @Override
             public void nodeAdded(CTreeModelEvent e) {
-                CTreeItem child = new CTreeItem(e.affectedNode);
                 CTreeItem parent = model.findItemEquivalent(e.affectedParent);
-                model.insertNodeInto(child, parent, parent.getChildCount());
-                view.expandPath(new TreePath(parent.getPath()));
+                addChildRecursively(e.affectedNode, parent);
             }
 
             @Override
@@ -81,5 +81,22 @@ public class CTreeImp implements CTree {
         if (p == null)
             return null;
         return (CTreeItem) p.getLastPathComponent();
+    }
+
+    private void addChildRecursively(CTreeNode nodeComposite, CTreeItem parent) {
+        if (nodeComposite == null)
+            return;
+
+        CTreeItem item = new CTreeItem(nodeComposite);
+
+        model.insertNodeInto(item, parent, parent.getChildCount());
+        view.expandPath(new TreePath(parent.getPath()));
+        parent = item;
+
+        if (nodeComposite instanceof CTreeNodeComposite) {
+            for (CTreeNode child : ((CTreeNodeComposite) nodeComposite).getChildren()) {
+                addChildRecursively(child, parent);
+            }
+        }
     }
 }

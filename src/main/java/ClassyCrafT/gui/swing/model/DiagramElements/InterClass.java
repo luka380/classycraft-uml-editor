@@ -6,6 +6,8 @@ import ClassyCrafT.gui.swing.model.DiagramElements.Enums.AccessModifiers;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,6 +15,8 @@ import java.awt.*;
 
 @Getter
 @Setter
+@JsonSerialize
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 public abstract class InterClass extends DiagramElement implements IInterClass {
 
     @JsonProperty
@@ -27,6 +31,16 @@ public abstract class InterClass extends DiagramElement implements IInterClass {
     }
 
     @JsonCreator
+    public InterClass(@JsonProperty("name") String name,
+                      @JsonProperty("paint") Color paint,
+                      @JsonProperty("stroke") int stroke,
+                      @JsonProperty("description") String description,
+                      @JsonProperty("size") Dimension size,
+                      @JsonProperty("position") Point position,
+                      @JsonProperty("visibility") AccessModifiers visibility) {
+        this(name, paint, stroke, description, null, size, position, visibility);
+    }
+
     public InterClass(String name, Color paint, int stroke, String description, CTreeNode parent, Dimension size, Point position, AccessModifiers visibility) {
         super(name, paint, stroke, description, parent);
         this.size = size;

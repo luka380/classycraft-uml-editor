@@ -3,12 +3,21 @@ package ClassyCrafT.gui.swing.model.DiagramElements;
 import ClassyCrafT.PatternsAndImplementations.AbstractFactory.IConnection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import java.awt.*;
 
+@JsonSerialize
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 public class Connection extends DiagramElement implements IConnection {
+    @JsonProperty
     public InterClass from;
+    @JsonProperty
     public InterClass to;
+    @JsonProperty
     public ConnectionType type;
 
     public Connection(String name, ConnectionType type) {
@@ -21,6 +30,17 @@ public class Connection extends DiagramElement implements IConnection {
         this.from = from;
         this.to = to;
         this.type = type;
+    }
+
+    @JsonCreator
+    public Connection(@JsonProperty("name") String name,
+                      @JsonProperty("paint") Color paint,
+                      @JsonProperty("stroke") int stroke,
+                      @JsonProperty("description") String description,
+                      @JsonProperty("from") InterClass from,
+                      @JsonProperty("to") InterClass to,
+                      @JsonProperty("type") ConnectionType type) {
+        this(name, paint, stroke, description, null, from, to, type);
     }
 
     public Connection(Connection connection) {//NOT A DEEP COPY BUT NOT NEEDED EITHER

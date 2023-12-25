@@ -20,7 +20,9 @@ public class PaintSerializer extends StdSerializer<Color> {
     @Override
     public void serialize(Color paint, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException {
         jsonGenerator.writeStartObject();
-        jsonGenerator.writeStringField("paint", String.valueOf(paint.getRGB()));
+        jsonGenerator.writeNumberField("red", paint.getRed());
+        jsonGenerator.writeNumberField("green", paint.getGreen());
+        jsonGenerator.writeNumberField("blue", paint.getBlue());
         jsonGenerator.writeEndObject();
     }
 }
