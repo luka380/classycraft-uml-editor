@@ -2,6 +2,7 @@ package ClassyCrafT.gui.swing.controller.Serializers;
 
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
+import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CProject;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
@@ -107,6 +108,7 @@ public class Serializer {
         }
     }
 
+
     public void openProject() {
         if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
             File file = fileChooser.getSelectedFile();
@@ -124,12 +126,31 @@ public class Serializer {
     }
 
     public void openDiagram() {
-        folderChooser.showOpenDialog(ApplicationFramework.workingAreaView);
-        File file = folderChooser.getSelectedFile();
+        fileChooser.addChoosableFileFilter(new FileNameExtensionFilter(".classyd", "classyd"));
+        fileChooser.setFileFilter(new FileNameExtensionFilter(".classyd", "classyd"));
+
+        CProject projekat = (CProject) ApplicationFramework.selectedPP.getObject();
+        if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION){
+            File file = fileChooser.getSelectedFile();
+            ObjectMapper obm = new ObjectMapper();
+            SimpleModule module = new SimpleModule();
+            module.addDeserializer(Color.class, new PaintDeserializer());
+            obm.registerModule(module);
+            try{
+                CTreeNodeComposite node = obm.readValue(file, CDiagram.class);
+                ApplicationFramework.treeModel.getObject().insertNodeInto(node, projekat);
+            }catch(IOException e){
+                throw new RuntimeException(e);
+            }
+
+        }
 
     }
 
     public void saveDiagram() {
-        saveNode(null, null);
+        DiagramView dijagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
+        CDiagram di = dijagram.diagram;
+
+        saveNode(null, di);
     }
 }
