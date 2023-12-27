@@ -176,6 +176,7 @@ public class Serializer {
             ObjectMapper objectMapper = new ObjectMapper();
             String json = objectMapper.writeValueAsString(node);
             printWriter.print(json);
+            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "File created", new Date()));
         }
         return true;
     }
@@ -192,6 +193,7 @@ public class Serializer {
         SimpleModule module = new SimpleModule();
         module.addDeserializer(Color.class, new ColorDeserializer());
         obm.registerModule(module);
+        Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Node successfully deserialized", new Date()));
         return obm.readValue(file, classtype);
     }
 }
