@@ -51,4 +51,16 @@ public class Interfejs extends InterClass {
     public InterClass Cbuild() {
         return null;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(super.equals(obj)){
+            if(obj instanceof Interfejs)
+            {
+                Interfejs interfejs = (Interfejs) obj;
+                return this.listOfMethods.equals(interfejs.listOfMethods);
+            }
+        }
+        return false;
+    }
 }

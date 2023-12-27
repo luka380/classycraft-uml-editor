@@ -3,6 +3,8 @@ package ClassyCrafT.gui.swing.Tree;
 import ClassyCrafT.gui.swing.controller.CTreeController;
 import ClassyCrafT.gui.swing.controller.Listeners.CTreeModelListener;
 import ClassyCrafT.gui.swing.model.CTreeModelEvent;
+import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
+import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CNodeModel;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
@@ -87,7 +89,17 @@ public class CTreeImp implements CTree {
         if (nodeComposite == null)
             return;
 
-        CTreeItem item = new CTreeItem(nodeComposite);
+        CTreeItem item = new CTreeItem(nodeComposite);//TODO FIX CONNECTION BY ADDING EQUALS AND ASSIGNING IN TREE INTERRCLASS DIAGRAMELEMENTS
+
+        if (nodeComposite instanceof Connection) {
+            Connection connection = (Connection) nodeComposite;
+            InterClass from = (InterClass) nodeModel.search(o -> o.equals(connection.from) ? o : null);
+            InterClass to = (InterClass) nodeModel.search(o -> o.equals(connection.to) ? o : null);
+            if (from != null && to != null) {
+                connection.to = to;
+                connection.from = from;
+            }
+        }
 
         model.insertNodeInto(item, parent, parent.getChildCount());
         view.expandPath(new TreePath(parent.getPath()));

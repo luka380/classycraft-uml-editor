@@ -26,6 +26,9 @@ public class ComponentFactory extends AbstractFactoryComponent {
     public IConnection createConnection(InterClass from, InterClass to) {
         Connection connection = (Connection) factory.getFactory(MainFactory.Type.CONNECTION).create();
 
+        if(from == null || to == null || connection == null)
+            return null;
+
         connection.from = from;
         connection.to = to;
         return connection;
