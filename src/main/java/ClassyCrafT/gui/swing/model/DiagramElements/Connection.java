@@ -19,17 +19,20 @@ public class Connection extends DiagramElement implements IConnection {
     public InterClass to;
     @JsonProperty
     public ConnectionType type;
+    @JsonProperty
+    public Atribut attribute = null;
 
     public Connection(String name, ConnectionType type) {
         super(name);
         this.type = type;
     }
 
-    public Connection(String name, Color paint, int stroke, String description, CTreeNode parent, InterClass from, InterClass to, ConnectionType type) {
+    public Connection(String name, Color paint, int stroke, String description, CTreeNode parent, InterClass from, InterClass to, ConnectionType type, Atribut attribute) {
         super(name, paint, stroke, description, parent);
         this.from = from;
         this.to = to;
         this.type = type;
+        this.attribute = attribute;
     }
 
     @JsonCreator
@@ -39,8 +42,9 @@ public class Connection extends DiagramElement implements IConnection {
                       @JsonProperty("description") String description,
                       @JsonProperty("from") InterClass from,
                       @JsonProperty("to") InterClass to,
-                      @JsonProperty("type") ConnectionType type) {
-        this(name, paint, stroke, description, null, from, to, type);
+                      @JsonProperty("type") ConnectionType type,
+                      @JsonProperty("attribute") Atribut attribute) {
+        this(name, paint, stroke, description, null, from, to, type, attribute);
     }
 
     public Connection(Connection connection) {//NOT A DEEP COPY BUT NOT NEEDED EITHER
@@ -48,6 +52,8 @@ public class Connection extends DiagramElement implements IConnection {
         this.from = connection.from;
         this.to = connection.to;
         this.type = connection.type;
+        if (connection.attribute != null)
+            this.attribute = new Atribut(connection.attribute);
     }
 
     @Override

@@ -1,5 +1,8 @@
 package ClassyCrafT.gui.swing.model.GenericModels;
 
+import lombok.Getter;
+
+@Getter
 public class Pair<L, R> {
 
     protected final L left;
@@ -8,14 +11,6 @@ public class Pair<L, R> {
     public Pair(L left, R right) {
         this.left = left;
         this.right = right;
-    }
-
-    public L getLeft() {
-        return left;
-    }
-
-    public R getRight() {
-        return right;
     }
 
     @Override

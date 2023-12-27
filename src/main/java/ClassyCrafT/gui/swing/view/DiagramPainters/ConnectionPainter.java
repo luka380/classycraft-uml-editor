@@ -2,6 +2,7 @@ package ClassyCrafT.gui.swing.view.DiagramPainters;
 
 import ClassyCrafT.gui.swing.controller.PointHelper;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
+import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 
 import java.awt.*;
@@ -127,6 +128,15 @@ public class ConnectionPainter extends AbstractElementPainter {
 
     @Override
     public void approxSize() {
+    }
 
+    @Override
+    public DiagramElement elementAt(Point point) {
+        Line2D line = (Line2D) this.shape;
+        double distance = line.ptLineDist(point);
+        if (distance < 1) {
+            return this.diagramElement;
+        }
+        return null;
     }
 }

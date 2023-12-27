@@ -1,7 +1,9 @@
 package ClassyCrafT.gui.swing.view;
 
+import ClassyCrafT.AppCore;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
 import ClassyCrafT.PatternsAndImplementations.Subscriber_Publisher.Subscriber;
+import ClassyCrafT.gui.swing.controller.ActionManager;
 import ClassyCrafT.gui.swing.controller.FrameworkMouseListener;
 import ClassyCrafT.gui.swing.controller.Listeners.AbstractCTreeModelListener;
 import ClassyCrafT.gui.swing.controller.ProjectController;
@@ -87,6 +89,14 @@ public class ProjectView extends JPanel {
                     if (tabbedPane.getTitleAt(i).equals(e.old))
                         tabbedPane.setTitleAt(i, e.affectedNode.getName());
                 }
+            }
+        });
+
+        tabbedPane.addChangeListener(e -> {
+            DiagramView dv = (DiagramView) tabbedPane.getSelectedComponent();
+            if (dv != null) {
+                AppCore.actionManager.getAction(ActionManager.ActionType.UndoAction).setEnabled(dv.commandManager.undoBtn);
+                AppCore.actionManager.getAction(ActionManager.ActionType.RedoAction).setEnabled(dv.commandManager.redoBtn);
             }
         });
     }

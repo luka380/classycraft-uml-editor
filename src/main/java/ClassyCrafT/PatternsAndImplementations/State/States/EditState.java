@@ -8,6 +8,7 @@ import ClassyCrafT.gui.swing.model.DiagramElements.*;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.StateViews.ClassMenu;
+import ClassyCrafT.gui.swing.view.StateViews.ConnectionMenu;
 import ClassyCrafT.gui.swing.view.StateViews.EnumMenu;
 import ClassyCrafT.gui.swing.view.StateViews.InterfaceMenu;
 
@@ -32,6 +33,9 @@ public class EditState implements State {
                 node = InterfaceMenu.show((Interfejs) element);
             } else if (element instanceof Enum) {
                 node = EnumMenu.show((Enum) element);
+            } else if (element instanceof Connection) {
+                node = ConnectionMenu.show((Connection) element);
+                //TODO edit connection
             }
 
             node.ifPresent(o -> {
