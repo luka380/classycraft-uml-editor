@@ -48,4 +48,16 @@ public class Enum extends InterClass {
     public InterClass Cbuild() {
         return null;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(super.equals(obj)){
+            if(obj instanceof Enum)
+            {
+                Enum anEnum = (Enum) obj;
+                return this.values.equals(anEnum.values);
+            }
+        }
+        return false;
+    }
 }

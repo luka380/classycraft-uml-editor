@@ -26,7 +26,7 @@ public class DeleteState implements State {
     @Override
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         if (diagramView.selected.isEmpty())
-            diagramView.elementAt(e.getPoint()).ifPresent(o -> diagramView.selected.add(o));
+            diagramView.elementAt(e.getPoint()).ifPresent(diagramView.selected::add);
     }
 
     @Override
@@ -44,9 +44,11 @@ public class DeleteState implements State {
                 filter(c -> elementsForChecking.contains(c.to) || elementsForChecking.contains(c.from)).
                 collect(Collectors.toList()));
 
-        DeleteComponentCommand deleteComponentCommand = new DeleteComponentCommand(diagramView, new ArrayList<>(elementsForRemoval));
-        diagramView.commandManager.addCommand(deleteComponentCommand);
-        diagramView.selected.clear();
+        if(!elementsForRemoval.isEmpty()) {
+            DeleteComponentCommand deleteComponentCommand = new DeleteComponentCommand(diagramView, new ArrayList<>(elementsForRemoval));
+            diagramView.commandManager.addCommand(deleteComponentCommand);
+            diagramView.selected.clear();
+        }
     }
 
     @Override

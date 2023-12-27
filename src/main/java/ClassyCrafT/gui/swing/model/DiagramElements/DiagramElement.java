@@ -51,4 +51,18 @@ public abstract class DiagramElement extends CTreeNode implements CNodeI {
         this.stroke = stroke;
         this.description = description;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(obj instanceof DiagramElement)
+        {
+            DiagramElement diagramElement = (DiagramElement) obj;
+            return this.name.equals(diagramElement.name) &&
+                    this.parent.equals(diagramElement.parent) &&
+                    this.paint.equals(diagramElement.paint) &&
+                    this.stroke == diagramElement.stroke &&
+                    this.description.equals(diagramElement.description);
+        }
+        return false;
+    }
 }

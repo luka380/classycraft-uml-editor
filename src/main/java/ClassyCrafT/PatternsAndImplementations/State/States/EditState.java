@@ -35,7 +35,6 @@ public class EditState implements State {
                 node = EnumMenu.show((Enum) element);
             } else if (element instanceof Connection) {
                 node = ConnectionMenu.show((Connection) element);
-                //TODO edit connection
             }
 
             node.ifPresent(o -> {

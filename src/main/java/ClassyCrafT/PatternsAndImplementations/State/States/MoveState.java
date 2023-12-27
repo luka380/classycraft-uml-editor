@@ -42,6 +42,9 @@ public class MoveState implements State {
     public void mouseReleased(MouseEvent e, DiagramView diagramView) {
         boolean collides = startPoints.stream().map(Pair::getRight).map(q -> diagramView.elementAt(q).isPresent()).reduce(false, (st1, st2) -> st1 || st2);
 
+        if(startPoints.isEmpty())
+            return;
+
         if (collides) {
             Utils.publishActionImpossible("A component must be moved");
             startPoints.forEach(p -> ((InterClass) p.getRight().diagramElement).setPosition(p.getLeft()));

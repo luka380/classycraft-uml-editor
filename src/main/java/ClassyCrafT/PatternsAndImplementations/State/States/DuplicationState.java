@@ -4,10 +4,8 @@ import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
 import ClassyCrafT.gui.swing.controller.Mappers;
-import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
+import ClassyCrafT.gui.swing.model.DiagramElements.*;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
-import ClassyCrafT.gui.swing.model.DiagramElements.Interfejs;
-import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import ClassyCrafT.gui.swing.view.ProjectView;
@@ -38,6 +36,8 @@ public class DuplicationState implements State {
             DiagramElement elem = Mappers.getElement(elementPainter);
             DiagramElement element = null;
 
+            if(elem instanceof Connection)
+                continue;
             if (elem instanceof Klasa)
                 element = new Klasa((Klasa) elem);
             else if (elem instanceof Interfejs)
@@ -51,10 +51,13 @@ public class DuplicationState implements State {
             }
         }
 
+        diagramView.selected.clear();
+        if(elementsForDuplication.isEmpty())
+            return;
+
         AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, elementsForDuplication);
         diagramView.commandManager.addCommand(addComponentCommand);//TODO INCORPORATE MOVE INTO ADD TO BE ONE COMMAND
 
-        diagramView.selected.clear();
         diagramView.selected.addAll(
                 elementsForDuplication.stream().
                         map(Mappers::getPainter).
