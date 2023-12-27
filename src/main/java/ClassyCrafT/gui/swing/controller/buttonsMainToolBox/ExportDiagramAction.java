@@ -10,9 +10,9 @@ import java.awt.event.KeyEvent;
 public class ExportDiagramAction extends AbstractCAction {
     public ExportDiagramAction() {
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F4, ActionEvent.ALT_MASK));
-        putValue(SMALL_ICON, loadIcon("/images/open.png"));
-        putValue(NAME, "Open diagram file");
-        putValue(SHORT_DESCRIPTION, "Open diagram file");
+        putValue(SMALL_ICON, loadIcon("/images/export.png"));
+        putValue(NAME, "Export diagram as PNG");
+        putValue(SHORT_DESCRIPTION, "Export diagram as PNG");
     }
 
     @Override

@@ -7,13 +7,13 @@ import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import java.awt.*;
 import java.io.IOException;
 
-public class PaintSerializer extends StdSerializer<Color> {
+public class ColorSerializer extends StdSerializer<Color> {
 
-    public PaintSerializer() {
+    public ColorSerializer() {
         this(null);
     }
 
-    protected PaintSerializer(Class<Color> t) {
+    protected ColorSerializer(Class<Color> t) {
         super(t);
     }
 

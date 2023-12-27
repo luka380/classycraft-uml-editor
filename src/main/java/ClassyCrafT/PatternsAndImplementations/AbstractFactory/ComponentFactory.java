@@ -3,7 +3,9 @@ package ClassyCrafT.PatternsAndImplementations.AbstractFactory;
 import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ClassType;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
 
 public class ComponentFactory extends AbstractFactoryComponent {
     private MainFactory factory = new MainFactory();
@@ -23,7 +25,11 @@ public class ComponentFactory extends AbstractFactoryComponent {
     }
 
     @Override
-    public IConnection createConnection() {
-        return (Connection) factory.getFactory(MainFactory.Type.CONNECTION).create();
+    public IConnection createConnection(InterClass from, InterClass to) {
+        Connection connection = (Connection) factory.getFactory(MainFactory.Type.CONNECTION).create();
+
+        connection.from = from;
+        connection.to = to;
+        return connection;
     }
 }

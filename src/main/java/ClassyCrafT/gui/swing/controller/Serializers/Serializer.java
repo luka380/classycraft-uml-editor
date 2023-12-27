@@ -1,11 +1,9 @@
 package ClassyCrafT.gui.swing.controller.Serializers;
 
+import ClassyCrafT.PatternsAndImplementations.Logger.Message;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
-import ClassyCrafT.gui.swing.model.Project_Explorer.CDiagram;
-import ClassyCrafT.gui.swing.model.Project_Explorer.CProject;
-import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
-import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
+import ClassyCrafT.gui.swing.model.Project_Explorer.*;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
@@ -19,62 +17,34 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Date;
+
+import static javax.swing.JOptionPane.YES_NO_OPTION;
 
 public class Serializer {
     private final JFileChooser folderChooser;
     private final JFileChooser fileChooser;
     public File defaultSaveFolder;
+    public File defaultDiagramFolder;
 
     public Serializer() {
         this.folderChooser = new JFileChooser();
         folderChooser.setMultiSelectionEnabled(false);
         folderChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
-        while (defaultSaveFolder == null) {
-            folderChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-
-            if (folderChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
-                defaultSaveFolder = folderChooser.getSelectedFile();
-            }
-        }
-
         this.fileChooser = new JFileChooser(defaultSaveFolder);
         fileChooser.setMultiSelectionEnabled(false);
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-        fileChooser.setFileFilter(new FileNameExtensionFilter("Project/Diagram", "classyp", "classyn"));
+        fileChooser.setFileFilter(new FileNameExtensionFilter("Project/Diagram", "classyp", "classyd"));
     }
 
-    public void saveProject() {
-        saveProject(defaultSaveFolder);
-    }
-
-    public void saveProject(File file) {
-        CTreeNode node = ApplicationFramework.selectedPP.getObject();
-
-        if (node == null)
-            return;
-
-        while (!(node instanceof CProject))
-            node = node.getParent();
-
-        saveNode(file, node);
-    }
-
-    private void saveNode(File file, CTreeNode node) {
-        File nodeDestination = new File(file, node.getName() + ".classyp");
-        try {
-            nodeDestination.createNewFile();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+    public File getDefaultSaveFolder(){
+        if(defaultSaveFolder == null){
+            if(folderChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION){
+                defaultSaveFolder = folderChooser.getSelectedFile();
+            }
         }
-        try (FileWriter fileWriter = new FileWriter(nodeDestination); PrintWriter printWriter = new PrintWriter(fileWriter)) {
-            ObjectMapper objectMapper = new ObjectMapper();
-            String json = objectMapper.writeValueAsString(node);
-            System.out.println(json);
-            printWriter.print(json);
-        } catch (IOException e) {
-            Utils.publishActionImpossible();
-        }
+        return defaultSaveFolder;
     }
 
     public void exportDiagram() {
@@ -89,9 +59,12 @@ public class Serializer {
 
         File expFile = new File(defaultSaveFolder, "image.png");
         try {
-            expFile.createNewFile();
+            if(expFile.createNewFile()){
+                expFile.delete();
+                expFile.createNewFile();
+            }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Diagram could not be exported" + e.getMessage(), new Date()));
         }
 
         try {
@@ -99,58 +72,127 @@ public class Serializer {
         } catch (IOException e) {
             Utils.publishActionImpossible();
         }
+        g.dispose();
+    }
+
+    public void saveProject() {
+        saveProject(null);
     }
 
     public void saveAsProject() {
-        if (folderChooser.showSaveDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
-            defaultSaveFolder = folderChooser.getSelectedFile();
-            saveProject(defaultSaveFolder);
+        if (fileChooser.showSaveDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
+            saveProject(fileChooser.getSelectedFile());
         }
     }
 
+    public void saveProject(File file) {
+        CTreeNode node = ApplicationFramework.selectedItem.getObject();
 
-    public void openProject() {
-        if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
-            File file = fileChooser.getSelectedFile();
-            ObjectMapper obm = new ObjectMapper();
-            SimpleModule module = new SimpleModule();
-            module.addDeserializer(Color.class, new PaintDeserializer());
-            obm.registerModule(module);
-            try {
-                CTreeNodeComposite node = obm.readValue(file, CProject.class);
-                ApplicationFramework.treeModel.getObject().insertNodeInto(node, (CTreeNodeComposite) ApplicationFramework.treeModel.getObject().getRoot());
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
-
-    public void openDiagram() {
-        fileChooser.addChoosableFileFilter(new FileNameExtensionFilter(".classyd", "classyd"));
-        fileChooser.setFileFilter(new FileNameExtensionFilter(".classyd", "classyd"));
-
-        CProject projekat = (CProject) ApplicationFramework.selectedPP.getObject();
-        if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION){
-            File file = fileChooser.getSelectedFile();
-            ObjectMapper obm = new ObjectMapper();
-            SimpleModule module = new SimpleModule();
-            module.addDeserializer(Color.class, new PaintDeserializer());
-            obm.registerModule(module);
-            try{
-                CTreeNodeComposite node = obm.readValue(file, CDiagram.class);
-                ApplicationFramework.treeModel.getObject().insertNodeInto(node, projekat);
-            }catch(IOException e){
-                throw new RuntimeException(e);
-            }
-
+        if (!(node instanceof CPackage || node instanceof CProject))
+        {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "Project must be selected in order to be saved", new Date()));
+            return;
         }
 
+        while (!(node instanceof CProject))
+            node = node.getParent();
+
+        if(file == null)
+            file = new File(getDefaultSaveFolder(), node.getName() + ".classyp");
+        else
+            file = new File(file.getParentFile(), file.getName() + ".classyp");
+
+        try {
+            saveNode(file, node);
+        } catch (IOException e) {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Project could not be saved", new Date()));
+        }
     }
 
     public void saveDiagram() {
         DiagramView dijagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
-        CDiagram di = dijagram.diagram;
+        if(!defaultDiagramFolder.exists())
+            defaultDiagramFolder = null;
+        if(getDefaultSaveFolder() != null && defaultDiagramFolder == null) {
+            File folder = new File(getDefaultSaveFolder(), "DiagramFolder");
+            if(!folder.mkdir())
+                return;
+            else
+                defaultDiagramFolder = folder;
+        }
 
-        saveNode(null, di);
+        File file = new File(defaultDiagramFolder, dijagram.diagram.getName() + ".classyd");
+
+        try {
+            if(!saveNode(file, dijagram.diagram))
+                Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Diagram could not be saved", new Date()));
+        } catch (IOException e) {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Diagram could not be saved" + e.getMessage(), new Date()));
+        }
+    }
+
+    public void openProject() {
+        try {
+            CTreeNodeComposite project = openNode(CProject.class, "Project", "classyp");
+            if(project != null)
+                ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) ApplicationFramework.treeModel.getObject().getRoot());
+        } catch (IOException e) {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Project could not be opened" + e.getMessage(), new Date()));
+        }
+    }
+
+    public void openDiagram() {
+        try {
+            CTreeNode cPackage = ApplicationFramework.selectedItem.getObject();
+            if(!(cPackage instanceof CPackage))
+            {
+                Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "A package must be selected in order for diagram to be added", new Date()));
+                return;
+            }
+
+            CTreeNode project = openNode(CDiagram.class, "Diagram", "classyd");
+            if(project != null)
+                ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) cPackage);
+        } catch (IOException e) {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Diagram could not be opened" + e.getMessage(), new Date()));
+        }
+    }
+    private boolean saveNode(File file, CTreeNode node) throws IOException {
+        if(file == null || file.isDirectory()) {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "A correct folder destination must be selected", new Date()));
+            return false;
+        }
+
+        if (!file.createNewFile()){
+            int opt = JOptionPane.showConfirmDialog(ApplicationFramework.workingAreaView, "File already exists do you want to replace the original file?", "What to do with file?",  YES_NO_OPTION);
+            if(opt != JOptionPane.OK_OPTION)
+                return false;
+            if(!file.delete() || !file.createNewFile()) {
+                Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "File could not be created", new Date()));
+                return false;
+            }
+        }
+
+        try (FileWriter fileWriter = new FileWriter(file); PrintWriter printWriter = new PrintWriter(fileWriter)) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            String json = objectMapper.writeValueAsString(node);
+            printWriter.print(json);
+        }
+        return true;
+    }
+
+    private <T extends CTreeNodeComposite> CTreeNodeComposite openNode(Class<T> classtype, String extensionDescription, String extension) throws IOException {
+        fileChooser.resetChoosableFileFilters();
+        fileChooser.setFileFilter(new FileNameExtensionFilter(extensionDescription, extension));
+        if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+
+        File file = fileChooser.getSelectedFile();
+        ObjectMapper obm = new ObjectMapper();
+        SimpleModule module = new SimpleModule();
+        module.addDeserializer(Color.class, new ColorDeserializer());
+        obm.registerModule(module);
+        return obm.readValue(file, classtype);
     }
 }

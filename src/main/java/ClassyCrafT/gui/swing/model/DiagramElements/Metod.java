@@ -63,7 +63,8 @@ public class Metod extends ClassContent {
         this.otherModifier = metod.otherModifier;
     }
 
-    public String getOtherModifiers() {
+    @JsonIgnore
+    public String getOtherModifier() {
         switch (otherModifier) {
             case -1:
                 return "";
@@ -79,9 +80,10 @@ public class Metod extends ClassContent {
 
     @Override
     public String toString() {
-        return modifier.name().toLowerCase() + " " + getOtherModifiers() + " " + getMethodString();
+        return modifier.name().toLowerCase() + " " + getOtherModifier() + " " + getMethodString();
     }
 
+    @JsonIgnore
     public String getMethodString() {
         StringBuilder result = new StringBuilder(methodName + " (");
         for (Atribut at : listOfAttributes) {

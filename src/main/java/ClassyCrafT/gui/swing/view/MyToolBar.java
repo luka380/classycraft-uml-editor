@@ -23,6 +23,8 @@ public class MyToolBar extends JToolBar {
         add(actionManager.getAction(ActionManager.ActionType.SaveAction));
         add(actionManager.getAction(ActionManager.ActionType.SaveAsAction));
         add(actionManager.getAction(ActionManager.ActionType.OpenAction));
-        add(new ExportDiagramAction());
+        add(actionManager.getAction(ActionManager.ActionType.ExportDiagramAction));
+        add(actionManager.getAction(ActionManager.ActionType.OpenDiagram));
+        add(actionManager.getAction(ActionManager.ActionType.SaveDiagram));
     }
 }

@@ -44,14 +44,11 @@ public class AddConnectionState implements State {
         }
 
         ComponentFactory componentFactory = new ComponentFactory();
-        Connection connection1 = (Connection) componentFactory.createConnection();
-        if (connection1 == null)
+        Connection connection = (Connection) componentFactory.createConnection(from, to);
+        if (connection == null)
             return;
 
-        connection1.to = to;
-        connection1.from = from;
-
-        AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, connection1);
+        AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, connection);
         diagramView.commandManager.addCommand(addComponentCommand);
     }
 
