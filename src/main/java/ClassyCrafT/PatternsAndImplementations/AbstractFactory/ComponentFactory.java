@@ -3,7 +3,9 @@ package ClassyCrafT.PatternsAndImplementations.AbstractFactory;
 import ClassyCrafT.PatternsAndImplementations.Factory.MainFactory;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ClassType;
+import ClassyCrafT.gui.swing.model.DiagramElements.Enums.ConnectionType;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.DiagramElements.Klasa;
 
 public class ComponentFactory extends AbstractFactoryComponent {
     private MainFactory factory = new MainFactory();
