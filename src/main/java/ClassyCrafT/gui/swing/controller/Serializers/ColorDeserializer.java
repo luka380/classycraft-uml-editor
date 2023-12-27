@@ -8,8 +8,8 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import java.awt.*;
 import java.io.IOException;
 
-public class PaintDeserializer extends StdDeserializer<Color> {
-    protected PaintDeserializer() {
+public class ColorDeserializer extends StdDeserializer<Color> {
+    protected ColorDeserializer() {
         super(Color.class);
     }
 

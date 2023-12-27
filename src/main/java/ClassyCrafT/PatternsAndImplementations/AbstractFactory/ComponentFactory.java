@@ -23,7 +23,11 @@ public class ComponentFactory extends AbstractFactoryComponent {
     }
 
     @Override
-    public IConnection createConnection() {
-        return (Connection) factory.getFactory(MainFactory.Type.CONNECTION).create();
+    public IConnection createConnection(InterClass from, InterClass to) {
+        Connection connection = (Connection) factory.getFactory(MainFactory.Type.CONNECTION).create();
+
+        connection.from = from;
+        connection.to = to;
+        return connection;
     }
 }

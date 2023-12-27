@@ -34,7 +34,7 @@ public class MethodMenu extends StateView<Metod> {
 
         this.fields = new JList<>(new Vector<>(copy.getListOfAttributes()));
         this.otherModifiers = new JComboBox<>(new Vector<>(othermodList));
-        this.otherModifiers.setSelectedItem(copy.getOtherModifiers());
+        this.otherModifiers.setSelectedItem(copy.getOtherModifier());
         this.accessModifiers = new JComboBox<>(AccessModifiers.values());
         this.accessModifiers.setSelectedItem(copy.getModifier());
         this.nameField = new JTextField(copy.getMethodName());

@@ -15,6 +15,9 @@ public class ActionManager {
     private final SaveAction saveAction;
     private final SaveAsAction saveAsAction;
     private final OpenAction openAction;
+    private final ExportDiagramAction exportDiagramAction;
+    private final OpenDiagramAction openDiagramAction;
+    private final SaveDiagramAction saveDiagramAction;
 
     public ActionManager() {
         this.aboutAction = new AboutAction();
@@ -28,6 +31,9 @@ public class ActionManager {
         this.saveAction = new SaveAction();
         this.saveAsAction = new SaveAsAction();
         this.openAction = new OpenAction();
+        this.exportDiagramAction = new ExportDiagramAction();
+        this.openDiagramAction = new OpenDiagramAction();
+        this.saveDiagramAction = new SaveDiagramAction();
     }
 
     public AbstractCAction getAction(ActionType type) {
@@ -54,6 +60,12 @@ public class ActionManager {
                 return saveAsAction;
             case OpenAction:
                 return openAction;
+            case ExportDiagramAction:
+                return exportDiagramAction;
+            case OpenDiagram:
+                return openDiagramAction;
+            case SaveDiagram:
+                return saveDiagramAction;
             default:
                 return null;
         }
@@ -70,6 +82,9 @@ public class ActionManager {
         RedoAction,
         SaveAction,
         SaveAsAction,
-        OpenAction
+        OpenAction,
+        ExportDiagramAction,
+        OpenDiagram,
+        SaveDiagram
     }
 }

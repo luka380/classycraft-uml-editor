@@ -1,7 +1,7 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
 import ClassyCrafT.PatternsAndImplementations.Factory.CNodeI;
-import ClassyCrafT.gui.swing.controller.Serializers.PaintSerializer;
+import ClassyCrafT.gui.swing.controller.Serializers.ColorSerializer;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -26,7 +26,7 @@ import java.awt.*;
 })
 public abstract class DiagramElement extends CTreeNode implements CNodeI {
     @JsonProperty()
-    @JsonSerialize(using = PaintSerializer.class)
+    @JsonSerialize(using = ColorSerializer.class)
     private Color paint;
     @JsonProperty
     private int stroke;
