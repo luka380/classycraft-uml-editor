@@ -35,6 +35,8 @@ public class ConnectionMenu extends StateView<Connection> {
         this.typeField.setPreferredSize(nameSize);
         this.attributeField.setPreferredSize(nameSize);
 
+        //TODO SET SELECTED ITEM
+
         add(nameField);
         add(typeField);
         add(attributeField);

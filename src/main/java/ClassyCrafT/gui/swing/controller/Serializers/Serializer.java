@@ -6,7 +6,6 @@ import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.Project_Explorer.*;
 import ClassyCrafT.gui.swing.view.DiagramView;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -24,10 +23,15 @@ import static javax.swing.JOptionPane.YES_NO_OPTION;
 public class Serializer {
     private final JFileChooser folderChooser;
     private final JFileChooser fileChooser;
+    private final ObjectMapper objectMapper;
+    private final String diagramExtension = "classyd";
+    private final String projectExtension = "classyp";
     public File defaultSaveFolder;
     public File defaultDiagramFolder;
 
     public Serializer() {
+        objectMapper = new ObjectMapper();
+
         this.folderChooser = new JFileChooser();
         folderChooser.setMultiSelectionEnabled(false);
         folderChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
@@ -57,11 +61,14 @@ public class Serializer {
         Graphics2D g = image.createGraphics();
         panel.printAll(g);
 
-        File expFile = new File(defaultSaveFolder, "image.png");
+        if (getDefaultSaveFolder() == null)
+            return;
+
+        File expFile = new File(getDefaultSaveFolder(), diagram.diagram.getName() + ".png");
         try {
-            if (expFile.createNewFile()) {
-                expFile.delete();
-                expFile.createNewFile();
+            if (!expFile.createNewFile()) {
+                if (!expFile.delete() || !expFile.createNewFile())
+                    return;
             }
         } catch (IOException e) {
             Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Diagram could not be exported" + e.getMessage(), new Date()));
@@ -69,6 +76,7 @@ public class Serializer {
 
         try {
             ImageIO.write(image, "png", expFile);
+            Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Diagram exported successfully at location: " + expFile.getPath(), new Date()));
         } catch (IOException e) {
             Utils.publishActionImpossible();
         }
@@ -97,9 +105,9 @@ public class Serializer {
             node = node.getParent();
 
         if (file == null)
-            file = new File(getDefaultSaveFolder(), node.getName() + ".classyp");
+            file = new File(getDefaultSaveFolder(), node.getName() + "." + projectExtension);
         else
-            file = new File(file.getParentFile(), file.getName() + ".classyp");
+            file = new File(file.getParentFile(), file.getName() + "." + projectExtension);
 
         try {
             saveNode(file, node);
@@ -110,9 +118,9 @@ public class Serializer {
 
     public void saveDiagram() {
         DiagramView dijagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
-        if (!defaultDiagramFolder.exists())
-            defaultDiagramFolder = null;
-        if (getDefaultSaveFolder() != null && defaultDiagramFolder == null) {
+        if (getDefaultSaveFolder() == null)
+            return;
+        if (defaultDiagramFolder == null) {
             File folder = new File(getDefaultSaveFolder(), "DiagramFolder");
             if (!folder.mkdir())
                 return;
@@ -120,7 +128,7 @@ public class Serializer {
                 defaultDiagramFolder = folder;
         }
 
-        File file = new File(defaultDiagramFolder, dijagram.diagram.getName() + ".classyd");
+        File file = new File(defaultDiagramFolder, dijagram.diagram.getName() + "." + diagramExtension);
 
         try {
             if (!saveNode(file, dijagram.diagram))
@@ -132,7 +140,7 @@ public class Serializer {
 
     public void openProject() {
         try {
-            CTreeNodeComposite project = openNode(CProject.class, "Project", "classyp");
+            CTreeNodeComposite project = openNode(CProject.class, "Project", projectExtension);
             if (project != null)
                 ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) ApplicationFramework.treeModel.getObject().getRoot());
         } catch (IOException e) {
@@ -148,7 +156,7 @@ public class Serializer {
                 return;
             }
 
-            CTreeNode project = openNode(CDiagram.class, "Diagram", "classyd");
+            CTreeNode project = openNode(CDiagram.class, "Diagram", diagramExtension);
             if (project != null)
                 ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) cPackage);
         } catch (IOException e) {
@@ -173,7 +181,6 @@ public class Serializer {
         }
 
         try (FileWriter fileWriter = new FileWriter(file); PrintWriter printWriter = new PrintWriter(fileWriter)) {
-            ObjectMapper objectMapper = new ObjectMapper();
             String json = objectMapper.writeValueAsString(node);
             printWriter.print(json);
             Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "File created", new Date()));
@@ -189,11 +196,7 @@ public class Serializer {
         }
 
         File file = fileChooser.getSelectedFile();
-        ObjectMapper obm = new ObjectMapper();
-        SimpleModule module = new SimpleModule();
-        module.addDeserializer(Color.class, new ColorDeserializer());
-        obm.registerModule(module);
-        CTreeNodeComposite treeNodeComposite = obm.readValue(file, classtype);
+        CTreeNodeComposite treeNodeComposite = objectMapper.readValue(file, classtype);
         Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Node successfully deserialized", new Date()));
         return treeNodeComposite;
     }

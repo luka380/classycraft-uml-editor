@@ -2,7 +2,9 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 
 import ClassyCrafT.PatternsAndImplementations.CommandPattern.EditComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
+import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
+import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.DiagramElements.Enum;
 import ClassyCrafT.gui.swing.model.DiagramElements.*;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ConnectionPainter;
@@ -26,7 +28,7 @@ public class EditState implements State {
     public void mouseClicked(MouseEvent e, DiagramView diagramView) {
         diagramView.elementAt(e.getPoint()).ifPresent(ep -> {
             DiagramElement element = Mappers.getElement(ep);
-            Optional<?> node = Optional.empty();
+            Optional<? extends DiagramElement> node = Optional.empty();
             if (element instanceof Klasa) {
                 node = ClassMenu.show((Klasa) element);
             } else if (element instanceof Interfejs) {
@@ -38,17 +40,24 @@ public class EditState implements State {
             }
 
             node.ifPresent(o -> {
-                diagramView.painters.stream().
-                        filter(p -> p instanceof ConnectionPainter).
-                        map(Mappers::getElement).
-                        map(r -> (Connection) r).
-                        forEach(t -> {
-                            if (t.to.equals(element))
-                                t.to = (InterClass) o;
-                            if (t.from.equals(element))
-                                t.from = (InterClass) o;
-                        });
-                EditComponentCommand editComponentCommand = new EditComponentCommand(diagramView, (InterClass) Mappers.getElement(ep), (InterClass) o);
+                if (ApplicationFramework.treeModel.getObject().search(p -> p.getName().equals(o.getName()) ? p : null) != null) {
+                    Utils.publishNameAlreadyUsed();
+                    return;
+                }
+
+                if (o instanceof InterClass)
+                    diagramView.painters.stream().
+                            filter(p -> p instanceof ConnectionPainter).
+                            map(Mappers::getElement).
+                            map(r -> (Connection) r).
+                            forEach(t -> {
+                                if (t.to.equals(element))
+                                    t.to = (InterClass) o;
+                                if (t.from.equals(element))
+                                    t.from = (InterClass) o;
+                            });
+
+                EditComponentCommand editComponentCommand = new EditComponentCommand(diagramView, element, o);
                 diagramView.commandManager.addCommand(editComponentCommand);
             });
         });

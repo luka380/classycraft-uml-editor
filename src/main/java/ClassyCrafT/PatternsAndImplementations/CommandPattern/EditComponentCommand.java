@@ -1,15 +1,15 @@
 package ClassyCrafT.PatternsAndImplementations.CommandPattern;
 
 import ClassyCrafT.core.ApplicationFramework;
-import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
+import ClassyCrafT.gui.swing.model.DiagramElements.DiagramElement;
 import ClassyCrafT.gui.swing.view.DiagramView;
 
 public class EditComponentCommand extends AbstractCommand {
 
-    private final InterClass oldComponent;
-    private final InterClass newComponent;
+    private final DiagramElement oldComponent;
+    private final DiagramElement newComponent;
 
-    public EditComponentCommand(DiagramView diagramView, InterClass oldComponent, InterClass newComponent) {
+    public EditComponentCommand(DiagramView diagramView, DiagramElement oldComponent, DiagramElement newComponent) {
         super(diagramView);
         this.oldComponent = oldComponent;
         this.newComponent = newComponent;

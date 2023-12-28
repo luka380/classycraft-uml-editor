@@ -54,12 +54,9 @@ public class Interfejs extends InterClass {
 
     @Override
     public boolean equals(Object obj) {
-        if(super.equals(obj)){
-            if(obj instanceof Interfejs)
-            {
-                Interfejs interfejs = (Interfejs) obj;
-                return this.listOfMethods.equals(interfejs.listOfMethods);
-            }
+        if (super.equals(obj) && obj instanceof Interfejs) {
+            Interfejs interfejs = (Interfejs) obj;
+            return this.listOfMethods.equals(interfejs.listOfMethods);
         }
         return false;
     }

@@ -44,7 +44,7 @@ public class DeleteState implements State {
                 filter(c -> elementsForChecking.contains(c.to) || elementsForChecking.contains(c.from)).
                 collect(Collectors.toList()));
 
-        if(!elementsForRemoval.isEmpty()) {
+        if (!elementsForRemoval.isEmpty()) {
             DeleteComponentCommand deleteComponentCommand = new DeleteComponentCommand(diagramView, new ArrayList<>(elementsForRemoval));
             diagramView.commandManager.addCommand(deleteComponentCommand);
             diagramView.selected.clear();

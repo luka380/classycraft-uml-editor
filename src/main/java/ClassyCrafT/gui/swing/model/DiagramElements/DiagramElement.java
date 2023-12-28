@@ -1,12 +1,14 @@
 package ClassyCrafT.gui.swing.model.DiagramElements;
 
 import ClassyCrafT.PatternsAndImplementations.Factory.CNodeI;
+import ClassyCrafT.gui.swing.controller.Serializers.ColorDeserializer;
 import ClassyCrafT.gui.swing.controller.Serializers.ColorSerializer;
 import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,6 +29,7 @@ import java.awt.*;
 public abstract class DiagramElement extends CTreeNode implements CNodeI {
     @JsonProperty()
     @JsonSerialize(using = ColorSerializer.class)
+    @JsonDeserialize(using = ColorDeserializer.class)
     private Color paint;
     @JsonProperty
     private int stroke;
@@ -53,12 +56,10 @@ public abstract class DiagramElement extends CTreeNode implements CNodeI {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if(obj instanceof DiagramElement)
-        {
+    public boolean equals(Object obj) {// not exactly equal but enough
+        if (obj instanceof DiagramElement) {
             DiagramElement diagramElement = (DiagramElement) obj;
             return this.name.equals(diagramElement.name) &&
-//                    this.parent.equals(diagramElement.parent) &&
                     this.paint.equals(diagramElement.paint) &&
                     this.stroke == diagramElement.stroke &&
                     this.description.equals(diagramElement.description);

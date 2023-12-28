@@ -78,12 +78,9 @@ public class Klasa extends InterClass {
 
     @Override
     public boolean equals(Object obj) {
-        if(super.equals(obj)){
-            if(obj instanceof Klasa)
-            {
-                Klasa klasa = (Klasa) obj;
-                return this.classContents.equals(klasa.classContents);
-            }
+        if (super.equals(obj) && obj instanceof Klasa) {
+            Klasa klasa = (Klasa) obj;
+            return this.classContents.equals(klasa.classContents);
         }
         return false;
     }

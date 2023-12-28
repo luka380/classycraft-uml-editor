@@ -73,14 +73,11 @@ public abstract class InterClass extends DiagramElement implements IInterClass {
 
     @Override
     public boolean equals(Object obj) {
-        if(super.equals(obj)){
-            if(obj instanceof InterClass)
-            {
-                InterClass interClass = (InterClass) obj;
-                return this.size.equals(interClass.size) &&
-                        this.position.equals(interClass.position) &&
-                        this.visibility.equals(interClass.visibility);
-            }
+        if (super.equals(obj) && obj instanceof InterClass) {
+            InterClass interClass = (InterClass) obj;
+            return this.size.equals(interClass.size) &&
+                    this.position.equals(interClass.position) &&
+                    this.visibility.equals(interClass.visibility);
         }
         return false;
     }

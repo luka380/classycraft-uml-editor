@@ -15,6 +15,8 @@ public abstract class AbstractElementPainter implements ElementPainter {
 
     @Override
     public DiagramElement elementAt(Point point) {
+        if (this.shape == null)
+            this.approxSize();
         if (this.shape.contains(point))
             return this.diagramElement;
         return null;

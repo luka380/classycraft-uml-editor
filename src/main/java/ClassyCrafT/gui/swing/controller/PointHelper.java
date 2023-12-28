@@ -19,8 +19,9 @@ public class PointHelper {
         return point;
     }
 
-    public PointHelper min(Point p) {
+    public PointHelper min(Point p, int cost) {
         int tempd = (int) comp.distance(p);
+        tempd += cost;
         this.point = tempd < distance ? p : point;
         distance = Math.min(distance, tempd);
         return this;

@@ -51,12 +51,9 @@ public class Enum extends InterClass {
 
     @Override
     public boolean equals(Object obj) {
-        if(super.equals(obj)){
-            if(obj instanceof Enum)
-            {
-                Enum anEnum = (Enum) obj;
-                return this.values.equals(anEnum.values);
-            }
+        if (super.equals(obj) && obj instanceof Enum) {
+            Enum anEnum = (Enum) obj;
+            return this.values.equals(anEnum.values);
         }
         return false;
     }

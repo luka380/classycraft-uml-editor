@@ -68,15 +68,12 @@ public class Connection extends DiagramElement implements IConnection {
 
     @Override
     public boolean equals(Object obj) {
-        if(super.equals(obj)){
-            if(obj instanceof Connection)
-            {
-                Connection connection = (Connection) obj;
-                return this.from.equals(connection.from) &&
-                        this.to.equals(connection.to) &&
-                        this.type.equals(connection.type) &&
-                        this.attribute == null || connection.attribute == null ? this.attribute == connection.attribute : this.attribute.equals(connection.attribute);
-            }
+        if (super.equals(obj) && obj instanceof Connection) {
+            Connection connection = (Connection) obj;
+            return this.from.equals(connection.from) &&
+                    this.to.equals(connection.to) &&
+                    this.type.equals(connection.type) &&
+                    this.attribute == null || connection.attribute == null ? this.attribute == connection.attribute : this.attribute.equals(connection.attribute);
         }
         return false;
     }

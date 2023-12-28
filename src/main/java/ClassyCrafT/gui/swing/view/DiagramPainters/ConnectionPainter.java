@@ -24,19 +24,20 @@ public class ConnectionPainter extends AbstractElementPainter {
         Point to = connection.to.getPosition();
         Dimension fromd = connection.from.getSize();
         Dimension tod = connection.to.getSize();
+        Point fromCenter = new Point(from.x + fromd.width / 2, from.y + fromd.height / 2);
 
-        s = PointHelper.compMin(from.getLocation()).
-                min(new Point(to.getLocation().x + tod.width / 2, to.getLocation().y)).
-                min(new Point(to.getLocation().x + tod.width / 2, to.getLocation().y + tod.height)).
-                min(new Point(to.getLocation().x, to.getLocation().y + tod.height / 2)).
-                min(new Point(to.getLocation().x + tod.width, to.getLocation().y + tod.height / 2)).
+        s = PointHelper.compMin(fromCenter).
+                min(new Point(to.getLocation().x + tod.width / 2, to.getLocation().y), tod.height / 2).
+                min(new Point(to.getLocation().x + tod.width / 2, to.getLocation().y + tod.height), tod.height / 2).
+                min(new Point(to.getLocation().x, to.getLocation().y + tod.height / 2), tod.width / 2).
+                min(new Point(to.getLocation().x + tod.width, to.getLocation().y + tod.height / 2), tod.width / 2).
                 getmin();
 
         e = PointHelper.compMin(s).
-                min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y)).
-                min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y + fromd.height)).
-                min(new Point(from.getLocation().x, from.getLocation().y + fromd.height / 2)).
-                min(new Point(from.getLocation().x + fromd.width, from.getLocation().y + fromd.height / 2)).
+                min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y), fromd.height / 2).
+                min(new Point(from.getLocation().x + fromd.width / 2, from.getLocation().y + fromd.height), fromd.height / 2).
+                min(new Point(from.getLocation().x, from.getLocation().y + fromd.height / 2), fromd.width / 2).
+                min(new Point(from.getLocation().x + fromd.width, from.getLocation().y + fromd.height / 2), fromd.width / 2).
                 getmin();
 
         shape = new Line2D.Double(s, e);
