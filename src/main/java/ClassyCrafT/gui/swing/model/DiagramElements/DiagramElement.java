@@ -58,7 +58,7 @@ public abstract class DiagramElement extends CTreeNode implements CNodeI {
         {
             DiagramElement diagramElement = (DiagramElement) obj;
             return this.name.equals(diagramElement.name) &&
-                    this.parent.equals(diagramElement.parent) &&
+//                    this.parent.equals(diagramElement.parent) &&
                     this.paint.equals(diagramElement.paint) &&
                     this.stroke == diagramElement.stroke &&
                     this.description.equals(diagramElement.description);
