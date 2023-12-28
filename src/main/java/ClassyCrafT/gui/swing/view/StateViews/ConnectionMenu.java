@@ -16,26 +16,41 @@ public class ConnectionMenu extends StateView<Connection> {
     private final JTextField nameField;
     private final JComboBox<CPair> typeField;
     private final JLabel attributeField;
+    private final CPair dependency = new CPair("DEPENDENCY", ConnectionType.DEPENDENCY);
+    private final CPair generalization = new CPair("GENERALIZATION", ConnectionType.GENERALIZATION);
+    private final CPair composition = new CPair("COMPOSITION", ConnectionType.COMPOSITION);
+    private final CPair agregation = new CPair("AGGREGATION", ConnectionType.AGGREGATION);
 
     private ConnectionMenu(Connection obj) {
         super(obj);
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 
         this.nameField = new JTextField(copy.getName());
-        this.typeField = new JComboBox<>(new Vector<>(
-                List.of(
-                        new CPair("DEPENDENCY", ConnectionType.DEPENDENCY),
-                        new CPair("GENERALIZATION", ConnectionType.GENERALIZATION),
-                        new CPair("COMPOSITION", ConnectionType.COMPOSITION),
-                        new CPair("AGGREGATION", ConnectionType.AGGREGATION)
-                )));
+        this.typeField = new JComboBox<>(new Vector<>(List.of(dependency, generalization, composition, agregation)));
         this.attributeField = new JLabel();
 
         this.nameField.setPreferredSize(nameSize);
         this.typeField.setPreferredSize(nameSize);
         this.attributeField.setPreferredSize(nameSize);
 
-        //TODO SET SELECTED ITEM
+        switch (copy.type){
+            case DEPENDENCY:
+                typeField.setSelectedItem(dependency);
+                break;
+            case GENERALIZATION:
+                typeField.setSelectedItem(generalization);
+                break;
+            case COMPOSITION:
+                typeField.setSelectedItem(composition);
+                attributeField.setText(copy.attribute.toString());
+                break;
+            case AGGREGATION:
+                typeField.setSelectedItem(agregation);
+                attributeField.setText(copy.attribute.toString());
+                break;
+            case NOTKNOWN:
+                break;
+        }
 
         add(nameField);
         add(typeField);

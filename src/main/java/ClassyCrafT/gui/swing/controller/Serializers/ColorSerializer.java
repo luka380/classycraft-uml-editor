@@ -10,7 +10,7 @@ import java.io.IOException;
 public class ColorSerializer extends StdSerializer<Color> {
 
     public ColorSerializer() {
-        this(null);
+        this(Color.class);
     }
 
     protected ColorSerializer(Class<Color> t) {
