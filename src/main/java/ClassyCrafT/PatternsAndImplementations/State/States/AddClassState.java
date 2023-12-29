@@ -4,7 +4,9 @@ import ClassyCrafT.PatternsAndImplementations.AbstractFactory.ComponentFactory;
 import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
 import ClassyCrafT.PatternsAndImplementations.State.StateManager;
+import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Mappers;
+import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
 import ClassyCrafT.gui.swing.view.DiagramPainters.AbstractElementPainter;
 import ClassyCrafT.gui.swing.view.DiagramPainters.ElementPainter;
@@ -37,6 +39,10 @@ public class AddClassState implements State {
         ElementPainter pe = Mappers.getPainter(interClass);
         pe.approxSize();
 
+        if (ApplicationFramework.treeModel.getObject().search(p -> p.getName().equals(interClass.getName()) ? p : null) != null) {
+            Utils.publishNameAlreadyUsed();
+            return;
+        }
 
         if (diagramView.elementAt(((AbstractElementPainter) pe).shape).isPresent()) {
             int option = JOptionPane.showConfirmDialog(null, "This component is interfering with another component do you want to move it?");

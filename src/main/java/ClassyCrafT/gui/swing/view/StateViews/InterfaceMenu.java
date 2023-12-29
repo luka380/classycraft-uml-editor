@@ -23,6 +23,7 @@ public class InterfaceMenu extends StateView<Interfejs> {
 
         this.methods = new JList<>(new Vector<>(copy.getListOfMethods()));
         this.accessModifiers = new JComboBox<>(AccessModifiers.values());
+        this.accessModifiers.setSelectedItem(copy.getVisibility());
         this.nameField = new JTextField(copy.getName());
 
         this.methods.setPreferredSize(listsSize);
@@ -81,6 +82,10 @@ public class InterfaceMenu extends StateView<Interfejs> {
         removeMethod.addActionListener(e -> {
             copy.getListOfMethods().remove(methods.getSelectedValue());
             methods.setListData(new Vector<>(copy.getListOfMethods()));
+        });
+
+        accessModifiers.addActionListener(e -> {
+            copy.setVisibility((AccessModifiers) accessModifiers.getSelectedItem());
         });
     }
 

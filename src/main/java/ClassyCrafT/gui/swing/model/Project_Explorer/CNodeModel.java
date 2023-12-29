@@ -45,12 +45,13 @@ public class CNodeModel {
 
     public void replaceNode(CTreeNode nodeToBeReplaced, CTreeNode replacement) {
         CTreeNodeComposite parent = (CTreeNodeComposite) nodeToBeReplaced.getParent();
-        parent.addChild(replacement);
-        fireNodeAdded(replacement, parent);
 
         parent.removeChild(nodeToBeReplaced);
         nodeToBeReplaced.removeAllSubscribers();
         fireNodeRemoved(nodeToBeReplaced, parent);
+
+        parent.addChild(replacement);
+        fireNodeAdded(replacement, parent);
 
         Message message = Utils.getMessageGenerator().generate(Message.Type.NOTIFICATION, "Child replaced", new Date());
         Utils.getMessageGenerator().publish(message);

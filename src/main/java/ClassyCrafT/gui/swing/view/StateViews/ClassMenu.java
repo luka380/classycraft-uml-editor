@@ -31,6 +31,7 @@ public class ClassMenu extends StateView<Klasa> {
         this.methods = new JList<>(new Vector<>(getMethods()));
         this.fields = new JList<>(new Vector<>(getFields()));
         this.accessModifiers = new JComboBox<>(AccessModifiers.values());
+        this.accessModifiers.setSelectedItem(copy.getVisibility());
         this.nameField = new JTextField(copy.getName());
 
         this.methods.setPreferredSize(listsSize);
@@ -151,6 +152,10 @@ public class ClassMenu extends StateView<Klasa> {
         removeAttribute.addActionListener(e -> {
             copy.getClassContents().remove(fields.getSelectedValue());
             fields.setListData(new Vector<>(getFields()));
+        });
+
+        accessModifiers.addActionListener(e -> {
+            copy.setVisibility((AccessModifiers) accessModifiers.getSelectedItem());
         });
     }
 

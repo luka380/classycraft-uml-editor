@@ -3,6 +3,7 @@ package ClassyCrafT.PatternsAndImplementations.State.States;
 import ClassyCrafT.PatternsAndImplementations.AbstractFactory.ComponentFactory;
 import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.State.State;
+import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.model.DiagramElements.Connection;
 import ClassyCrafT.gui.swing.model.DiagramElements.InterClass;
@@ -47,6 +48,11 @@ public class AddConnectionState implements State {
         Connection connection = (Connection) componentFactory.createConnection(from, to);
         if (connection == null)
             return;
+
+        if (ApplicationFramework.treeModel.getObject().search(p -> p.getName().equals(connection.getName()) ? p : null) != null) {
+            Utils.publishNameAlreadyUsed();
+            return;
+        }
 
         AddComponentCommand addComponentCommand = new AddComponentCommand(diagramView, connection);
         diagramView.commandManager.addCommand(addComponentCommand);

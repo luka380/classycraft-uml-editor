@@ -40,7 +40,7 @@ public class EditState implements State {
             }
 
             node.ifPresent(o -> {
-                if (ApplicationFramework.treeModel.getObject().search(p -> p.getName().equals(o.getName()) ? p : null) != null) {
+                if (ApplicationFramework.treeModel.getObject().search(p -> p.getName().equals(o.getName()) && p != element ? p : null) != null) {
                     Utils.publishNameAlreadyUsed();
                     return;
                 }
