@@ -89,7 +89,7 @@ public class CTreeImp implements CTree {
         if (nodeComposite == null)
             return;
 
-        CTreeItem item = new CTreeItem(nodeComposite);//TODO FIX CONNECTION BY ADDING EQUALS AND ASSIGNING IN TREE INTERRCLASS DIAGRAMELEMENTS
+        CTreeItem item = new CTreeItem(nodeComposite);
 
         if (nodeComposite instanceof Connection) {
             Connection connection = (Connection) nodeComposite;
