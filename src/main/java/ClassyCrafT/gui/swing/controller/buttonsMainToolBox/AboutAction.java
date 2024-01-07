@@ -1,9 +1,6 @@
 package ClassyCrafT.gui.swing.controller.buttonsMainToolBox;
 
-import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.AbstractCAction;
-import ClassyCrafT.gui.swing.controller.Serializers.ToJavaClassSerializer;
-import ClassyCrafT.gui.swing.controller.Utils;
 import ClassyCrafT.gui.swing.view.AboutUsView;
 import ClassyCrafT.gui.swing.view.MainFrame;
 
@@ -12,7 +9,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.File;
 
 public class AboutAction extends AbstractCAction {
 
