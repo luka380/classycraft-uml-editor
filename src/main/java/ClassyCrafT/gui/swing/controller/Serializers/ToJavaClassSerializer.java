@@ -38,8 +38,11 @@ public class ToJavaClassSerializer {
             return;
 
         File parentFolder = new File(saveLocation.getAbsolutePath() + "/" + node.getName());
-        if (!createFolder(parentFolder))
-            return;
+        if (!createFolder(parentFolder)) {
+            deleteFolders(parentFolder);
+            if (!createFolder(parentFolder))
+                return;
+        }
 
         if (node instanceof CDiagram) {
             javatize(((CTreeNodeComposite) node).children, parentFolder);
@@ -49,6 +52,14 @@ public class ToJavaClassSerializer {
         for (CTreeNode child : ((CTreeNodeComposite) node).children) {
             folderitize(child, parentFolder);
         }
+    }
+
+    public void deleteFolders(File folder) {
+        for (File file : folder.listFiles()) {
+            deleteFolders(file);
+        }
+
+        folder.delete();
     }
 
     public boolean createFolder(File fileToSave) {
@@ -81,76 +92,6 @@ public class ToJavaClassSerializer {
 
         for (Graph.GraphNode allGraph : graph.allGraphs) {
             generateJavaClass(saveLocation, allGraph.node.getName(), stringitize(allGraph));
-        }
-    }
-
-    public class Graph {
-        private Set<GraphNode> allGraphs = new HashSet<>();
-        public Graph.GraphNode root = new GraphNode(null);
-
-        public Optional<GraphNode> find(CTreeNode node) {
-            return allGraphs.stream().filter((g) -> g.node.equals(node)).findAny();
-        }
-
-        public class GraphNode {
-            public Set<GraphNode> relationships = new HashSet<>();
-            public String extendedBy;
-            public Set<String> implementedFrom = new HashSet<>();
-            public Set<Metod> methodsForImplementation = new HashSet<>();
-            public Set<Metod> methods = new HashSet<>();
-            public Set<Atribut> attributes = new HashSet<>();
-
-            public InterClass node;
-
-            public void connect(GraphNode to, Atribut atribut) throws Exception {
-                to.relationships.add(this);
-                root.relationships.remove(this);
-
-                if (atribut != null) {
-                    atribut.setType(to.node.getName());
-                    attributes.add(atribut);
-                }
-
-                if (to.node instanceof Klasa) {
-                    if (extendedBy != null)
-                        throw new Exception("Java language doesn't support multiple inheritance!");
-                    extendedBy = to.node.getName();
-                } else if (to.node instanceof Interfejs)
-                    implementedFrom.add(to.node.getName());
-
-                to.update();
-            }
-
-            public void update() {
-                for (GraphNode relationship : relationships) {
-                    if (relationship.node instanceof Interfejs && this.node instanceof Interfejs) {
-                        relationship.methodsForImplementation.addAll(this.methodsForImplementation);
-                    }
-                    if ((relationship.node instanceof Klasa || relationship.node instanceof Enum) && this.node instanceof Interfejs) {
-                        relationship.methods.addAll(this.methodsForImplementation);
-                    }
-                }
-            }
-
-            public GraphNode(DiagramElement node) {
-                this.node = (InterClass) node;
-
-                if (node == null)
-                    return;
-
-                if (node instanceof Klasa) {
-                    Klasa klasa = (Klasa) node;
-                    attributes.addAll(klasa.getClassContents().stream().filter(o -> o instanceof Atribut).map(o -> (Atribut) o).collect(Collectors.toList()));
-                    methods.addAll(klasa.getClassContents().stream().filter(o -> o instanceof Metod).map(o -> (Metod) o).collect(Collectors.toList()));
-                } else if (node instanceof Interfejs) {
-                    Interfejs interfejs = (Interfejs) node;
-                    methods.addAll(interfejs.getListOfMethods());
-                    methodsForImplementation.addAll(interfejs.getListOfMethods().stream().filter(m -> m.getOtherModifierInt() != Metod.DEFAULT).collect(Collectors.toList()));
-                }
-
-                allGraphs.add(this);
-                root.relationships.add(this);
-            }
         }
     }
 
@@ -216,18 +157,91 @@ public class ToJavaClassSerializer {
 
     private String methodPrinter(Metod method) {
         StringBuilder body = new StringBuilder();
-        body.append("\n\t").
-                append(method.getModifier().equals(AccessModifiers.DEFAULT) ? "" : method.getModifier().name().toLowerCase()).
-                append(" ").append(method.getOtherModifier()).
-                append(" ").append(method.getReturnType()).
-                append(" ").append(method.getMethodName()).append(" (");
+        body.append("\n\t").append(method.getModifier().equals(AccessModifiers.DEFAULT) ? "" : method.getModifier().name().toLowerCase());
+
+        if (method.getOtherModifierInt() != Metod.NO)
+            body.append(" ").append(method.getOtherModifier());
+
+        body.append(" ").append(method.getReturnType()).append(" ").append(method.getMethodName()).append(" (");
+
         for (Atribut at : method.getListOfAttributes()) {
             body.append(" ").append(at.getType()).
                     append(" ").append(at.getName()).
                     append(", ");
         }
+
         body.delete(body.length() - 2, body.length() - 1);
         body.append(")");
         return body.toString();
+    }
+
+    public class Graph {
+        public Graph.GraphNode root = new GraphNode(null);
+        private final Set<GraphNode> allGraphs = new HashSet<>();
+
+        public Optional<GraphNode> find(CTreeNode node) {
+            return allGraphs.stream().filter((g) -> g.node.equals(node)).findAny();
+        }
+
+        public class GraphNode {
+            public Set<GraphNode> relationships = new HashSet<>();
+            public String extendedBy;
+            public Set<String> implementedFrom = new HashSet<>();
+            public Set<Metod> methodsForImplementation = new HashSet<>();
+            public Set<Metod> methods = new HashSet<>();
+            public Set<Atribut> attributes = new HashSet<>();
+
+            public InterClass node;
+
+            public GraphNode(DiagramElement node) {
+                this.node = (InterClass) node;
+
+                if (node == null)
+                    return;
+
+                if (node instanceof Klasa) {
+                    Klasa klasa = (Klasa) node;
+                    attributes.addAll(klasa.getClassContents().stream().filter(o -> o instanceof Atribut).map(o -> (Atribut) o).collect(Collectors.toList()));
+                    methods.addAll(klasa.getClassContents().stream().filter(o -> o instanceof Metod).map(o -> (Metod) o).collect(Collectors.toList()));
+                } else if (node instanceof Interfejs) {
+                    Interfejs interfejs = (Interfejs) node;
+                    methods.addAll(interfejs.getListOfMethods());
+                    methodsForImplementation.addAll(interfejs.getListOfMethods().stream().filter(m -> m.getOtherModifierInt() != Metod.DEFAULT).collect(Collectors.toList()));
+                }
+
+                allGraphs.add(this);
+                root.relationships.add(this);
+            }
+
+            public void connect(GraphNode to, Atribut atribut) throws Exception {
+                to.relationships.add(this);
+                root.relationships.remove(this);
+
+                if (atribut != null) {
+                    atribut.setType(to.node.getName());
+                    attributes.add(atribut);
+                }
+
+                if (to.node instanceof Klasa) {
+                    if (extendedBy != null)
+                        throw new Exception("Java language doesn't support multiple inheritance!");
+                    extendedBy = to.node.getName();
+                } else if (to.node instanceof Interfejs)
+                    implementedFrom.add(to.node.getName());
+
+                to.update();
+            }
+
+            public void update() {
+                for (GraphNode relationship : relationships) {
+                    if (relationship.node instanceof Interfejs && this.node instanceof Interfejs) {
+                        relationship.methodsForImplementation.addAll(this.methodsForImplementation);
+                    }
+                    if ((relationship.node instanceof Klasa || relationship.node instanceof Enum) && this.node instanceof Interfejs) {
+                        relationship.methods.addAll(this.methodsForImplementation);
+                    }
+                }
+            }
+        }
     }
 }

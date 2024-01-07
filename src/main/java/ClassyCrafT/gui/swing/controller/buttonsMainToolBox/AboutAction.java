@@ -25,13 +25,6 @@ public class AboutAction extends AbstractCAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        ToJavaClassSerializer toJavaClassSerializer = new ToJavaClassSerializer();
-        try {
-            toJavaClassSerializer.folderitize(ApplicationFramework.selectedItem.getObject(), new File("SavesClassy"));
-        } catch (Exception ex) {
-            Utils.publishActionImpossible(ex.getMessage());
-        }
-
         AboutUsView view = new AboutUsView();
         view.addWindowListener(new WindowAdapter() {
             @Override
