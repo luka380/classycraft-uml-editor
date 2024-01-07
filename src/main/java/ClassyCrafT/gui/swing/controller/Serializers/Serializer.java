@@ -1,6 +1,5 @@
 package ClassyCrafT.gui.swing.controller.Serializers;
 
-import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.Logger.Message;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
@@ -86,6 +85,16 @@ public class Serializer {
         g.dispose();
     }
 
+    public void serializeToJava(CProject projekat){
+        ToJavaClassSerializer toJavaClassSerializer = new ToJavaClassSerializer();
+        File file = getDefaultSaveFolder();
+        try {
+            toJavaClassSerializer.folderitize(projekat, file);
+        } catch (Exception ex) {
+            Utils.publishActionImpossible(ex.getMessage());
+        }
+    }
+
     public void saveProject() {
         saveProject(null);
     }
@@ -125,7 +134,7 @@ public class Serializer {
 
     public void saveDiagram() {
         DiagramView dijagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
-        if(!dijagram.changed)
+        if (!dijagram.changed)
             return;
 
         File folder = new File("./src/main/resources/DiagramBlueprints");
@@ -146,7 +155,7 @@ public class Serializer {
 
     public void openProject() {
         try {
-            CTreeNodeComposite project = openNode(CProject.class, null,"Project", projectExtension);
+            CTreeNodeComposite project = openNode(CProject.class, null, "Project", projectExtension);
             if (project != null)
                 ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) ApplicationFramework.treeModel.getObject().getRoot());
         } catch (IOException e) {
@@ -163,7 +172,7 @@ public class Serializer {
             }
             File folder = new File("./src/main/resources/DiagramBlueprints");
 
-            CTreeNode project = openNode(CDiagram.class, folder,"Diagram", diagramExtension);
+            CTreeNode project = openNode(CDiagram.class, folder, "Diagram", diagramExtension);
             if (project != null)
                 ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) cPackage);
         } catch (IOException e) {

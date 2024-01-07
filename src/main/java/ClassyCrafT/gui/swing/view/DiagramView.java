@@ -30,8 +30,8 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public CDiagram diagram;
     public Point scale = new Point(100, 100);
     public CommandManager commandManager = new CommandManager();
-    private AffineTransform af = new AffineTransform();
     public boolean changed = true;
+    private AffineTransform af = new AffineTransform();
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);

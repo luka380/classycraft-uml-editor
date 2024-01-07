@@ -33,7 +33,7 @@ public class ConnectionMenu extends StateView<Connection> {
         this.typeField.setPreferredSize(nameSize);
         this.attributeField.setPreferredSize(nameSize);
 
-        switch (copy.type){
+        switch (copy.type) {
             case DEPENDENCY:
                 typeField.setSelectedItem(dependency);
                 break;

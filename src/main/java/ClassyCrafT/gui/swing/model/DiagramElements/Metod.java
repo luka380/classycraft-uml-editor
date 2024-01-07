@@ -77,6 +77,7 @@ public class Metod extends ClassContent {
         }
         return "";
     }
+
     @JsonIgnore
     public int getOtherModifierInt() {
         return otherModifier;
@@ -84,7 +85,7 @@ public class Metod extends ClassContent {
 
     @Override
     public String toString() {
-        return (modifier.equals(AccessModifiers.DEFAULT)?"":modifier.name().toLowerCase()) + " " + getOtherModifier() + " " + getMethodString();
+        return (modifier.equals(AccessModifiers.DEFAULT) ? "" : modifier.name().toLowerCase()) + " " + getOtherModifier() + " " + getMethodString();
     }
 
     @JsonIgnore
