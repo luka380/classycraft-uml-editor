@@ -1,5 +1,6 @@
 package ClassyCrafT.gui.swing.controller.Serializers;
 
+import ClassyCrafT.PatternsAndImplementations.CommandPattern.AddComponentCommand;
 import ClassyCrafT.PatternsAndImplementations.Logger.Message;
 import ClassyCrafT.core.ApplicationFramework;
 import ClassyCrafT.gui.swing.controller.Utils;
@@ -27,7 +28,6 @@ public class Serializer {
     private final String diagramExtension = "classyd";
     private final String projectExtension = "classyp";
     public File defaultSaveFolder;
-    public File defaultDiagramFolder;
 
     public Serializer() {
         objectMapper = new ObjectMapper();
@@ -44,6 +44,7 @@ public class Serializer {
 
     public File getDefaultSaveFolder() {
         if (defaultSaveFolder == null) {
+            folderChooser.setCurrentDirectory(null);
             if (folderChooser.showOpenDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
                 defaultSaveFolder = folderChooser.getSelectedFile();
             }
@@ -72,6 +73,7 @@ public class Serializer {
             }
         } catch (IOException e) {
             Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Diagram could not be exported" + e.getMessage(), new Date()));
+            return;
         }
 
         try {
@@ -79,6 +81,7 @@ public class Serializer {
             Utils.getMessageGenerator().publish(new Message(Message.Type.NOTIFICATION, "Diagram exported successfully at location: " + expFile.getPath(), new Date()));
         } catch (IOException e) {
             Utils.publishActionImpossible();
+            return;
         }
         g.dispose();
     }
@@ -88,6 +91,10 @@ public class Serializer {
     }
 
     public void saveAsProject() {
+        fileChooser.setCurrentDirectory(null);
+        fileChooser.resetChoosableFileFilters();
+        fileChooser.setAcceptAllFileFilterUsed(false);
+        fileChooser.setFileFilter(new FileNameExtensionFilter("Project", projectExtension));
         if (fileChooser.showSaveDialog(ApplicationFramework.workingAreaView) == JFileChooser.APPROVE_OPTION) {
             saveProject(fileChooser.getSelectedFile());
         }
@@ -118,17 +125,16 @@ public class Serializer {
 
     public void saveDiagram() {
         DiagramView dijagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
-        if (getDefaultSaveFolder() == null)
+        if(!dijagram.changed)
             return;
-        if (defaultDiagramFolder == null) {
-            File folder = new File(getDefaultSaveFolder(), "DiagramFolder");
-            if (!folder.mkdir())
-                return;
-            else
-                defaultDiagramFolder = folder;
+
+        File folder = new File("./src/main/resources/DiagramBlueprints");
+        if (!folder.exists() && !folder.mkdirs()) {
+            Utils.getMessageGenerator().publish(new Message(Message.Type.ERROR, "Could not make diagram folder", new Date()));
+            return;
         }
 
-        File file = new File(defaultDiagramFolder, dijagram.diagram.getName() + "." + diagramExtension);
+        File file = new File(folder, dijagram.diagram.getName() + "." + diagramExtension);
 
         try {
             if (!saveNode(file, dijagram.diagram))
@@ -140,7 +146,7 @@ public class Serializer {
 
     public void openProject() {
         try {
-            CTreeNodeComposite project = openNode(CProject.class, "Project", projectExtension);
+            CTreeNodeComposite project = openNode(CProject.class, null,"Project", projectExtension);
             if (project != null)
                 ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) ApplicationFramework.treeModel.getObject().getRoot());
         } catch (IOException e) {
@@ -155,8 +161,9 @@ public class Serializer {
                 Utils.getMessageGenerator().publish(new Message(Message.Type.WARNING, "A package must be selected in order for diagram to be added", new Date()));
                 return;
             }
+            File folder = new File("./src/main/resources/DiagramBlueprints");
 
-            CTreeNode project = openNode(CDiagram.class, "Diagram", diagramExtension);
+            CTreeNode project = openNode(CDiagram.class, folder,"Diagram", diagramExtension);
             if (project != null)
                 ApplicationFramework.treeModel.getObject().insertNodeInto(project, (CTreeNodeComposite) cPackage);
         } catch (IOException e) {
@@ -188,8 +195,10 @@ public class Serializer {
         return true;
     }
 
-    private <T extends CTreeNodeComposite> CTreeNodeComposite openNode(Class<T> classtype, String extensionDescription, String extension) throws IOException {
+    private <T extends CTreeNodeComposite> CTreeNodeComposite openNode(Class<T> classtype, File currDirectory, String extensionDescription, String extension) throws IOException {
         fileChooser.resetChoosableFileFilters();
+        fileChooser.setAcceptAllFileFilterUsed(false);
+        fileChooser.setCurrentDirectory(currDirectory);
         fileChooser.setFileFilter(new FileNameExtensionFilter(extensionDescription, extension));
         if (fileChooser.showOpenDialog(ApplicationFramework.workingAreaView) != JFileChooser.APPROVE_OPTION) {
             return null;

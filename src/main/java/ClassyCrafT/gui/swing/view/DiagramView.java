@@ -31,6 +31,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
     public Point scale = new Point(100, 100);
     public CommandManager commandManager = new CommandManager();
     private AffineTransform af = new AffineTransform();
+    public boolean changed = true;
 
     public DiagramView(CDiagram diagram) {
         setDoubleBuffered(true);
@@ -58,6 +59,7 @@ public class DiagramView extends JInternalFrame implements Subscriber<CTreeNodeE
 
     @Override
     public void update(CTreeNodeEvent message) {
+        changed = true;
         referesh();
     }
 
