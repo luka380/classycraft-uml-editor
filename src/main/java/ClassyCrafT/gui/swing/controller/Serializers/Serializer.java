@@ -85,7 +85,7 @@ public class Serializer {
         g.dispose();
     }
 
-    public void serializeToJava(CProject projekat){
+    public void serializeToJava(CProject projekat) {
         ToJavaClassSerializer toJavaClassSerializer = new ToJavaClassSerializer();
         File file = getDefaultSaveFolder();
         try {
@@ -134,7 +134,7 @@ public class Serializer {
 
     public void saveDiagram() {
         DiagramView dijagram = (DiagramView) ApplicationFramework.workingAreaView.getProjectView().getTabbedPane().getSelectedComponent();
-        if (!dijagram.changed)
+        if (dijagram == null || !dijagram.changed)
             return;
 
         File folder = new File("./src/main/resources/DiagramBlueprints");

@@ -10,10 +10,7 @@ import ClassyCrafT.gui.swing.model.Project_Explorer.CTreeNodeComposite;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ToJavaClassSerializer {
@@ -55,8 +52,18 @@ public class ToJavaClassSerializer {
     }
 
     public void deleteFolders(File folder) {
-        for (File file : folder.listFiles()) {
-            deleteFolders(file);
+        List<File> hiddenFiles = new ArrayList<>();
+
+        if (folder != null && folder.isDirectory() && folder.listFiles() != null)
+            for (File file : folder.listFiles()) {
+                if (!file.isHidden())
+                    deleteFolders(file);
+                else
+                    hiddenFiles.add(file);
+            }
+
+        for (File hiddenFile : hiddenFiles) {
+            hiddenFile.delete();
         }
 
         folder.delete();
@@ -122,28 +129,24 @@ public class ToJavaClassSerializer {
             body.append(String.join(", ", node.implementedFrom));
         }
 
-        body.append(" {");
+        body.append(" {\n");
 
         for (Atribut attribute : node.attributes) {
-            body.append("\n\t").append(attribute.getModifier().equals(AccessModifiers.DEFAULT) ? "" : attribute.getModifier().name().toLowerCase());
+            body.append(attribute.getModifier().equals(AccessModifiers.DEFAULT) ? "" : attribute.getModifier().name().toLowerCase());
             if (attribute.isStatic())
                 body.append("static ");
 
-            body.append(attribute);
+            body.append(attribute).append(";").append("\n\t");
         }
-
-        body.append("\n\t");
 
         for (Metod method : node.methods) {
             if (treeNode instanceof Interfejs)
-                body.append(methodPrinter(method));
+                body.append(methodPrinter(method)).append(";");
             else
-                body.append(methodPrinter(method)).append("{}");
+                body.append(methodPrinter(method)).append("{\n\t}").append("\n\t");
         }
 
         if (!(treeNode instanceof Interfejs)) {
-            body.append("\n\t");
-
             for (Metod method : node.methodsForImplementation) {
                 body.append("\n\t@Override");
                 body.append(methodPrinter(method));
@@ -176,8 +179,8 @@ public class ToJavaClassSerializer {
     }
 
     public class Graph {
-        public Graph.GraphNode root = new GraphNode(null);
         private final Set<GraphNode> allGraphs = new HashSet<>();
+        public Graph.GraphNode root = new GraphNode(null);
 
         public Optional<GraphNode> find(CTreeNode node) {
             return allGraphs.stream().filter((g) -> g.node.equals(node)).findAny();
