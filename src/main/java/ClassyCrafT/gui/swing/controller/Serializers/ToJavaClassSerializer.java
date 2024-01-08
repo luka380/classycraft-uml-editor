@@ -220,6 +220,7 @@ public class ToJavaClassSerializer {
                 if (atribut != null) {
                     atribut.setType(to.node.getName());
                     attributes.add(atribut);
+                    return;
                 }
 
                 if (to.node instanceof Klasa) {
