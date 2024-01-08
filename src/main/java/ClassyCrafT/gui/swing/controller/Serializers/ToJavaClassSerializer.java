@@ -14,6 +14,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ToJavaClassSerializer {
+    public String packageName = "";
 
     public void generateJavaClass(File saveLocation, String className, String classContent) {
         String fullClassName = className;
@@ -42,6 +43,7 @@ public class ToJavaClassSerializer {
         }
 
         if (node instanceof CDiagram) {
+            packageName = node.getName();
             javatize(((CTreeNodeComposite) node).children, parentFolder);
             return;
         }
@@ -106,6 +108,8 @@ public class ToJavaClassSerializer {
         InterClass treeNode = node.node;
 
         StringBuilder body = new StringBuilder();
+
+        body.append("package ").append(packageName).append("\n\n");
 
         if (treeNode.getVisibility().equals(AccessModifiers.DEFAULT))
             body.append("public").append(" ");
@@ -233,10 +237,13 @@ public class ToJavaClassSerializer {
                 } else if (to.node instanceof Interfejs)
                     implementedFrom.add(to.node.getName());
 
-                to.update();
+                to.update(0);
             }
 
-            public void update() {
+            public void update(int depth) {//Limiting repetition because no cycle detection is implemented
+                if(depth> 100)
+                    return;
+
                 for (GraphNode relationship : relationships) {
                     if (relationship.node instanceof Interfejs && this.node instanceof Interfejs) {
                         relationship.methodsForImplementation.addAll(this.methodsForImplementation);
@@ -244,6 +251,7 @@ public class ToJavaClassSerializer {
                     if ((relationship.node instanceof Klasa || relationship.node instanceof Enum) && this.node instanceof Interfejs) {
                         relationship.methods.addAll(this.methodsForImplementation);
                     }
+                    relationship.update(depth + 1);
                 }
             }
         }
