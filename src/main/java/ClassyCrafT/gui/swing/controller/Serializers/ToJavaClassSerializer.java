@@ -106,7 +106,6 @@ public class ToJavaClassSerializer {
 
     public String stringitize(Graph.GraphNode node) {
         InterClass treeNode = node.node;
-
         StringBuilder body = new StringBuilder();
 
         body.append("package ").append(packageName).append("\n\n");
