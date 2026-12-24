@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Finds out which class a type name in a diagram means and replaces it by its full name. Type
@@ -76,13 +77,10 @@ final class TypeResolver {
             }
             // "Map.Entry" is enough for a nested class of a well-known one.
             int dot = name.indexOf('.');
-            String outer = JdkTypes.findFullName(name.substring(0, dot));
-            for (String candidate : outer == null ? List.of(name) : List.of(name, outer + name.substring(dot))) {
-                if (JdkTypes.find(candidate).isPresent()) {
-                    return candidate;
-                }
-            }
-            throw new UnknownTypeException("the type \"" + name + "\" does not exist or cannot be used");
+            Optional<String> nested = JdkTypes.findFullName(name.substring(0, dot)).map(o -> o + name.substring(dot));
+            return Stream.concat(Stream.of(name), nested.stream()).filter(n -> JdkTypes.find(n).isPresent())
+                    .findFirst().orElseThrow(() -> new UnknownTypeException("the type \"" + name
+                            + "\" does not exist or cannot be used"));
         }
         if (user.getTypeParameters().contains(name)) {
             if (inStaticMember) {
@@ -102,12 +100,8 @@ final class TypeResolver {
         if (elsewhere.size() == 1) {
             return requireVisible(elsewhere.getFirst(), user);
         }
-        String known = JdkTypes.findFullName(name);
-        if (known == null) {
-            throw new UnknownTypeException("the type \"" + name
-                    + "\" is unknown; draw it, or write a full name such as java.util.List");
-        }
-        return known;
+        return JdkTypes.findFullName(name).orElseThrow(() -> new UnknownTypeException("the type \"" + name
+                + "\" is unknown; draw it, or write a full name such as java.util.List"));
     }
 
     private String requireVisible(String fullName, Interclass user) throws UnknownTypeException {

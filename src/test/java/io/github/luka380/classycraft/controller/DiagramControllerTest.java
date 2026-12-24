@@ -176,6 +176,32 @@ class DiagramControllerTest {
         assertEquals("[- x: shop.main.Sale]", attributesOfUserIn("Other"));
     }
 
+    /** The class gets a name that a well-known class of Java has, and loses it again. */
+    @Test
+    void aRenameLeavesTheClassesOfJavaAlone() {
+        shop.addChild(diagram("Other", umlClass("User", "-x: String", "-y: List<Order>", "-z: List<String>")));
+        diagram.addChild(umlClass("Bill<String>", "-a: String", "-b: Order"));
+        app.projects.rename(order, "String");
+        assertEquals("[- x: java.lang.String, - y: List<String>, - z: List<java.lang.String>]",
+                attributesOfUserIn("Other"));
+        assertEquals("[- a: String, - b: shop.main.String]", attributesOfUserIn("Main"));
+        app.projects.rename(order, "Text");
+        assertEquals("[- x: java.lang.String, - y: List<Text>, - z: List<java.lang.String>]",
+                attributesOfUserIn("Other"));
+        assertEquals("[- a: String, - b: Text]", attributesOfUserIn("Main").replace("shop.main.", ""));
+        app.commands.undo();
+        app.commands.undo();
+        assertEquals("[- x: String, - y: List<Order>, - z: List<String>]", attributesOfUserIn("Other"));
+    }
+
+    @Test
+    void aRenameLeavesOtherClassesWithTheNewNameAlone() {
+        shop.addChild(diagram("Sales", umlClass("Sale")));
+        shop.addChild(diagram("Other", umlClass("User", "-x: Sale", "-y: Order")));
+        app.projects.rename(order, "Sale");
+        assertEquals("[- x: shop.sales.Sale, - y: shop.main.Sale]", attributesOfUserIn("Other"));
+    }
+
     private String attributesOfUserIn(String name) {
         Diagram place = shop.getDiagrams().stream().filter(d -> d.getName().equals(name)).findFirst().orElseThrow();
         return ((UmlClass) place.getInterclasses().getLast()).getAttributes().toString();

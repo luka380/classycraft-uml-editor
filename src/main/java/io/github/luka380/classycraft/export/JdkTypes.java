@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * <p>Type names come from project files, which are not trusted. A class is therefore only loaded from
  * the modules of Java itself, and only to look at it: none of its code runs.
  */
-final class JdkTypes {
+public final class JdkTypes {
 
     /** Package, then the classes that can be written with their simple name. */
     private static final Map<String, String> TABLE = Map.of(
@@ -75,9 +75,9 @@ final class JdkTypes {
     private JdkTypes() {
     }
 
-    /** The full name of a well-known class, or {@code null}. */
-    static String findFullName(String simpleName) {
-        return FULL_NAMES.get(simpleName);
+    /** The full name of a well-known class. */
+    public static Optional<String> findFullName(String simpleName) {
+        return Optional.ofNullable(FULL_NAMES.get(simpleName));
     }
 
     /**
