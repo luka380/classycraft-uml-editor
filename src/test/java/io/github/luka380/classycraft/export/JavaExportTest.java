@@ -31,6 +31,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Every test here gives the generated code to the real Java compiler. */
 class JavaExportTest {
@@ -202,6 +204,29 @@ class JavaExportTest {
                 assertThrows(CodeProblemsException.class, () -> exportElements(elements));
         assertTrue(problem.getMessage().contains(part), problem.getMessage());
         assertFalse(Files.exists(folder.resolve("p")), "nothing may be written");
+    }
+
+    /** The compiler would refuse every one of these, or needs a special option for it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"java.util.concurrent.ConcurrentLinkedQueue<String, String>",
+        "java.util.EnumMap<String, String>", "java.util.EnumMap<Shape, String>", "java.util.EnumSet<String>",
+        "java.util.EnumSet<? extends String>", "java.util.EnumSet<int[]>",
+        "java.util.concurrent.atomic.AtomicInteger<String>", "java.util.JumboEnumSet", "java.util.Map$Entry",
+        "java.util.Map.Nothing", "java.util.HashMap.Node", "java.util.concurrent.StructuredTaskScope",
+        "java.lang.foreign.Arena", "java.util.EnumMap<Color>"})
+    void typesOfJavaThatWouldNotCompileAreRefused(String type) {
+        assertProblem("in x, ", umlClass("Shape", "-x: " + type), umlEnum("Color", "RED"));
+    }
+
+    @Test
+    void typesOfJavaWithNestedClassesAndBounds() throws Exception {
+        exportElements(umlEnum("Color", "RED"), umlClass("Shape", "-a: java.util.Map.Entry<String, Color>",
+                "-b: Map.Entry<String, int[]>", "-c: java.util.EnumMap<Color, List<Shape>>",
+                "-d: java.util.EnumSet<java.time.Month>", "-e: java.util.EnumSet<? extends Color>",
+                "-f: Thread.State", "-g: java.util.concurrent.ConcurrentLinkedQueue<Shape>",
+                "-h: java.util.concurrent.DelayQueue<java.util.concurrent.RunnableScheduledFuture<String>>",
+                "-i: java.util.EnumMap", "-j: java.util.stream.BaseStream<String, Stream<String>>"));
+        assertContains("shop/main/Shape.java", "import java.util.Map.Entry;", "EnumMap<Color, List<Shape>> c;");
     }
 
     @Test

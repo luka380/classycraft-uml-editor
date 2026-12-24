@@ -282,8 +282,7 @@ final class ProjectAnalyzer {
         if (ownClass.isPresent() && target.isPresent()) {
             return isSubtype(own, ownClass.get(), inherited, target.get());
         }
-        return JdkTypes.isSubclass(own.name(), inherited.name())
-                && (inherited.arguments().isEmpty() || inherited.arguments().equals(own.arguments()));
+        return resolver.isSubtype(own, inherited);
     }
 
     private static JavaType withoutArray(JavaType type) {

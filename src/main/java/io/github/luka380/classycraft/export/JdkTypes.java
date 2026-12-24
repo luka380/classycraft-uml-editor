@@ -1,42 +1,52 @@
 package io.github.luka380.classycraft.export;
 
+import io.github.luka380.classycraft.repository.element.JavaType;
+import io.github.luka380.classycraft.repository.element.JavaType.Wildcard;
 import java.io.IOException;
+import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
+import java.lang.reflect.WildcardType;
 import java.net.URI;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
  * What the exporter knows about Java's own classes.
  *
- * <p>Type names come from project files, which are not trusted. No class is therefore ever loaded
- * by a name from a diagram: simple names are looked up in a fixed table and full names only as
- * files in the Java runtime image.
+ * <p>Type names come from project files, which are not trusted. A class is therefore only loaded if
+ * the Java runtime image contains it, and only to look at it: none of its code runs.
  */
 final class JdkTypes {
 
-    /** Package, then the classes that can be written with their simple name; a number is the count of type parameters. */
+    /** Package, then the classes that can be written with their simple name. */
     private static final Map<String, String> TABLE = Map.of(
             "java.lang", "Object String Integer Long Short Byte Character Boolean Double Float Number Void Math "
                     + "CharSequence StringBuilder StringBuffer Runnable Thread Throwable Exception RuntimeException "
                     + "Error IllegalArgumentException IllegalStateException UnsupportedOperationException Process "
-                    + "Cloneable AutoCloseable Iterable:1 Comparable:1 Class:1 ThreadLocal:1 Record Override",
-            "java.util", "List:1 ArrayList:1 LinkedList:1 Collection:1 Set:1 HashSet:1 LinkedHashSet:1 TreeSet:1 "
-                    + "SortedSet:1 NavigableSet:1 Queue:1 Deque:1 ArrayDeque:1 PriorityQueue:1 Vector:1 Stack:1 "
-                    + "Iterator:1 ListIterator:1 Comparator:1 Optional:1 Map:2 HashMap:2 LinkedHashMap:2 TreeMap:2 "
-                    + "SortedMap:2 NavigableMap:2 Hashtable:2 WeakHashMap:2 Date Calendar UUID Locale Random "
+                    + "Cloneable AutoCloseable Iterable Comparable Class ThreadLocal Record Override",
+            "java.util", "List ArrayList LinkedList Collection Set HashSet LinkedHashSet TreeSet "
+                    + "SortedSet NavigableSet Queue Deque ArrayDeque PriorityQueue Vector Stack "
+                    + "Iterator ListIterator Comparator Optional Map HashMap LinkedHashMap TreeMap "
+                    + "SortedMap NavigableMap Hashtable WeakHashMap Date Calendar UUID Locale Random "
                     + "Scanner Properties BitSet Currency Timer OptionalInt OptionalLong OptionalDouble",
-            "java.util.function", "Function:2 BiFunction:3 Supplier:1 Consumer:1 BiConsumer:2 Predicate:1 "
-                    + "BiPredicate:2 UnaryOperator:1 BinaryOperator:1",
-            "java.util.stream", "Stream:1 IntStream LongStream DoubleStream",
-            "java.util.concurrent", "Callable:1 Future:1 CompletableFuture:1 Executor ExecutorService "
-                    + "BlockingQueue:1 ConcurrentMap:2 ConcurrentHashMap:2 CountDownLatch TimeUnit",
+            "java.util.function", "Function BiFunction Supplier Consumer BiConsumer Predicate "
+                    + "BiPredicate UnaryOperator BinaryOperator",
+            "java.util.stream", "Stream IntStream LongStream DoubleStream",
+            "java.util.concurrent", "Callable Future CompletableFuture Executor ExecutorService "
+                    + "BlockingQueue ConcurrentMap ConcurrentHashMap CountDownLatch TimeUnit",
             "java.time", "LocalDate LocalDateTime LocalTime Instant Duration Period ZonedDateTime ZoneId "
                     + "OffsetDateTime DayOfWeek Month Year",
             "java.math", "BigDecimal BigInteger",
@@ -45,18 +55,16 @@ final class JdkTypes {
             "java.nio.file", "Path",
             "java.net", "URI URL Socket ServerSocket InetAddress");
 
+    /** Java 21 knows these packages and classes, but only compiles code with them after a special option. */
+    private static final List<String> PREVIEW = List.of("java.lang.ScopedValue", "java.lang.StringTemplate",
+            "java.lang.foreign", "java.lang.runtime.TemplateRuntime", "java.util.FormatProcessor",
+            "java.util.concurrent.StructureViolationException", "java.util.concurrent.StructuredTaskScope");
+
     private static final Map<String, String> FULL_NAMES = new HashMap<>();
-    private static final Map<String, Integer> PARAMETER_COUNTS = new HashMap<>();
 
     static {
-        TABLE.forEach((packageName, classes) -> {
-            for (String entry : classes.split(" ")) {
-                String[] parts = entry.split(":");
-                String fullName = packageName + "." + parts[0];
-                FULL_NAMES.put(parts[0], fullName);
-                PARAMETER_COUNTS.put(fullName, parts.length == 1 ? 0 : Integer.parseInt(parts[1]));
-            }
-        });
+        TABLE.forEach((packageName, classes) -> Arrays.stream(classes.split(" "))
+                .forEach(name -> FULL_NAMES.put(name, packageName + "." + name)));
     }
 
     private JdkTypes() {
@@ -67,24 +75,42 @@ final class JdkTypes {
         return FULL_NAMES.get(simpleName);
     }
 
-    /** The number of type parameters, if the class is in the table. */
-    static OptionalInt parameterCount(String fullName) {
-        Integer count = PARAMETER_COUNTS.get(fullName);
-        return count == null ? OptionalInt.empty() : OptionalInt.of(count);
+    /**
+     * The class with this full name, if every program may use it. A nested class is written as in
+     * Java, for example {@code java.util.Map.Entry}.
+     */
+    static Optional<Class<?>> find(String fullName) {
+        if (!fullName.startsWith("java.") && !fullName.startsWith("javax.")
+                || PREVIEW.stream().anyMatch(p -> (fullName + ".").startsWith(p + "."))) {
+            return Optional.empty();
+        }
+        for (int dot = fullName.lastIndexOf('.'); dot > 0; dot = fullName.lastIndexOf('.', dot - 1)) {
+            String packageName = fullName.substring(0, dot);
+            String className = fullName.substring(dot + 1).replace('.', '$');
+            String file = packageName.replace('.', '/') + "/" + className + ".class";
+            if (modulesOf(packageName).stream().anyMatch(module -> Files.exists(module.resolve(file)))) {
+                return load(packageName + "." + className)
+                        .filter(c -> isUsable(c) && fullName.equals(c.getCanonicalName()));
+            }
+        }
+        return Optional.empty();
     }
 
-    /** Whether the Java runtime contains a class with this full name. */
-    static boolean exists(String fullName) {
-        if (PARAMETER_COUNTS.containsKey(fullName)) {
-            return true;
+    private static Optional<Class<?>> load(String binaryName) {
+        try {
+            return Optional.of(Class.forName(binaryName, false, ClassLoader.getPlatformClassLoader()));
+        } catch (ClassNotFoundException e) {
+            return Optional.empty();
         }
-        int dot = fullName.lastIndexOf('.');
-        String packageName = fullName.substring(0, dot);
-        if (!packageName.startsWith("java.") && !packageName.startsWith("javax.")) {
-            return false;
+    }
+
+    private static boolean isUsable(Class<?> type) {
+        for (Class<?> c = type; c != null; c = c.getEnclosingClass()) {
+            if (!Modifier.isPublic(c.getModifiers())) {
+                return false;
+            }
         }
-        String file = fullName.replace('.', '/') + ".class";
-        return modulesOf(packageName).stream().anyMatch(module -> Files.exists(module.resolve(file)));
+        return type.getModule().isExported(type.getPackageName());
     }
 
     static boolean packageExists(String packageName) {
@@ -104,20 +130,57 @@ final class JdkTypes {
         }
     }
 
-    /**
-     * Whether one well-known class is a subclass of another. Only classes from the fixed table are
-     * loaded, never one that merely has its name in a diagram.
-     */
-    static boolean isSubclass(String fullName, String superName) {
-        if (!PARAMETER_COUNTS.containsKey(fullName) || !PARAMETER_COUNTS.containsKey(superName)) {
-            return false;
+    // ---- generic types ----
+
+    /** What the type parameters of a class must extend, as the given type arguments make it. */
+    static List<List<JavaType>> bounds(Class<?> generic, List<JavaType> arguments) {
+        Map<String, JavaType> values = valuesOf(generic, arguments);
+        return Arrays.stream(generic.getTypeParameters()).map(parameter -> Arrays.stream(parameter.getBounds())
+                .map(bound -> toJavaType(bound).substitute(values)).toList()).toList();
+    }
+
+    /** The parent class and the interfaces of a type, with their type arguments. */
+    static List<JavaType> parentsOf(JavaType type) {
+        Class<?> loaded = find(type.name()).orElse(null);
+        if (loaded == null || loaded == Object.class) {
+            return List.of();
         }
-        try {
-            ClassLoader loader = ClassLoader.getPlatformClassLoader();
-            return Class.forName(superName, false, loader)
-                    .isAssignableFrom(Class.forName(fullName, false, loader));
-        } catch (ClassNotFoundException e) {
-            return false;
+        List<Type> parents = new ArrayList<>(List.of(loaded.getGenericInterfaces()));
+        // An interface has no parent class, but can still be used as an Object.
+        parents.addFirst(Objects.requireNonNullElse(loaded.getGenericSuperclass(), Object.class));
+        boolean raw = type.arguments().isEmpty() && loaded.getTypeParameters().length > 0;
+        Map<String, JavaType> values = valuesOf(loaded, type.arguments());
+        return parents.stream().map(JdkTypes::toJavaType)
+                .map(parent -> raw ? Signature.erase(parent) : parent.substitute(values)).toList();
+    }
+
+    private static Map<String, JavaType> valuesOf(Class<?> generic, List<JavaType> arguments) {
+        Map<String, JavaType> values = new HashMap<>();
+        TypeVariable<?>[] parameters = generic.getTypeParameters();
+        for (int i = 0; i < Math.min(parameters.length, arguments.size()); i++) {
+            values.put(parameters[i].getName(), arguments.get(i));
         }
+        return values;
+    }
+
+    private static JavaType toJavaType(Type type) {
+        return switch (type) {
+            case Class<?> c when c.isArray() -> arrayOf(toJavaType(c.getComponentType()));
+            case Class<?> c -> JavaType.of(c.getCanonicalName());
+            case GenericArrayType array -> arrayOf(toJavaType(array.getGenericComponentType()));
+            case ParameterizedType generic -> toJavaType(generic.getRawType()).withArguments(
+                    Arrays.stream(generic.getActualTypeArguments()).map(JdkTypes::toJavaType).toList());
+            case WildcardType wildcard when wildcard.getLowerBounds().length > 0 ->
+                    toJavaType(wildcard.getLowerBounds()[0]).withWildcard(Wildcard.SUPER);
+            case WildcardType wildcard when wildcard.getUpperBounds()[0] == Object.class ->
+                    new JavaType(Wildcard.ANY, "", List.of(), 0);
+            case WildcardType wildcard -> toJavaType(wildcard.getUpperBounds()[0]).withWildcard(Wildcard.EXTENDS);
+            case TypeVariable<?> parameter -> JavaType.of(parameter.getName());
+            default -> throw new IllegalArgumentException("Unknown type " + type);
+        };
+    }
+
+    private static JavaType arrayOf(JavaType type) {
+        return new JavaType(type.wildcard(), type.name(), type.arguments(), type.dimensions() + 1);
     }
 }

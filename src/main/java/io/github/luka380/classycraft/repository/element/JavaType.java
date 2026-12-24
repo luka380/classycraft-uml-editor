@@ -106,6 +106,10 @@ public record JavaType(Wildcard wildcard, String name, List<JavaType> arguments,
         return new JavaType(wildcard, name, newArguments, dimensions);
     }
 
+    public JavaType withWildcard(Wildcard newWildcard) {
+        return new JavaType(newWildcard, name, arguments, dimensions);
+    }
+
     /** Replaces type parameters by real types, also inside arguments and arrays. */
     public JavaType substitute(Map<String, JavaType> values) {
         JavaType value = arguments.isEmpty() ? values.get(name) : null;
