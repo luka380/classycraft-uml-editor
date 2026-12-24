@@ -28,12 +28,15 @@ import io.github.luka380.classycraft.storage.Serializer;
 import io.github.luka380.classycraft.storage.Snapshot;
 import java.awt.Component;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.IntStream;
 import javax.swing.JComponent;
 import javax.swing.JTextArea;
 import org.junit.jupiter.api.AfterEach;
@@ -379,6 +382,8 @@ class EditorIT {
         user.rightClick();
         user.click("menu-Arrange");
         user.get("item-ALIGN_LEFT");
+        // Swing also opens a submenu a moment after the mouse has reached it.
+        Thread.sleep(400);
         user.key(KeyEvent.VK_ESCAPE);
         user.waitFor("the submenu to close", () -> !user.isVisible("item-ALIGN_LEFT"));
         assertTrue(user.isVisible("item-CUT"));
@@ -409,6 +414,71 @@ class EditorIT {
         assertEquals(2, diagram.getInterclasses().size(), "in a text field the key only deletes letters");
         user.key(KeyEvent.VK_BACK_SPACE);
         user.waitFor("the diagram to go", () -> diagram.getParent() == null);
+    }
+
+    @Test
+    void whatIsInsertedComesIntoView() throws Exception {
+        startWithDiagram();
+        user.ctrl(KeyEvent.VK_T);
+        user.get("templates");
+        for (int i = 0; i < 4; i++) {
+            user.key(KeyEvent.VK_DOWN);
+        }
+        user.ok();
+        user.waitFor("the template", () -> diagram.getInterclasses().size() > 3);
+        DiagramView view = user.view();
+        for (Interclass box : diagram.getInterclasses().subList(3, diagram.getInterclasses().size())) {
+            assertTrue(User.onEdt(() -> view.getCanvas().getVisibleRect().contains(view.locate(box))), box.getName());
+        }
+    }
+
+    @Test
+    void aVeryLargeDiagramFitsAndCanBeMoved() throws Exception {
+        Interclass[] boxes = IntStream.range(0, 900).mapToObj(i ->
+                at(umlClass("Class" + i, "-name: String"), i % 30 * 160, i / 30 * 120)).toArray(Interclass[]::new);
+        Path file = home.resolve("large.classyp");
+        new Serializer().saveProject(project("Large", pack("p", diagram("d", boxes))), file);
+        user = new User(home.resolve("settings"), Optional.of(file));
+        DiagramView view = user.view();
+        diagram = view.getDiagram();
+        user.key(KeyEvent.VK_L, KeyEvent.VK_CONTROL, KeyEvent.VK_SHIFT);
+        user.ctrl(KeyEvent.VK_9);
+        Rectangle visible = User.onEdt(() -> view.getCanvas().getVisibleRect());
+        for (Interclass box : diagram.getInterclasses()) {
+            assertTrue(visible.contains(User.onEdt(() -> view.locate(box))), box.getName());
+        }
+        user.ctrl(KeyEvent.VK_Z);
+        user.ctrl(KeyEvent.VK_0);
+        user.ctrl(KeyEvent.VK_A);
+        long time = User.onEdt(() -> {
+            long start = System.nanoTime();
+            for (int step = 1; step <= 5; step++) {
+                for (Interclass box : diagram.getInterclasses()) {
+                    box.setPosition(box.getPosition().plus(3, 3));
+                }
+            }
+            return System.nanoTime() - start;
+        });
+        assertTrue(time < Duration.ofMillis(1500).toNanos(), "five steps took " + Duration.ofNanos(time));
+    }
+
+    @Test
+    void aNumberThatIsNotAllowedIsExplained() throws Exception {
+        startWithDiagram();
+        user.click(box("Order"));
+        user.key(KeyEvent.VK_F4);
+        user.click(user.get("editor-tabs"), new Point(140, 15));
+        user.fill("rotation", "999");
+        user.click("height");
+        user.click("ok");
+        assertEquals("\"Rotation in degrees\" must be a whole number from 0 to 359.",
+                ((JTextArea) user.get("error")).getText());
+        user.fill("rotation", "4x");
+        user.click("ok");
+        assertTrue(user.isVisible("ok"), "part of a number is no number");
+        user.fill("rotation", "45");
+        user.ok();
+        assertEquals(45, box("Order").getRotation());
     }
 
     /** Swing components have keys of their own, which would never arrive at the menu bar. */

@@ -22,6 +22,7 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -35,7 +36,8 @@ import javax.swing.TransferHandler;
 /** One tab: an open diagram with its selection, zoom and scroll position. It observes the diagram. */
 public class DiagramView extends JPanel implements DiagramEditor {
 
-    private static final double MIN_ZOOM = 0.1;
+    /** Small enough to show the largest diagram as a whole. */
+    private static final double MIN_ZOOM = 0.01;
     private static final double MAX_ZOOM = 4;
     private static final double MAX_FIT_ZOOM = 1.5;
     private static final double MARGIN = 40;
@@ -70,6 +72,7 @@ public class DiagramView extends JPanel implements DiagramEditor {
     /** An area that must stay reachable although nothing is drawn there, so that zooming can centre. */
     private Rectangle2D extra = new Rectangle2D.Double();
     private Rectangle2D area = new Rectangle2D.Double();
+    private boolean areaIsOld;
 
     DiagramView(Diagram diagram, Listener listener, JPopupMenu menu) {
         super(new BorderLayout());
@@ -119,8 +122,12 @@ public class DiagramView extends JPanel implements DiagramEditor {
                 showDescription();
             }
         }
-        updateArea();
         canvas.repaint();
+        // Many elements can move at once, and the size of the canvas only matters after the last one.
+        if (!areaIsOld) {
+            areaIsOld = true;
+            SwingUtilities.invokeLater(this::updateArea);
+        }
     }
 
     private void showDescription() {
@@ -186,6 +193,20 @@ public class DiagramView extends JPanel implements DiagramEditor {
         listener.viewChanged(this);
     }
 
+    @Override
+    public void reveal(Collection<DiagramElement> elements) {
+        Rectangle2D visible = visibleArea();
+        elements.stream().map(e -> scene.painterOf(e).getPaintedBounds()).reduce(Rectangle2D::createUnion)
+                .filter(area -> !visible.contains(area))
+                .ifPresent(area -> showFrom(start(area.getX(), area.getWidth(), visible.getWidth()),
+                        start(area.getY(), area.getHeight(), visible.getHeight())));
+    }
+
+    /** Puts something into the middle or, if it is too long for that, shows where it begins. */
+    private static double start(double place, double length, double visible) {
+        return place - Math.max(MARGIN / 2, (visible - length) / 2);
+    }
+
     /** The view can be moved until only the edge of the diagram is left. */
     @Override
     public void pan(int dx, int dy) {
@@ -211,6 +232,7 @@ public class DiagramView extends JPanel implements DiagramEditor {
      * the scroll position is corrected, so that nothing jumps on the screen.
      */
     private void updateArea() {
+        areaIsOld = false;
         Rectangle2D wanted = wantedArea();
         Dimension size = new Dimension((int) Math.round(wanted.getWidth() * zoom),
                 (int) Math.round(wanted.getHeight() * zoom));

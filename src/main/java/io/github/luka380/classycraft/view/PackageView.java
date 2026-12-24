@@ -23,9 +23,11 @@ import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.geom.Point2D;
 import java.util.Arrays;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -78,7 +80,9 @@ public class PackageView extends JPanel implements DiagramView.Listener {
         title.setFont(title.getFont().deriveFont(Font.BOLD, 15f));
         subtitle.setName("open-subtitle");
         subtitle.setForeground(new Color(0x4B5563));
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 6));
+        // On a line of its own, each text can be as long as the window and is shortened with dots after that.
+        JPanel header = new JPanel(new GridLayout(0, 1));
+        header.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
         header.add(title);
         header.add(subtitle);
 
@@ -228,8 +232,8 @@ public class PackageView extends JPanel implements DiagramView.Listener {
 
     private void refresh() {
         ClassyNodeComposite open = context.getOpenNode().orElse(null);
-        title.setText(open == null ? "Welcome" : PlainText.of(open.getName()));
-        subtitle.setText(PlainText.of(describe(open)));
+        show(title, open == null ? "Welcome" : open.getName());
+        show(subtitle, describe(open));
         if (open == null) {
             showHint("Create a project or open one to begin.", ActionId.NEW_PROJECT, ActionId.OPEN);
         } else if (open instanceof Project) {
@@ -239,6 +243,11 @@ public class PackageView extends JPanel implements DiagramView.Listener {
             showHint("This package has no diagrams yet.", ActionId.ADD_DIAGRAM);
         }
         cards.show(content, tabs.getTabCount() == 0 ? EMPTY : TABS);
+    }
+
+    private static void show(JLabel label, String text) {
+        label.setText(PlainText.of(text));
+        label.setToolTipText(text.isEmpty() ? null : PlainText.of(text));
     }
 
     private static String describe(ClassyNodeComposite open) {

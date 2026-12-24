@@ -198,7 +198,7 @@ public class ActionManager {
         add(ActionId.PASTE, () -> context.getEditor().isPresent() && diagrams.canPaste(), () -> context.getEditor()
                 .ifPresent(editor -> select(editor, diagrams.paste(editor.getDiagram()))));
         onBoxes(ActionId.DUPLICATE, 1, (diagram, selection) ->
-                selection.set(diagrams.duplicate(diagram, elementsOf(selection))));
+                context.getEditor().ifPresent(e -> select(e, diagrams.duplicate(diagram, elementsOf(selection)))));
         onSelection(ActionId.DELETE, s -> !s.isEmpty(),
                 (diagram, selection) -> diagrams.delete(diagram, elementsOf(selection)));
         onEditor(ActionId.SELECT_ALL, editor -> editor.getSelection().set(editor.getDiagram().getElements()));
@@ -211,6 +211,7 @@ public class ActionManager {
     private static void select(DiagramEditor editor, List<DiagramElement> added) {
         if (!added.isEmpty()) {
             editor.getSelection().set(added);
+            editor.reveal(added);
         }
     }
 

@@ -13,6 +13,7 @@ import io.github.luka380.classycraft.repository.Diagram;
 import io.github.luka380.classycraft.repository.PackageNode;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.storage.Serializer;
+import java.awt.Component;
 import java.awt.EventQueue;
 import java.awt.Point;
 import java.awt.event.KeyEvent;
@@ -26,6 +27,7 @@ import javax.swing.JLabel;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -252,6 +254,23 @@ class ProjectIT {
         user.close(user.button("Delete"));
         user.close(user.get("cancel"));
         assertFalse(user.framework.getTemplateGallery().exists("Mine"));
+    }
+
+    @Test
+    void longNamesDoNotPushTheRestAway() {
+        user.doubleClickTree("people");
+        user.menu("Project", "RENAME");
+        user.fill("text", "p".repeat(100));
+        user.ok();
+        user.menu("Project", "EDIT_AUTHOR");
+        user.fill("text", "a".repeat(100));
+        user.ok();
+        for (String name : List.of("open-title", "open-subtitle")) {
+            Component label = user.get(name);
+            assertTrue(User.onEdt(() -> SwingUtilities.getRootPane(label).contains(SwingUtilities.convertPoint(label,
+                    label.getWidth() - 1, label.getHeight() - 1, SwingUtilities.getRootPane(label)))), name);
+        }
+        assertTrue(label("open-subtitle").startsWith("Project: Shop"));
     }
 
     @Test

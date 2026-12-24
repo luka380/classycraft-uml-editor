@@ -4,11 +4,15 @@ import io.github.luka380.classycraft.controller.DiagramEditor;
 import io.github.luka380.classycraft.controller.Selection;
 import io.github.luka380.classycraft.painter.DiagramScene;
 import io.github.luka380.classycraft.repository.Diagram;
+import io.github.luka380.classycraft.repository.element.DiagramElement;
 import io.github.luka380.classycraft.repository.element.Interclass;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 
 /** A diagram without a window. The mouse is moved by calling methods. */
@@ -20,6 +24,7 @@ public class FakeEditor implements DiagramEditor {
     Consumer<Graphics2D> overlay;
     double zoom = 1;
     final Point panned = new Point();
+    public final List<DiagramElement> revealed = new ArrayList<>();
 
     public FakeEditor(Diagram diagram, StateManager stateManager) {
         this.diagram = diagram;
@@ -92,6 +97,11 @@ public class FakeEditor implements DiagramEditor {
     @Override
     public void setZoom(double zoom, Point2D anchor) {
         this.zoom = zoom;
+    }
+
+    @Override
+    public void reveal(Collection<DiagramElement> elements) {
+        revealed.addAll(elements);
     }
 
     @Override
