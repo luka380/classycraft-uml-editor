@@ -7,6 +7,7 @@ import static io.github.luka380.classycraft.Uml.project;
 import static io.github.luka380.classycraft.Uml.umlClass;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.luka380.classycraft.TestApp;
@@ -18,6 +19,7 @@ import io.github.luka380.classycraft.storage.TemplateGallery.Template;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,12 +54,29 @@ class FileControllerTest {
     }
 
     @Test
-    void savingWithoutChangesDoesNothing() throws IOException {
-        app.dialogs.answer(file);
-        app.files.save(project);
-        Files.delete(file);
+    void savingWithoutChangesOnlySaysSo() throws IOException {
+        saveTo(project, file);
+        var time = Files.getLastModifiedTime(file);
+        app.takeNotifications();
         assertTrue(app.files.save(project));
-        assertFalse(Files.exists(file));
+        assertEquals(time, Files.getLastModifiedTime(file));
+        assertEquals(List.of("Project Web shop has no changes to save."), app.takeNotifications());
+    }
+
+    @Test
+    void aDeletedFileIsWrittenAgain() throws IOException {
+        saveTo(project, file);
+        Files.delete(file);
+        app.dialogs.answer(SaveChoice.CANCEL);
+        assertFalse(app.files.mayCloseAll(), "the content is nowhere else");
+        assertTrue(app.files.save(project));
+        assertTrue(Files.exists(file));
+        assertTrue(app.files.mayCloseAll());
+    }
+
+    private void saveTo(Project target, Path path) {
+        app.dialogs.answer(path);
+        assertTrue(app.files.saveAs(target));
     }
 
     @Test
@@ -72,13 +91,86 @@ class FileControllerTest {
     }
 
     @Test
-    void twoOpenProjectsCannotShareAFile() {
+    void twoOpenProjectsCannotShareAFile() throws IOException {
         Project other = project("Other");
         app.with(other);
-        app.dialogs.answer(file, file, true);
-        assertTrue(app.files.saveAs(project));
-        assertFalse(app.files.saveAs(other));
-        assertEquals(1, app.takeProblems().size());
+        saveTo(project, file);
+        byte[] before = Files.readAllBytes(file);
+        for (Path name : otherNamesOf(file)) {
+            app.dialogs.answer(name);
+            assertFalse(app.files.saveAs(other), name.toString());
+            assertTrue(app.takeProblems().getFirst().contains("belongs to the open project \"Web shop\""));
+        }
+        Files.delete(file);
+        app.dialogs.answer(home.resolve("x/../SHOP.classyp"));
+        assertFalse(app.files.saveAs(other), "the deleted file still belongs to its project");
+        Files.write(file, before);
+        assertTrue(other.getFile().isEmpty());
+    }
+
+    /** The same file through a link, a detour, a relative path and, where it is the same, in capitals. */
+    private List<Path> otherNamesOf(Path path) throws IOException {
+        List<Path> names = new ArrayList<>(List.of(path, home.resolve("../" + home.getFileName() + "/shop.classyp"),
+                Path.of("").toAbsolutePath().relativize(path)));
+        names.add(Files.createSymbolicLink(home.resolve("link.classyp"), path));
+        Path capitals = home.resolve("SHOP.classyp");
+        if (Files.exists(capitals)) {
+            names.add(capitals);
+        }
+        return names;
+    }
+
+    @Test
+    void openingAnOpenFileShowsTheProjectThatIsAlreadyThere() throws IOException {
+        saveTo(project, file);
+        app.projects.rename(project, "Gamma");
+        app.takeNotifications();
+        String before = app.snapshot();
+        for (Path name : otherNamesOf(file)) {
+            assertSame(project, app.files.open(name).orElseThrow(), name.toString());
+            assertEquals(List.of("Project Gamma is already open."), app.takeNotifications());
+        }
+        assertEquals(before, app.snapshot());
+        assertTrue(app.commands.canUndo(), "nothing was opened, so the history stays");
+        Files.writeString(file, "changed");
+        assertSame(project, app.files.open(file).orElseThrow());
+        assertTrue(app.takeProblems().getFirst().contains("another program has changed its file"));
+    }
+
+    @Test
+    void aProjectThatUndoBringsBackDoesNotClaimAFileThatWasReplaced() throws IOException {
+        Project other = project("Other");
+        app.with(other);
+        saveTo(project, file);
+        app.projects.remove(project);
+        app.dialogs.answer(file, true);
+        assertTrue(app.files.saveAs(other));
+        app.commands.undo();
+        assertEquals(2, app.explorer.getProjects().size());
+        assertTrue(project.isChanged(), "its content is in no file");
+        assertTrue(project.getFile().isEmpty());
+        assertFalse(other.isChanged());
+        app.dialogs.answer(home.resolve("second.classyp"));
+        assertTrue(app.files.save(project));
+        assertTrue(Files.readString(file).contains("Other"));
+    }
+
+    @Test
+    void aFileThatSomethingElseChangedIsNotReplacedWithoutAsking() throws IOException {
+        saveTo(project, file);
+        Files.writeString(file, "from outside");
+        app.projects.rename(diagram, "Changed");
+        app.dialogs.answer(FakeDialogs.CANCEL);
+        assertFalse(app.files.save(project));
+        assertEquals("from outside", Files.readString(file));
+        assertTrue(project.isChanged());
+        app.dialogs.answer(file, FakeDialogs.CANCEL);
+        assertFalse(app.files.saveAs(project));
+        assertTrue(app.dialogs.texts.getLast().contains("Another program has changed shop.classyp"));
+        app.dialogs.answer(true);
+        assertTrue(app.files.save(project));
+        app.projects.rename(diagram, "Again");
+        assertTrue(app.files.save(project), "the own file needs no question");
     }
 
     @Test
@@ -118,11 +210,11 @@ class FileControllerTest {
     }
 
     @Test
-    void theSameProjectCannotBeOpenedTwice() {
-        app.dialogs.answer(file);
-        app.files.save(project);
+    void twoProjectsWithOneNameCannotBeOpen() throws IOException {
+        saveTo(project, file);
+        Path copy = Files.copy(file, home.resolve("copy.classyp"));
         app.takeNotifications();
-        assertTrue(app.files.open(file).isEmpty());
+        assertTrue(app.files.open(copy).isEmpty());
         assertTrue(app.takeProblems().getFirst().contains("already open"));
     }
 

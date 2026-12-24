@@ -65,7 +65,7 @@ class UndoRedoTest {
     @BeforeEach
     void start() {
         app = new TestApp(home).with(project);
-        project.markSaved(home.resolve("shop.classyp"));
+        project.markSaved(home.resolve("shop.classyp"), "");
     }
 
     /** Runs a change and checks that undo and redo lead exactly to the states before and after it. */

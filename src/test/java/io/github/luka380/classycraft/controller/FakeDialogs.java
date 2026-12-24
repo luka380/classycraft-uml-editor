@@ -27,6 +27,8 @@ public class FakeDialogs implements Dialogs {
 
     /** The questions that were asked, by their titles. */
     public final List<String> questions = new ArrayList<>();
+    /** What the yes-or-no questions said. */
+    public final List<String> texts = new ArrayList<>();
     /** Why answers were refused. */
     public final List<String> refusals = new ArrayList<>();
     private final Deque<Object> answers = new ArrayDeque<>();
@@ -141,11 +143,12 @@ public class FakeDialogs implements Dialogs {
 
     @Override
     public boolean confirm(String title, String question, String yes) {
+        texts.add(question);
         return ask(title, true, b -> { }).orElse(false);
     }
 
     @Override
-    public SaveChoice askToSave(String projectName) {
+    public SaveChoice askToSave(String question) {
         return ask("Unsaved changes", SaveChoice.CANCEL, c -> { }).orElse(SaveChoice.CANCEL);
     }
 

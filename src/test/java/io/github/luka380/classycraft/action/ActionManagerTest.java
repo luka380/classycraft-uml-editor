@@ -169,7 +169,7 @@ class ActionManagerTest {
                 changesModel = false;
             }
             case OPEN -> {
-                project.markSaved(home);
+                project.markSaved(home, "");
                 dialogs.answer(FakeDialogs.CANCEL);
                 changesModel = false;
             }

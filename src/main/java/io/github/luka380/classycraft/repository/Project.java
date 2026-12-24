@@ -17,6 +17,7 @@ public class Project extends ClassyNodeComposite {
     private String author;
     private Path folder;
     private Path file;
+    private String fingerprint;
     private long state;
     private long savedState = NEVER_SAVED;
 
@@ -71,10 +72,25 @@ public class Project extends ClassyNodeComposite {
         return state != savedState;
     }
 
-    public void markSaved(Path savedFile) {
+    /** @param contentFingerprint stands for the content of the file as it was read or written */
+    public void markSaved(Path savedFile, String contentFingerprint) {
         file = savedFile;
+        fingerprint = contentFingerprint;
         folder = savedFile.toAbsolutePath().getParent();
         savedState = state;
+        publishChange();
+    }
+
+    /** Stands for the content that the file had when this project last read or wrote it. */
+    public Optional<String> getFingerprint() {
+        return Optional.ofNullable(fingerprint);
+    }
+
+    /** Called when another project has taken over the file. This one is then not saved anywhere. */
+    public void forgetFile() {
+        file = null;
+        fingerprint = null;
+        savedState = NEVER_SAVED;
         publishChange();
     }
 

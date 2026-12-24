@@ -104,7 +104,7 @@ class NodeTest {
         Project project = project("P");
         assertTrue(project.isChanged(), "a new project has no file yet");
         project.setState(1);
-        project.markSaved(Path.of("/tmp/p.classyp"));
+        project.markSaved(Path.of("/tmp/p.classyp"), "");
         assertFalse(project.isChanged());
         project.setState(0);
         assertTrue(project.isChanged());

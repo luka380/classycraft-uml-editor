@@ -9,7 +9,11 @@ public enum SystemEvent {
     PROJECT_SAVED(MessageType.NOTIFICATION, "Project %s saved to %s."),
     PROJECT_NOT_SAVED(MessageType.ERROR, "The project could not be saved. The old file was not changed.\n\n%s"),
     PROJECT_OPENED(MessageType.NOTIFICATION, "Project %s opened."),
-    PROJECT_ALREADY_OPEN(MessageType.WARNING, "A project named %s is already open. Close or rename it first."),
+    PROJECT_NOT_CHANGED(MessageType.NOTIFICATION, "Project %s has no changes to save."),
+    FILE_ALREADY_OPEN(MessageType.NOTIFICATION, "Project %s is already open."),
+    OPEN_FILE_CHANGED(MessageType.WARNING, "Project %s is already open, but another program has changed its file. "
+            + "To see the new content, remove the project from the tree and open the file again."),
+    NAME_ALREADY_OPEN(MessageType.WARNING, "A project named %s is already open. Close or rename it first."),
     FILE_NOT_OPENED(MessageType.ERROR, "%s could not be opened. The open projects were not changed.\n\n%s"),
     TEMPLATE_SAVED(MessageType.NOTIFICATION, "Template %s saved."),
     TEMPLATE_LOADED(MessageType.NOTIFICATION, "Template %s added to the diagram."),

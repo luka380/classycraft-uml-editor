@@ -129,8 +129,7 @@ public class ActionManager {
     private void addFileActions() {
         add(ActionId.NEW_PROJECT, () -> true, () -> projects.newProject().ifPresent(navigator::open));
         add(ActionId.OPEN, () -> true, () -> files.open().ifPresent(this::openFirstPackage));
-        add(ActionId.SAVE, () -> context.getProject().filter(Project::isChanged).isPresent(),
-                () -> context.getProject().ifPresent(files::save));
+        onProject(ActionId.SAVE, files::save);
         onProject(ActionId.SAVE_AS, files::saveAs);
         onEditor(ActionId.LOAD_TEMPLATE, editor -> select(editor, files.loadTemplate(editor.getDiagram())));
         onDiagram(ActionId.SAVE_TEMPLATE, files::saveAsTemplate);

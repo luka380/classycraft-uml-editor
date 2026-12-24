@@ -15,6 +15,7 @@ import io.github.luka380.classycraft.repository.Names;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.repository.ProjectExplorer;
 import io.github.luka380.classycraft.repository.element.DiagramElement;
+import io.github.luka380.classycraft.storage.Fingerprint;
 import io.github.luka380.classycraft.storage.Serializer;
 import io.github.luka380.classycraft.storage.Settings;
 import io.github.luka380.classycraft.storage.TemplateGallery;
@@ -62,12 +63,23 @@ public class FileController extends Controller {
         return dialogs.chooseProjectToOpen(settings.getFolder()).flatMap(this::open);
     }
 
-    /** The file is read completely before anything changes, so a bad file cannot harm the open projects. */
+    /**
+     * The file is read completely before anything changes, so a bad file cannot harm the open projects.
+     *
+     * @return the project of the file, which may have been open already
+     */
     public Optional<Project> open(Path file) {
+        Optional<Project> openAlready = explorer.getProjects().stream().filter(p -> isFileOf(p, file)).findFirst();
+        if (openAlready.isPresent()) {
+            Project project = openAlready.get();
+            report(isChangedOutside(project) ? SystemEvent.OPEN_FILE_CHANGED : SystemEvent.FILE_ALREADY_OPEN,
+                    project.getName());
+            return openAlready;
+        }
         try {
             Project project = serializer.openProject(file);
             if (!explorer.isNameFree(project.getName(), null)) {
-                report(SystemEvent.PROJECT_ALREADY_OPEN, project.getName());
+                report(SystemEvent.NAME_ALREADY_OPEN, project.getName());
                 return Optional.empty();
             }
             explorer.addChild(project);
@@ -84,10 +96,20 @@ public class FileController extends Controller {
 
     /** @return whether the project is saved now */
     public boolean save(Project project) {
-        if (!project.isChanged()) {
+        Optional<Path> file = project.getFile();
+        if (file.isEmpty()) {
+            return saveAs(project);
+        }
+        if (isSaved(project)) {
+            report(SystemEvent.PROJECT_NOT_CHANGED, project.getName());
             return true;
         }
-        return project.getFile().map(file -> write(project, file)).orElseGet(() -> saveAs(project));
+        return (!isChangedOutside(project) || mayWrite(project, file.get())) && write(project, file.get());
+    }
+
+    /** A project whose file was deleted is not saved, even if nothing was changed in it. */
+    private static boolean isSaved(Project project) {
+        return !project.isChanged() && project.getFile().filter(Files::exists).isPresent();
     }
 
     public boolean saveAs(Project project) {
@@ -96,22 +118,26 @@ public class FileController extends Controller {
                 () -> folder.resolve(toFileName(project.getName()) + "." + Serializer.PROJECT_EXTENSION));
         Optional<Path> chosen = dialogs.chooseProjectToSave(suggestion)
                 .map(f -> withExtension(f, List.of(Serializer.PROJECT_EXTENSION)));
-        if (chosen.isEmpty() || !mayWrite(chosen.get())) {
+        if (chosen.isEmpty()) {
             return false;
         }
         Path file = chosen.get();
-        boolean usedByOther = explorer.getProjects().stream().filter(p -> p != project)
-                .anyMatch(p -> p.getFile().filter(f -> isSameFile(f, file)).isPresent());
-        if (usedByOther) {
-            report(SystemEvent.PROJECT_NOT_SAVED, "Another open project is saved in " + file + ".");
+        Optional<Project> owner = explorer.getProjects().stream()
+                .filter(p -> p != project && isFileOf(p, file)).findFirst();
+        if (owner.isPresent()) {
+            report(SystemEvent.PROJECT_NOT_SAVED, file + " belongs to the open project \"" + owner.get().getName()
+                    + "\". Choose another name.");
             return false;
         }
-        return write(project, file);
+        return mayWrite(project, file) && write(project, file);
     }
 
     private boolean write(Project project, Path file) {
         try {
             serializer.saveProject(project, file);
+            // Undo can bring back a removed project. Its content is no longer in this file.
+            getCommandManager().getProjects().stream().filter(p -> p != project && isFileOf(p, file))
+                    .forEach(Project::forgetFile);
             rememberFolder(file);
             report(SystemEvent.PROJECT_SAVED, project.getName(), file);
             return true;
@@ -123,10 +149,11 @@ public class FileController extends Controller {
 
     /** @return false if the user wants to go back, or if saving failed */
     public boolean mayClose(Project project) {
-        if (!project.isChanged()) {
+        if (isSaved(project)) {
             return true;
         }
-        SaveChoice choice = dialogs.askToSave(project.getName());
+        SaveChoice choice = dialogs.askToSave("The project \"" + project.getName() + (project.isChanged()
+                ? "\" has changes that are not saved. Save them?" : "\" has lost its file. Save it again?"));
         return choice == SaveChoice.DISCARD || choice == SaveChoice.SAVE && save(project);
     }
 
@@ -257,6 +284,15 @@ public class FileController extends Controller {
         return project.flatMap(Project::getFolder).orElseGet(settings::getFolder);
     }
 
+    private boolean mayWrite(Project project, Path file) {
+        if (!isFileOf(project, file) || !isChangedOutside(project)) {
+            return mayWrite(file);
+        }
+        return dialogs.confirm("Replace file", "Another program has changed " + file.getFileName()
+                + " since ClassyCraft last read it. Replace it with the project \"" + project.getName()
+                + "\"?\n\nTo keep both, cancel and use \"Save as\".", "Replace");
+    }
+
     private boolean mayWrite(Path file) {
         return !Files.exists(file) || dialogs.confirm("Replace file",
                 file.getFileName() + " already exists. Replace it?", "Replace");
@@ -279,11 +315,35 @@ public class FileController extends Controller {
         }
     }
 
+    private static boolean isFileOf(Project project, Path file) {
+        return project.getFile().filter(f -> isSameFile(f, file)).isPresent();
+    }
+
+    /** Also recognizes a file by a link, by a relative path or in capital letters. */
     private static boolean isSameFile(Path a, Path b) {
         try {
-            return a.equals(b) || Files.exists(b) && Files.isSameFile(a, b);
+            if (Files.exists(a) && Files.exists(b)) {
+                return Files.isSameFile(a, b);
+            }
+            Path first = a.toAbsolutePath().normalize();
+            Path second = b.toAbsolutePath().normalize();
+            // A deleted file cannot say whether capital letters make a difference; to be safe, they do not.
+            return !Files.exists(a) && !Files.exists(b)
+                    && first.getFileName().toString().equalsIgnoreCase(second.getFileName().toString())
+                    && Files.isSameFile(first.getParent(), second.getParent());
         } catch (IOException e) {
             return false;
+        }
+    }
+
+    /** Whether something else has written to the file since the project was read from it or saved. */
+    private static boolean isChangedOutside(Project project) {
+        Optional<Path> file = project.getFile().filter(Files::exists);
+        try {
+            return file.isPresent()
+                    && !project.getFingerprint().equals(Optional.of(Fingerprint.of(file.get())));
+        } catch (IOException e) {
+            return true;
         }
     }
 

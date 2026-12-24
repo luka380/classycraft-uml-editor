@@ -153,9 +153,8 @@ public class SwingDialogs implements Dialogs {
     }
 
     @Override
-    public SaveChoice askToSave(String projectName) {
-        int answer = choose("Unsaved changes", "The project \"" + projectName
-                + "\" has changes that are not saved. Save them?", List.of("Save", "Don't save", "Cancel"));
+    public SaveChoice askToSave(String question) {
+        int answer = choose("Unsaved changes", question, List.of("Save", "Don't save", "Cancel"));
         return answer < 0 ? SaveChoice.CANCEL : SaveChoice.values()[answer];
     }
 

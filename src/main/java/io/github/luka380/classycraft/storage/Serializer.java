@@ -52,13 +52,15 @@ public class Serializer {
      * was saved can always be opened.
      */
     public void saveProject(Project project, Path file) throws IOException {
-        AtomicFile.write(file, toBytes(project));
-        project.markSaved(file);
+        byte[] content = toBytes(project);
+        AtomicFile.write(file, content);
+        project.markSaved(file, Fingerprint.of(content));
     }
 
     public Project openProject(Path file) throws IOException {
-        Project project = readProject(readLimited(file));
-        project.markSaved(file);
+        byte[] content = readLimited(file);
+        Project project = readProject(content);
+        project.markSaved(file, Fingerprint.of(content));
         return project;
     }
 

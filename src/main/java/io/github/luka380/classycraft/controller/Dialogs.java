@@ -64,7 +64,7 @@ public interface Dialogs {
 
     boolean confirm(String title, String question, String yes);
 
-    SaveChoice askToSave(String projectName);
+    SaveChoice askToSave(String question);
 
     void showAbout();
 }

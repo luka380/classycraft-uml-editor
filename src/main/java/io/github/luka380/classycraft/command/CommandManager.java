@@ -1,9 +1,13 @@
 package io.github.luka380.classycraft.command;
 
 import io.github.luka380.classycraft.observer.Publisher;
+import io.github.luka380.classycraft.repository.Project;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Executes commands and remembers them for undo and redo.
@@ -80,6 +84,12 @@ public class CommandManager extends Publisher<Optional<Command>> {
 
     public Optional<String> getRedoDescription() {
         return Optional.ofNullable(undone.peek()).map(e -> e.command().getDescription());
+    }
+
+    /** The projects that undo or redo can still bring back or change. */
+    public Set<Project> getProjects() {
+        return Stream.concat(done.stream(), undone.stream()).map(e -> e.command().getProject())
+                .collect(Collectors.toSet());
     }
 
     /** Forgets everything. Called when a project is opened, which cannot be undone. */
