@@ -3,6 +3,7 @@ package io.github.luka380.classycraft.view.dialog;
 import io.github.luka380.classycraft.repository.ValidationException;
 import javax.swing.JFormattedTextField;
 import javax.swing.JSpinner;
+import javax.swing.KeyStroke;
 import javax.swing.SpinnerNumberModel;
 
 /**
@@ -24,6 +25,8 @@ class NumberField extends JSpinner {
         setEditor(editor);
         field = editor.getTextField();
         field.setFocusLostBehavior(JFormattedTextField.PERSIST);
+        // Enter means "OK", as in every other field.
+        field.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "none");
     }
 
     /** The number as it stands in the field. */

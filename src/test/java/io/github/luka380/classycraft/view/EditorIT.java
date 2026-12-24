@@ -477,7 +477,8 @@ class EditorIT {
         user.click("ok");
         assertTrue(user.isVisible("ok"), "part of a number is no number");
         user.fill("rotation", "45");
-        user.ok();
+        user.key(KeyEvent.VK_ENTER);
+        user.waitFor("the dialog to close", () -> user.dialog().isEmpty());
         assertEquals(45, box("Order").getRotation());
     }
 

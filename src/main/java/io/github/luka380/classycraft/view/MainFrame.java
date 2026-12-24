@@ -44,6 +44,7 @@ import javax.swing.KeyStroke;
 import javax.swing.MenuElement;
 import javax.swing.MenuSelectionManager;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 /** The main window. It creates the controllers, because they need a window for their dialogs. */
 public class MainFrame extends JFrame implements Navigator {
@@ -61,6 +62,7 @@ public class MainFrame extends JFrame implements Navigator {
     private final ClassyTreeImplementation tree;
     private final PackageView packageView;
     private final StatusBar statusBar = new StatusBar(context);
+    private boolean refreshing;
 
     MainFrame(ApplicationFramework framework) {
         super("ClassyCraft");
@@ -101,7 +103,7 @@ public class MainFrame extends JFrame implements Navigator {
         add(statusBar, BorderLayout.SOUTH);
 
         setKeys(treeView);
-        explorer.addSubscriber(event -> refresh());
+        explorer.addSubscriber(event -> refreshSoon());
         context.addSubscriber(c -> refreshTitle());
         setIconImages(Icons.APPLICATION.images());
         setSizeAndPlace();
@@ -193,7 +195,16 @@ public class MainFrame extends JFrame implements Navigator {
         }
     }
 
+    /** Hundreds of elements can change at once; menus and title only need to follow the last change. */
+    private void refreshSoon() {
+        if (!refreshing) {
+            refreshing = true;
+            SwingUtilities.invokeLater(this::refresh);
+        }
+    }
+
     private void refresh() {
+        refreshing = false;
         actions.refresh();
         refreshTitle();
     }
