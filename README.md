@@ -136,7 +136,7 @@ GitHub Actions runs both.
 
 - An interface has methods but no constants.
 - Methods cannot have type parameters of their own, and type parameters cannot have bounds (`T extends X`).
-- An enum has values only, no fields or methods of its own.
+- An enum has values only. Fields and methods come from its connections.
 - Generalization works between elements of the same diagram. Other diagrams are reached through the types of
   attributes and parameters.
 - Exported methods are empty: they return `null`, `0` or `false`.
