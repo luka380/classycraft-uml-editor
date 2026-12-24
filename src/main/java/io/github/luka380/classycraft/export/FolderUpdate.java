@@ -13,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Changes several files of a folder together: either everything happens or nothing. The new files
@@ -28,6 +30,9 @@ final class FolderUpdate {
     }
 
     private static final String WORK_FOLDER = ".classycraft-";
+    private static final Pattern LEFTOVER = Pattern.compile(
+            Pattern.quote(WORK_FOLDER) + "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+    private static final Pattern WORK_FILE = Pattern.compile("(new|old)\\d+");
 
     private final Path folder;
     private final Map<String, byte[]> written = new LinkedHashMap<>();
@@ -168,8 +173,35 @@ final class FolderUpdate {
             for (String path : removed.keySet()) {
                 deleteEmptyFolders(folder.resolve(path).getParent());
             }
+            deleteLeftovers();
         } catch (IOException e) {
             // Intentionally ignored, see above.
+        }
+    }
+
+    /** An update that was killed could not delete its work folder. */
+    private void deleteLeftovers() throws IOException {
+        for (Path place : list(folder)) {
+            if (LEFTOVER.matcher(place.getFileName().toString()).matches() && RealFolders.isRealFolder(place)) {
+                List<Path> files = list(place);
+                if (files.stream().allMatch(FolderUpdate::isWorkFile)) {
+                    for (Path file : files) {
+                        Files.delete(file);
+                    }
+                    Files.delete(place);
+                }
+            }
+        }
+    }
+
+    private static boolean isWorkFile(Path file) {
+        return WORK_FILE.matcher(file.getFileName().toString()).matches()
+                && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static List<Path> list(Path place) throws IOException {
+        try (Stream<Path> files = Files.list(place)) {
+            return files.toList();
         }
     }
 

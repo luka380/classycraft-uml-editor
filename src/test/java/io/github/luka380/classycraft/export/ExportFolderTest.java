@@ -19,6 +19,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -242,6 +243,36 @@ class ExportFolderTest {
         Files.createSymbolicLink(list, outside);
         assertThrows(IOException.class, () -> prepare(umlClass("Order")));
         assertTrue(Files.isSymbolicLink(list));
+    }
+
+    /** A program that is killed cannot tidy up. */
+    @Test
+    void theRestOfAKilledExportIsRemoved() throws Exception {
+        export(umlClass("Order"));
+        Path rest = target.resolve("p/.classycraft-" + UUID.randomUUID());
+        Files.createDirectory(rest);
+        Files.writeString(rest.resolve("new0"), "class");
+        Files.writeString(rest.resolve("old12"), "class");
+        Path empty = Files.createDirectory(target.resolve("p/.classycraft-" + UUID.randomUUID()));
+
+        Path otherName = Files.createDirectory(target.resolve("p/.classycraft-notes"));
+        Files.writeString(otherName.resolve("new0"), "mine");
+        Path otherFile = Files.createDirectory(target.resolve("p/.classycraft-" + UUID.randomUUID()));
+        Files.writeString(otherFile.resolve("new0"), "mine");
+        Files.writeString(otherFile.resolve("notes.txt"), "mine");
+        Path outside = Files.createDirectory(target.resolve("outside"));
+        Files.writeString(outside.resolve("new0"), "mine");
+        Path link = Files.createSymbolicLink(target.resolve("p/.classycraft-" + UUID.randomUUID()), outside);
+        Path withLink = Files.createDirectory(target.resolve("p/.classycraft-" + UUID.randomUUID()));
+        Files.createSymbolicLink(withLink.resolve("new0"), outside);
+
+        export(umlClass("Order"));
+        assertFalse(Files.exists(rest));
+        assertFalse(Files.exists(empty));
+        for (Path stays : List.of(otherName.resolve("new0"), otherFile.resolve("new0"),
+                otherFile.resolve("notes.txt"), outside.resolve("new0"), link, withLink.resolve("new0"))) {
+            assertTrue(Files.exists(stays), stays.toString());
+        }
     }
 
     @Test
