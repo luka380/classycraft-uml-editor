@@ -245,7 +245,7 @@ public class FileController extends Controller {
                 return;
             }
             plan.run();
-            report(SystemEvent.CODE_EXPORTED, plan.getCount(), plan.getFolder());
+            report(SystemEvent.CODE_EXPORTED, describeResult(plan));
         } catch (CodeProblemsException e) {
             report(SystemEvent.DIAGRAM_HAS_PROBLEMS, e.getMessage());
         } catch (IOException e) {
@@ -327,6 +327,18 @@ public class FileController extends Controller {
     private static String shorten(List<String> files) {
         return files.stream().limit(SHOWN_FILES).collect(Collectors.joining("\n"))
                 + (files.size() > SHOWN_FILES ? "\n... and " + (files.size() - SHOWN_FILES) + " more" : "");
+    }
+
+    private static String describeResult(JavaExporter.Plan plan) {
+        int all = plan.getCount() + plan.getCountNextToFiles();
+        String text = all + (all == 1 ? " Java file" : " Java files") + " written to " + plan.getFolder() + ".";
+        return switch (plan.getCountNextToFiles()) {
+            case 0 -> text;
+            case 1 -> text + (all == 1 ? " It" : " 1 of them")
+                    + " ends in .new, because another file is in its place.";
+            default -> text + " " + plan.getCountNextToFiles()
+                    + " of them end in .new, because other files are in their place.";
+        };
     }
 
     private static boolean isFileOf(Project project, Path file) {

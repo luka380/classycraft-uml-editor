@@ -300,6 +300,22 @@ class FileControllerTest {
     }
 
     @Test
+    void theMessageAboutAnExportCountsEveryFile() throws IOException {
+        Path folder = home.resolve("web_shop");
+        assertEquals("1 Java file written to " + folder + ".", messageOfExport());
+        Files.writeString(folder.resolve("shop/main/Order.java"), "mine");
+        diagram.removeChild(diagram.getInterclasses().getFirst());
+        diagram.addChild(umlClass("Order", "-x: int"));
+        assertEquals("1 Java file written to " + folder
+                + ". It ends in .new, because another file is in its place.", messageOfExport());
+        diagram.removeChild(diagram.getInterclasses().getFirst());
+        diagram.addChild(umlClass("Order", "-y: int"));
+        diagram.addChild(umlClass("Bill"));
+        assertEquals("2 Java files written to " + folder
+                + ". 1 of them ends in .new, because another file is in its place.", messageOfExport());
+    }
+
+    @Test
     void theQuestionNamesTheFilesThatGo() {
         diagram.addChild(umlClass("Bill"));
         messageOfExport();

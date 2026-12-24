@@ -21,7 +21,7 @@ public enum SystemEvent {
     TEMPLATE_FAILED(MessageType.ERROR, "The template gallery reported a problem.\n\n%s"),
     IMAGE_EXPORTED(MessageType.NOTIFICATION, "Picture saved to %s."),
     IMAGE_NOT_EXPORTED(MessageType.ERROR, "The picture could not be saved.\n\n%s"),
-    CODE_EXPORTED(MessageType.NOTIFICATION, "%d Java files written to %s."),
+    CODE_EXPORTED(MessageType.NOTIFICATION, "%s"),
     CODE_NOT_EXPORTED(MessageType.ERROR, "The Java code could not be written.\n\n%s"),
     DIAGRAM_HAS_PROBLEMS(MessageType.ERROR, "This project would not compile as Java. Nothing was written.\n\n%s"),
     DIAGRAM_IS_EMPTY(MessageType.WARNING, "The diagram is empty, so there is nothing to export or print."),
