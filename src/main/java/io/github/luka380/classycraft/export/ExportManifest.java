@@ -23,7 +23,8 @@ final class ExportManifest {
 
     private static final String HEADING = "# Written by ClassyCraft to know which files here you have changed.";
     private static final String PROJECT = "# project: ";
-    private static final Pattern ENTRY = Pattern.compile("([0-9a-f]{64})  (.+)");
+    /** The export only writes Java files, so a line about any other file is not from it. */
+    private static final Pattern ENTRY = Pattern.compile("([0-9a-f]{64})  (.+\\.java(?:\\.new\\d*)?)");
 
     private final Path folder;
     private final String projectName;
@@ -34,11 +35,17 @@ final class ExportManifest {
         this.projectName = projectName;
     }
 
-    /** Lines that make no sense are skipped; their files then count as files of the user. */
+    /**
+     * Lines that make no sense are skipped; their files then count as files of the user. The list can
+     * come from somebody else, so it must not lead out of the folder, not even through a link.
+     */
     static ExportManifest read(Path folder) throws IOException {
         Path file = folder.resolve(FILE_NAME);
-        if (!Files.isRegularFile(file)) {
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
             return new ExportManifest(folder, "");
+        }
+        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException(file + " is not a file of ClassyCraft. Remove it or choose another folder.");
         }
         String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         ExportManifest manifest = new ExportManifest(folder, text.lines().filter(l -> l.startsWith(PROJECT))
@@ -50,8 +57,10 @@ final class ExportManifest {
 
     private boolean isInside(String path) {
         try {
-            Path file = folder.resolve(path).normalize();
-            return file.startsWith(folder.normalize()) && !file.equals(folder.normalize());
+            Path place = folder.getFileSystem().getPath(path);
+            return place.getRoot() == null && !place.startsWith("..")
+                    && place.normalize().toString().replace('\\', '/').equals(path)
+                    && RealFolders.findObstacle(folder, folder.resolve(place).getParent()).isEmpty();
         } catch (InvalidPathException e) {
             return false;
         }

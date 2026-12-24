@@ -300,6 +300,28 @@ class FileControllerTest {
     }
 
     @Test
+    void theQuestionNamesTheFilesThatGo() {
+        diagram.addChild(umlClass("Bill"));
+        messageOfExport();
+        messageOfExport();
+        assertFalse(app.dialogs.texts.getLast().contains("deleted"));
+        diagram.removeChild(diagram.getInterclasses().getLast());
+        messageOfExport();
+        assertTrue(app.dialogs.texts.getLast().contains(
+                "deleted, because the diagrams no longer need them:\nshop/main/Bill.java"));
+    }
+
+    private String messageOfExport() {
+        app.dialogs.answer(home);
+        if (Files.exists(home.resolve("web_shop"))) {
+            app.dialogs.answer(true);
+        }
+        app.files.exportJava(project);
+        assertEquals(1, app.messages.size());
+        return app.takeNotifications().getFirst();
+    }
+
+    @Test
     void printing() {
         app.files.print(diagram);
         assertEquals(List.of("Main"), app.printer.jobs);

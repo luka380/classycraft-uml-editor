@@ -30,8 +30,8 @@ public class JavaExporter {
         private final Path folder;
         private final FolderUpdate update;
         private final List<String> kept = new ArrayList<>();
-        private boolean writesNextToFiles;
         private int count;
+        private int nextToFiles;
 
         private Plan(Path folder) {
             this.folder = folder;
@@ -47,14 +47,19 @@ public class JavaExporter {
             return kept;
         }
 
-        /** Whether new code is written next to a file that stays. */
-        public boolean writesNextToFiles() {
-            return writesNextToFiles;
+        /** The files of the last export that are no longer needed, as places below the folder. */
+        public List<String> getDeleted() {
+            return update.getDeleted();
         }
 
-        /** The number of Java files that are up to date after the export. */
+        /** The number of Java files that are up to date after the export, without those next to a kept file. */
         public int getCount() {
             return count;
+        }
+
+        /** The number of files with new code that are written next to a file that stays. */
+        public int getCountNextToFiles() {
+            return nextToFiles;
         }
 
         /** Does everything or, if something goes wrong, nothing. */
@@ -82,6 +87,8 @@ public class JavaExporter {
             return plan;
         }
         ExportManifest manifest = new ExportManifest(folder, project.getName());
+        // The list comes first and gets its content below: a killed export then leaves no file that is not in it.
+        plan.update.write(ExportManifest.FILE_NAME, manifest.toBytes());
         for (SourceFile source : sources) {
             String path = source.path().toString().replace('\\', '/');
             byte[] code = source.code().getBytes(StandardCharsets.UTF_8);
@@ -92,6 +99,7 @@ public class JavaExporter {
             plan.update.remove(ExportManifest.FILE_NAME, Fingerprint.of(folder.resolve(ExportManifest.FILE_NAME)));
         }
         plan.update.write(ExportManifest.FILE_NAME, manifest.toBytes());
+        plan.update.requireNoLinks();
         return plan;
     }
 
@@ -122,7 +130,7 @@ public class JavaExporter {
         }
         plan.update.write(place, code);
         manifest.put(place, fingerprint);
-        plan.writesNextToFiles = true;
+        plan.nextToFiles++;
     }
 
     /** Whether nothing is in this place or only an unchanged file of the last export, which then goes. */

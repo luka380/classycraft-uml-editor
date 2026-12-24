@@ -312,14 +312,21 @@ public class FileController extends Controller {
     private static String describe(JavaExporter.Plan plan) {
         String text = plan.getFolder() + " already exists.\n\nThe files of the last export are replaced. "
                 + "Everything else stays as it is.";
-        List<String> kept = plan.getKept();
-        if (!kept.isEmpty()) {
-            text += "\n\nThese files stay too, because you have changed them or they are not from ClassyCraft:\n"
-                    + kept.stream().limit(SHOWN_FILES).collect(Collectors.joining("\n"))
-                    + (kept.size() > SHOWN_FILES ? "\n... and " + (kept.size() - SHOWN_FILES) + " more" : "");
+        if (!plan.getDeleted().isEmpty()) {
+            text += "\n\nThese files are deleted, because the diagrams no longer need them:\n"
+                    + shorten(plan.getDeleted());
         }
-        return plan.writesNextToFiles() ? text + "\n\nThe new code is written next to them, in files that end in .new."
+        if (!plan.getKept().isEmpty()) {
+            text += "\n\nThese files stay too, because you have changed them or they are not from ClassyCraft:\n"
+                    + shorten(plan.getKept());
+        }
+        return plan.getCountNextToFiles() > 0 ? text + "\n\nThe new code is written next to them, in files that end in .new."
                 : text;
+    }
+
+    private static String shorten(List<String> files) {
+        return files.stream().limit(SHOWN_FILES).collect(Collectors.joining("\n"))
+                + (files.size() > SHOWN_FILES ? "\n... and " + (files.size() - SHOWN_FILES) + " more" : "");
     }
 
     private static boolean isFileOf(Project project, Path file) {

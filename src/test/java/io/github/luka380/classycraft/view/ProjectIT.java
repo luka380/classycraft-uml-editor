@@ -233,7 +233,7 @@ class ProjectIT {
         user.ctrl(KeyEvent.VK_J);
         user.waitFor("the folder window", () -> user.dialog().isPresent());
         user.close(user.button("Choose"));
-        waitForStatus("Java files written");
+        waitForStatus("written to");
         assertTrue(Files.exists(home.resolve("shop/orders/main/Order.java")));
     }
 

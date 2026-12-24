@@ -27,6 +27,8 @@ final class FolderUpdate {
         void run() throws IOException;
     }
 
+    private static final String WORK_FOLDER = ".classycraft-";
+
     private final Path folder;
     private final Map<String, byte[]> written = new LinkedHashMap<>();
     private final Map<String, String> removed = new LinkedHashMap<>();
@@ -50,11 +52,23 @@ final class FolderUpdate {
         return removed.containsKey(path);
     }
 
+    /** The files that go without a new one in their place. */
+    List<String> getDeleted() {
+        return removed.keySet().stream().filter(path -> !written.containsKey(path)).toList();
+    }
+
+    /** Links are refused, because they would lead the update to files outside the folder. */
+    void requireNoLinks() throws IOException {
+        for (String path : written.keySet()) {
+            RealFolders.requireNoObstacle(folder, folder.resolve(path).getParent());
+        }
+    }
+
     void run() throws IOException {
         if (written.isEmpty() && removed.isEmpty()) {
             return;
         }
-        Path work = folder.resolve(".classycraft-" + UUID.randomUUID());
+        Path work = folder.resolve(WORK_FOLDER + UUID.randomUUID());
         try {
             createFolder(work);
             List<Path> fresh = writeNewFiles(work);
@@ -85,7 +99,9 @@ final class FolderUpdate {
         int number = 0;
         for (Map.Entry<String, String> old : removed.entrySet()) {
             Path file = folder.resolve(old.getKey());
-            if (!Fingerprint.of(file).equals(old.getValue())) {
+            RealFolders.requireNoObstacle(folder, file.getParent());
+            if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
+                    || !Fingerprint.of(file).equals(old.getValue())) {
                 throw new IOException(file + " was changed during the export.");
             }
             Path safe = work.resolve("old" + number++);
@@ -95,6 +111,7 @@ final class FolderUpdate {
     }
 
     private void place(Path file, Path target) throws IOException {
+        RealFolders.requireNoObstacle(folder, target.getParent());
         createFolder(target.getParent());
         if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException(target + " appeared during the export.");
@@ -127,7 +144,17 @@ final class FolderUpdate {
         }
         if (!complete) {
             throw new IOException(reason.getMessage() + "\nNot everything could be put back. The old files are in "
-                    + work + ".", reason);
+                    + keep(work) + ".", reason);
+        }
+    }
+
+    /** With another name, the next update does not take the folder for a leftover. */
+    private Path keep(Path work) {
+        Path safe = folder.resolve("old-files-" + work.getFileName().toString().substring(WORK_FOLDER.length()));
+        try {
+            return Files.move(work, safe);
+        } catch (IOException e) {
+            return work;
         }
     }
 
@@ -148,7 +175,7 @@ final class FolderUpdate {
 
     private void deleteEmptyFolders(Path start) throws IOException {
         try {
-            for (Path place = start; !place.equals(folder) && Files.isDirectory(place); place = place.getParent()) {
+            for (Path place = start; !place.equals(folder) && RealFolders.isRealFolder(place); place = place.getParent()) {
                 Files.delete(place);
             }
         } catch (DirectoryNotEmptyException e) {

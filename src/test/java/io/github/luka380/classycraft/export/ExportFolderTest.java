@@ -10,15 +10,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.luka380.classycraft.repository.ClassyNode;
+import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.storage.Fingerprint;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 /** What an export does to a folder that is already used. Nobody may lose a file that they worked on. */
@@ -79,13 +82,13 @@ class ExportFolderTest {
 
         JavaExporter.Plan plan = export(umlClass("Order", "-x: int"));
         assertEquals(List.of(MAIN + "Order.java", MAIN + "Old.java"), plan.getKept());
-        assertTrue(plan.writesNextToFiles());
+        assertEquals(1, plan.getCountNextToFiles());
         assertEquals(mine, Files.readString(file("Order.java")));
         assertTrue(Files.exists(file("Old.java")));
         assertTrue(Files.readString(file("Order.java.new")).contains("int x"));
 
         plan = export(umlClass("Order", "-x: int"));
-        assertFalse(plan.writesNextToFiles(), "the same code again is nothing new");
+        assertEquals(0, plan.getCountNextToFiles(), "the same code again is nothing new");
         assertTrue(Files.exists(file("Order.java.new")), "it still waits for the user");
 
         Files.writeString(file("Order.java.new"), "notes");
@@ -142,12 +145,14 @@ class ExportFolderTest {
         assertEquals("changed in between", Files.readString(file("Old.java")));
         assertFalse(Files.readString(file("Order.java")).contains("int x"));
 
+        Project more = project("P", pack("more", diagram("d", umlClass("A"))));
+        JavaExporter.Plan blocked = new JavaExporter().prepare(more, target);
         Files.writeString(target.resolve("p/more"), "a file");
         String withFile = content();
-        JavaExporter.Plan blocked = new JavaExporter().prepare(
-                project("P", pack("more", diagram("d", umlClass("A")))), target);
-        String problem = assertThrows(IOException.class, blocked::run).getMessage();
-        assertTrue(problem.contains("needs a folder with this name"), problem);
+        for (Executable attempt : List.<Executable>of(blocked::run, () -> new JavaExporter().prepare(more, target))) {
+            String problem = assertThrows(IOException.class, attempt).getMessage();
+            assertTrue(problem.contains("needs a folder with this name"), problem);
+        }
         assertEquals(withFile, content());
     }
 
@@ -183,6 +188,60 @@ class ExportFolderTest {
                 hash + "  ../outside.txt\n" + hash + "  " + outside + "\n" + hash + "  \0\nnonsense\n");
         export(umlClass("Order"));
         assertTrue(Files.exists(outside));
+    }
+
+    @Test
+    void onlyFilesThatAnExportCouldHaveWrittenAreDeleted() throws Exception {
+        export(umlClass("Order"));
+        Path notes = Files.writeString(target.resolve("p/notes.txt"), "mine");
+        Files.writeString(target.resolve("p/.classycraft-export"),
+                Fingerprint.of(notes) + "  notes.txt\n", StandardOpenOption.APPEND);
+        JavaExporter.Plan plan = export(umlClass("Bill"));
+        assertTrue(Files.exists(notes));
+        assertEquals(List.of(MAIN + "Order.java"), plan.getDeleted(), "what goes is named");
+    }
+
+    @Test
+    void theExportNeverDeletesThroughALink() throws Exception {
+        export(umlClass("Order"));
+        Path outside = Files.createDirectory(target.resolve("outside"));
+        Path victim = Files.writeString(outside.resolve("Victim.java"), "x");
+        Files.createSymbolicLink(target.resolve("p/link"), outside);
+        Files.writeString(target.resolve("p/.classycraft-export"),
+                Fingerprint.of(victim) + "  link/Victim.java\n", StandardOpenOption.APPEND);
+        export(umlClass("Order", "-x: int"));
+        assertTrue(Files.exists(victim));
+        assertTrue(Files.exists(target.resolve("p/link")));
+    }
+
+    @Test
+    void theExportNeverWritesThroughALink() throws Exception {
+        export(umlClass("Order"));
+        Path outside = target.resolve("outside");
+        Files.move(target.resolve("p/shop"), outside);
+        Files.createSymbolicLink(target.resolve("p/shop"), outside);
+        String before = content();
+        for (ClassyNode changed : List.of(umlClass("Order", "-x: int"), umlClass("Bill"))) {
+            String problem = assertThrows(IOException.class, () -> prepare(changed)).getMessage();
+            assertTrue(problem.contains("is a link"), problem);
+        }
+        assertEquals(before, content());
+
+        Files.delete(target.resolve("p/shop"));
+        JavaExporter.Plan plan = prepare(umlClass("Order"));
+        Files.createSymbolicLink(target.resolve("p/shop"), outside);
+        assertThrows(IOException.class, plan::run, "the link came after the question");
+        assertEquals(before, content());
+    }
+
+    @Test
+    void theListOfFilesIsNoLink() throws Exception {
+        export(umlClass("Order"));
+        Path list = target.resolve("p/.classycraft-export");
+        Path outside = Files.move(list, target.resolve("list"));
+        Files.createSymbolicLink(list, outside);
+        assertThrows(IOException.class, () -> prepare(umlClass("Order")));
+        assertTrue(Files.isSymbolicLink(list));
     }
 
     @Test
