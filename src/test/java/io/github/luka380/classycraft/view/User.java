@@ -7,6 +7,7 @@ import java.awt.AWTException;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dialog;
+import java.awt.KeyboardFocusManager;
 import java.awt.Point;
 import java.awt.Robot;
 import java.awt.Window;
@@ -91,6 +92,10 @@ final class User implements AutoCloseable {
     MainFrame frame() {
         return (MainFrame) Arrays.stream(Window.getWindows()).filter(w -> w instanceof MainFrame && w.isShowing())
                 .findFirst().orElseThrow();
+    }
+
+    private static boolean hasFocus() {
+        return onEdt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() != null);
     }
 
     boolean isClosed() {
@@ -202,11 +207,12 @@ final class User implements AutoCloseable {
         click(get(name));
     }
 
-    /** Presses a button that closes the dialog, and waits until it is gone. */
+    /** Presses a button that closes the dialog, and waits until it is gone and its owner has the keyboard. */
     void close(Component button) {
         Dialog open = dialog().orElseThrow();
         click(button);
         waitFor("the dialog \"" + open.getTitle() + "\" to close", () -> !open.isShowing());
+        waitFor("the focus after the dialog \"" + open.getTitle() + "\"", () -> isClosed() || hasFocus());
     }
 
     void ok() {

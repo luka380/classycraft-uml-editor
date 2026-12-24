@@ -160,6 +160,10 @@
         <profile>
             <!-- GUI tests move the mouse and type. Run them on a virtual screen: gui-tests/run-in-docker.sh -->
             <id>gui</id>
+            <properties>
+                <!-- The X display with 800 x 600 points; all other GUI tests use the normal one. -->
+                <small.display>:98</small.display>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
@@ -171,10 +175,27 @@
                         </configuration>
                         <executions>
                             <execution>
+                                <id>large-screen</id>
                                 <goals>
                                     <goal>integration-test</goal>
                                     <goal>verify</goal>
                                 </goals>
+                                <configuration>
+                                    <excludedGroups>small-screen</excludedGroups>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>small-screen</id>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                                <configuration>
+                                    <groups>small-screen</groups>
+                                    <environmentVariables>
+                                        <DISPLAY>${small.display}</DISPLAY>
+                                    </environmentVariables>
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>

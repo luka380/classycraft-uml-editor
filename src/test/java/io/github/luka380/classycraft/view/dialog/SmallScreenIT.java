@@ -26,7 +26,6 @@ import java.awt.Container;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.EventQueue;
-import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.Window;
@@ -47,13 +46,15 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Opens every window of the application on the second screen, which has only 800 x 600 points. */
+/** Opens every window of the application on a screen that has only 800 x 600 points. */
+@Tag("small-screen")
 class SmallScreenIT {
 
     private static final Duration PATIENCE = Duration.ofSeconds(15);
@@ -66,13 +67,12 @@ class SmallScreenIT {
 
     @BeforeEach
     void start() throws Exception {
-        GraphicsDevice[] devices = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
-        assertEquals(2, devices.length, "gui-tests/run.sh starts two screens");
-        screen = devices[1].getDefaultConfiguration().getBounds();
-        assertEquals(new Dimension(800, 600), screen.getSize());
+        screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice()
+                .getDefaultConfiguration().getBounds();
+        assertEquals(new Dimension(800, 600), screen.getSize(), "gui-tests/run.sh starts this screen");
         owner = onEdt(() -> {
             FlatLightLaf.setup();
-            JFrame frame = new JFrame(devices[1].getDefaultConfiguration());
+            JFrame frame = new JFrame();
             frame.setBounds(screen);
             frame.setVisible(true);
             return frame;

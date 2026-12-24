@@ -4,14 +4,19 @@ set -eu
 
 cp -r /source/.mvn /source/mvnw /source/pom.xml /source/src /source/examples .
 
-# The second screen is small, to see whether every window fits on it.
-Xvfb :99 -screen 0 1600x900x24 -screen 1 800x600x24 -nolisten tcp &
-export DISPLAY=:99
-for _ in $(seq 50); do
-    [ -e /tmp/.X11-unix/X99 ] && break
-    sleep 0.1
-done
-openbox &
-DISPLAY=:99.1 openbox &
+# start_screen NUMBER SIZE: a virtual screen with a window manager
+start_screen() {
+    Xvfb ":$1" -screen 0 "$2x24" -nolisten tcp &
+    for _ in $(seq 50); do
+        [ -e "/tmp/.X11-unix/X$1" ] && break
+        sleep 0.1
+    done
+    DISPLAY=":$1" openbox &
+}
 
-sh ./mvnw --batch-mode --no-transfer-progress -Pgui verify "$@"
+# The second screen is small, to see whether every window fits on it. It needs a server of its own:
+# two window managers on one server share the keyboard, and each can take it away from the other.
+start_screen 99 1600x900
+start_screen 98 800x600
+
+DISPLAY=:99 sh ./mvnw --batch-mode --no-transfer-progress -Pgui verify "$@"
