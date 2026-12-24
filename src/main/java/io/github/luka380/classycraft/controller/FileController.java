@@ -320,7 +320,8 @@ public class FileController extends Controller {
             text += "\n\nThese files stay too, because you have changed them or they are not from ClassyCraft:\n"
                     + shorten(plan.getKept());
         }
-        return plan.getCountNextToFiles() > 0 ? text + "\n\nThe new code is written next to them, in files that end in .new."
+        return plan.getCountNextToFiles() > 0
+                ? text + "\n\nThe new code is written next to them, in files that end in .new."
                 : text;
     }
 

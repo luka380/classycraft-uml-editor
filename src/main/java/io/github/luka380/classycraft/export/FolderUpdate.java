@@ -207,8 +207,10 @@ final class FolderUpdate {
 
     private void deleteEmptyFolders(Path start) throws IOException {
         try {
-            for (Path place = start; !place.equals(folder) && RealFolders.isRealFolder(place); place = place.getParent()) {
+            Path place = start;
+            while (!place.equals(folder) && RealFolders.isRealFolder(place)) {
                 Files.delete(place);
+                place = place.getParent();
             }
         } catch (DirectoryNotEmptyException e) {
             // Other files are still in it.
