@@ -3,6 +3,7 @@ package io.github.luka380.classycraft.controller;
 import io.github.luka380.classycraft.command.AddNodesCommand;
 import io.github.luka380.classycraft.command.ChangeValueCommand;
 import io.github.luka380.classycraft.command.CommandManager;
+import io.github.luka380.classycraft.command.EditElementsCommand;
 import io.github.luka380.classycraft.command.RemoveNodesCommand;
 import io.github.luka380.classycraft.controller.Dialogs.DiagramDetails;
 import io.github.luka380.classycraft.controller.Dialogs.ProjectDetails;
@@ -16,6 +17,7 @@ import io.github.luka380.classycraft.repository.PackageNode;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.repository.ProjectExplorer;
 import io.github.luka380.classycraft.repository.element.DiagramElement;
+import io.github.luka380.classycraft.repository.element.Interclass;
 import io.github.luka380.classycraft.repository.factory.DiagramFactory;
 import io.github.luka380.classycraft.repository.factory.NodeFactory;
 import io.github.luka380.classycraft.repository.factory.PackageFactory;
@@ -130,8 +132,16 @@ public class ProjectController extends Controller {
         }
         execute(() -> {
             String name = node.requireFreeName(newName);
-            return name.equals(node.getName()) ? null : new ChangeValueCommand<>("Rename " + node.getName(), node,
-                    node::setName, node.getName(), name);
+            String description = "Rename " + node.getName();
+            if (name.equals(node.getName())) {
+                return null;
+            }
+            if (node instanceof Interclass box) {
+                Interclass renamed = box.copy();
+                renamed.setName(name);
+                return new EditElementsCommand(description, box.getDiagram(), ClassRename.edits(box, renamed));
+            }
+            return new ChangeValueCommand<>(description, node, node::setName, node.getName(), name);
         });
     }
 

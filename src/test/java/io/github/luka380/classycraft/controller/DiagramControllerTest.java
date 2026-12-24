@@ -1,6 +1,7 @@
 package io.github.luka380.classycraft.controller;
 
 import static io.github.luka380.classycraft.Uml.at;
+import static io.github.luka380.classycraft.Uml.connect;
 import static io.github.luka380.classycraft.Uml.diagram;
 import static io.github.luka380.classycraft.Uml.generalization;
 import static io.github.luka380.classycraft.Uml.pack;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.luka380.classycraft.TestApp;
+import io.github.luka380.classycraft.export.JavaCodeGenerator;
 import io.github.luka380.classycraft.painter.DiagramScene;
 import io.github.luka380.classycraft.repository.Diagram;
 import io.github.luka380.classycraft.repository.PackageNode;
@@ -26,6 +28,7 @@ import io.github.luka380.classycraft.repository.element.Interclass;
 import io.github.luka380.classycraft.repository.element.InterclassType;
 import io.github.luka380.classycraft.repository.element.JavaType;
 import io.github.luka380.classycraft.repository.element.Position;
+import io.github.luka380.classycraft.repository.element.UmlClass;
 import java.awt.geom.Rectangle2D;
 import java.nio.file.Path;
 import java.util.List;
@@ -126,6 +129,56 @@ class DiagramControllerTest {
         app.diagrams.cut(diagram, List.of(item));
         assertFalse(diagram.getElements().contains(item));
         assertEquals(item.getPosition(), ((Interclass) app.diagrams.paste(other).getFirst()).getPosition());
+    }
+
+    @Test
+    void aNewClassNameReachesEveryTypeThatMeansTheClass() throws Exception {
+        Interclass bill = umlClass("Bill<Item>", "-other: Item", "-items: Order[]", "+Bill(o: Order)",
+                "+add(o: Map<String, ? extends Order>): shop.main.Order");
+        diagram.addChild(bill);
+        diagram.addChild(umlInterface("Seller", "+sell(o: Order): Seller"));
+        Connection boxOfOrders = connect(ConnectionType.DEPENDENCY, item, box);
+        boxOfOrders.setTypeArguments(List.of(JavaType.of("Order")));
+        diagram.addChild(boxOfOrders);
+        shop.addChild(diagram("Own", umlClass("Order"), umlClass("User", "-x: Order", "-y: shop.main.Order")));
+        shop.addChild(diagram("Taken", umlClass("Sale"), umlClass("User", "-x: List<shop.main.Order>")));
+        String before = app.snapshot();
+
+        app.projects.rename(order, "Sale");
+        String after = app.snapshot();
+        assertEquals(List.of(), app.takeProblems());
+        assertEquals("[- other: Item, - items: Sale[]]", ((UmlClass) bill).getAttributes().toString());
+        assertEquals("[+ «create» (o: Sale)]", ((UmlClass) bill).getConstructors().toString());
+        assertEquals("[+ add(o: Map<String, ? extends Sale>): shop.main.Sale]",
+                ((UmlClass) bill).getMethods().toString());
+        assertEquals("[Sale]", boxOfOrders.getTypeArguments().toString());
+        assertEquals("[- x: Order, - y: shop.main.Sale]", attributesOfUserIn("Own"));
+        assertEquals("[- x: List<shop.main.Sale>]", attributesOfUserIn("Taken"));
+        new JavaCodeGenerator().generate(diagram.getProject().orElseThrow());
+
+        app.commands.undo();
+        assertEquals(before, app.snapshot());
+        app.commands.redo();
+        assertEquals(after, app.snapshot());
+
+        app.dialogs.edit((Interclass copy) -> copy.setName("Bill2"));
+        app.diagrams.edit(bill);
+        app.dialogs.edit((Interclass copy) -> copy.setName("Trade"));
+        app.diagrams.edit(order);
+        assertEquals("[- other: Item, - items: Trade[]]", ((UmlClass) bill).getAttributes().toString());
+    }
+
+    /** Without the package, the name would mean the class of the same diagram. */
+    @Test
+    void aNewClassNameIsWrittenInFullWhereItIsTaken() {
+        shop.addChild(diagram("Other", umlClass("Sale"), umlClass("User", "-x: Order")));
+        app.projects.rename(order, "Sale");
+        assertEquals("[- x: shop.main.Sale]", attributesOfUserIn("Other"));
+    }
+
+    private String attributesOfUserIn(String name) {
+        Diagram place = shop.getDiagrams().stream().filter(d -> d.getName().equals(name)).findFirst().orElseThrow();
+        return ((UmlClass) place.getInterclasses().getLast()).getAttributes().toString();
     }
 
     @Test

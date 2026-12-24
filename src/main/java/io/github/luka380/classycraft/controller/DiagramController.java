@@ -152,7 +152,7 @@ public class DiagramController extends Controller {
                             edited -> diagram.requireAllowedEdit(box, edited))
                     .filter(edited -> !edited.hasSameValues(box))
                     .ifPresent(edited -> execute(() -> new EditElementsCommand("Edit " + box.getKind() + " "
-                            + box.getName(), diagram, Map.of(box, edited))));
+                            + box.getName(), diagram, ClassRename.edits(box, edited))));
             case Connection connection -> dialogs.editConnection(title, connection.copy(),
                             diagram.getInterclasses(), edited -> diagram.requireAllowed(edited, connection))
                     .filter(edited -> !edited.hasSameValues(connection))

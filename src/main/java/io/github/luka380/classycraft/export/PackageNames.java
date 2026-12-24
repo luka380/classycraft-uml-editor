@@ -14,12 +14,12 @@ import java.util.Set;
 import javax.lang.model.SourceVersion;
 
 /** Gives every diagram of a project its own Java package, made from the names in the tree. */
-final class PackageNames {
+public final class PackageNames {
 
     private final Map<Diagram, String> names = new LinkedHashMap<>();
     private final Set<String> classNames = new HashSet<>();
 
-    PackageNames(Project project) {
+    public PackageNames(Project project) {
         project.stream().filter(Interclass.class::isInstance).map(Interclass.class::cast).forEach(i -> {
             classNames.add(i.getName());
             classNames.addAll(i.getTypeParameters());
@@ -27,7 +27,7 @@ final class PackageNames {
         visit(project, "");
     }
 
-    Map<Diagram, String> asMap() {
+    public Map<Diagram, String> asMap() {
         return names;
     }
 
