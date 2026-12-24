@@ -1,0 +1,97 @@
+{
+  "format" : "classycraft-template",
+  "version" : 1,
+  "diagram" : {
+    "kind" : "diagram",
+    "name" : "Composite",
+    "description" : "Treats single objects and groups of objects in the same way.",
+    "elements" : [ {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Component",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 40,
+      "isAbstract" : true,
+      "attributes" : [ {
+        "visibility" : "PROTECTED",
+        "name" : "name",
+        "type" : "String",
+        "isStatic" : false
+      } ],
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "operation",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Leaf",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 216,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "operation",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Composite",
+      "visibility" : "PUBLIC",
+      "x" : 245,
+      "y" : 216,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "operation",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "add",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "child",
+          "type" : "Component"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "remove",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "child",
+          "type" : "Component"
+        } ]
+      } ]
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "Leaf",
+      "to" : "Component"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "Composite",
+      "to" : "Component"
+    }, {
+      "kind" : "connection",
+      "type" : "COMPOSITION",
+      "from" : "Composite",
+      "to" : "Component",
+      "attribute" : "children",
+      "visibility" : "PRIVATE",
+      "multiplicity" : "MANY"
+    } ]
+  }
+}

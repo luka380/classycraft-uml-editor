@@ -1,0 +1,134 @@
+{
+  "format" : "classycraft-template",
+  "version" : 1,
+  "diagram" : {
+    "kind" : "diagram",
+    "name" : "Observer",
+    "description" : "Tells every subscriber when something happens, without knowing who they are.",
+    "elements" : [ {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "Publisher",
+      "visibility" : "PUBLIC",
+      "x" : 349,
+      "y" : 40,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "addSubscriber",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ {
+          "name" : "subscriber",
+          "type" : "Subscriber"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "removeSubscriber",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ {
+          "name" : "subscriber",
+          "type" : "Subscriber"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "notifySubscribers",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ {
+          "name" : "notification",
+          "type" : "Object"
+        } ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "Subscriber",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 40,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "update",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ {
+          "name" : "notification",
+          "type" : "Object"
+        } ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcretePublisher",
+      "visibility" : "PUBLIC",
+      "x" : 349,
+      "y" : 244,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "addSubscriber",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "subscriber",
+          "type" : "Subscriber"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "removeSubscriber",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "subscriber",
+          "type" : "Subscriber"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "notifySubscribers",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "notification",
+          "type" : "Object"
+        } ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcreteSubscriber",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 244,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "update",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "notification",
+          "type" : "Object"
+        } ]
+      } ]
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcretePublisher",
+      "to" : "Publisher"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcreteSubscriber",
+      "to" : "Subscriber"
+    }, {
+      "kind" : "connection",
+      "type" : "AGGREGATION",
+      "from" : "ConcretePublisher",
+      "to" : "Subscriber",
+      "attribute" : "subscribers",
+      "visibility" : "PRIVATE",
+      "multiplicity" : "MANY"
+    } ]
+  }
+}

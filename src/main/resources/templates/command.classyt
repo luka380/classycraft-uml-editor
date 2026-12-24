@@ -1,0 +1,118 @@
+{
+  "format" : "classycraft-template",
+  "version" : 1,
+  "diagram" : {
+    "kind" : "diagram",
+    "name" : "Command",
+    "description" : "Turns a request into an object, so that it can be stored, undone and done again.",
+    "elements" : [ {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Invoker",
+      "visibility" : "PUBLIC",
+      "x" : 417,
+      "y" : 40,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "run",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "command",
+          "type" : "Command"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "undoLast",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "Command",
+      "visibility" : "PUBLIC",
+      "x" : 223,
+      "y" : 40,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "execute",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "undo",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcreteCommand",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 226,
+      "isAbstract" : false,
+      "constructors" : [ {
+        "visibility" : "PUBLIC",
+        "parameters" : [ {
+          "name" : "receiver",
+          "type" : "Receiver"
+        } ]
+      } ],
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "execute",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "undo",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Receiver",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 40,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "action",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "connection",
+      "type" : "AGGREGATION",
+      "from" : "Invoker",
+      "to" : "Command",
+      "attribute" : "history",
+      "visibility" : "PRIVATE",
+      "multiplicity" : "MANY"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcreteCommand",
+      "to" : "Command"
+    }, {
+      "kind" : "connection",
+      "type" : "AGGREGATION",
+      "from" : "ConcreteCommand",
+      "to" : "Receiver",
+      "attribute" : "receiver",
+      "visibility" : "PRIVATE",
+      "multiplicity" : "ONE"
+    } ]
+  }
+}

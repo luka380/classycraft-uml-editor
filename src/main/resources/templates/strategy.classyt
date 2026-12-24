@@ -1,0 +1,94 @@
+{
+  "format" : "classycraft-template",
+  "version" : 1,
+  "diagram" : {
+    "kind" : "diagram",
+    "name" : "Strategy",
+    "description" : "Makes the way something is done replaceable.",
+    "elements" : [ {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Context",
+      "visibility" : "PUBLIC",
+      "x" : 206,
+      "y" : 40,
+      "isAbstract" : false,
+      "constructors" : [ {
+        "visibility" : "PUBLIC",
+        "parameters" : [ {
+          "name" : "strategy",
+          "type" : "Strategy"
+        } ]
+      } ],
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "execute",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "Strategy",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 40,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "run",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "FirstStrategy",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 216,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "run",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "SecondStrategy",
+      "visibility" : "PUBLIC",
+      "x" : 212,
+      "y" : 216,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "run",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "connection",
+      "type" : "AGGREGATION",
+      "from" : "Context",
+      "to" : "Strategy",
+      "attribute" : "strategy",
+      "visibility" : "PRIVATE",
+      "multiplicity" : "ONE"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "FirstStrategy",
+      "to" : "Strategy"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "SecondStrategy",
+      "to" : "Strategy"
+    } ]
+  }
+}

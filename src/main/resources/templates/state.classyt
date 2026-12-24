@@ -1,0 +1,105 @@
+{
+  "format" : "classycraft-template",
+  "version" : 1,
+  "diagram" : {
+    "kind" : "diagram",
+    "name" : "State",
+    "description" : "Lets an object behave differently when its state changes.",
+    "elements" : [ {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Context",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 40,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "setState",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "state",
+          "type" : "State"
+        } ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "request",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "State",
+      "visibility" : "PUBLIC",
+      "x" : 304,
+      "y" : 40,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "handle",
+        "returnType" : "void",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ {
+          "name" : "context",
+          "type" : "Context"
+        } ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcreteStateA",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 216,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "handle",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "context",
+          "type" : "Context"
+        } ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcreteStateB",
+      "visibility" : "PUBLIC",
+      "x" : 333,
+      "y" : 216,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "handle",
+        "returnType" : "void",
+        "methodKind" : "NORMAL",
+        "parameters" : [ {
+          "name" : "context",
+          "type" : "Context"
+        } ]
+      } ]
+    }, {
+      "kind" : "connection",
+      "type" : "AGGREGATION",
+      "from" : "Context",
+      "to" : "State",
+      "attribute" : "state",
+      "visibility" : "PRIVATE",
+      "multiplicity" : "ONE"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcreteStateA",
+      "to" : "State"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcreteStateB",
+      "to" : "State"
+    } ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "format" : "classycraft-template",
+  "version" : 1,
+  "diagram" : {
+    "kind" : "diagram",
+    "name" : "Abstract factory",
+    "description" : "Makes families of objects that belong together, without naming their classes.",
+    "elements" : [ {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "Factory",
+      "visibility" : "PUBLIC",
+      "x" : 623,
+      "y" : 40,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "createProductA",
+        "returnType" : "ProductA",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "createProductB",
+        "returnType" : "ProductB",
+        "methodKind" : "ABSTRACT",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "ProductA",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 40
+    }, {
+      "kind" : "box",
+      "type" : "INTERFACE",
+      "name" : "ProductB",
+      "visibility" : "PUBLIC",
+      "x" : 200,
+      "y" : 40
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "Client",
+      "visibility" : "PUBLIC",
+      "x" : 360,
+      "y" : 40,
+      "isAbstract" : false,
+      "attributes" : [ {
+        "visibility" : "PRIVATE",
+        "name" : "productA",
+        "type" : "ProductA",
+        "isStatic" : false
+      }, {
+        "visibility" : "PRIVATE",
+        "name" : "productB",
+        "type" : "ProductB",
+        "isStatic" : false
+      } ],
+      "constructors" : [ {
+        "visibility" : "PUBLIC",
+        "parameters" : [ {
+          "name" : "factory",
+          "type" : "Factory"
+        } ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcreteFactory1",
+      "visibility" : "PUBLIC",
+      "x" : 680,
+      "y" : 234,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "createProductA",
+        "returnType" : "ProductA",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "createProductB",
+        "returnType" : "ProductB",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ConcreteFactory2",
+      "visibility" : "PUBLIC",
+      "x" : 951,
+      "y" : 234,
+      "isAbstract" : false,
+      "methods" : [ {
+        "visibility" : "PUBLIC",
+        "name" : "createProductA",
+        "returnType" : "ProductA",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      }, {
+        "visibility" : "PUBLIC",
+        "name" : "createProductB",
+        "returnType" : "ProductB",
+        "methodKind" : "NORMAL",
+        "parameters" : [ ]
+      } ]
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ProductA1",
+      "visibility" : "PUBLIC",
+      "x" : 40,
+      "y" : 234,
+      "isAbstract" : false
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ProductA2",
+      "visibility" : "PUBLIC",
+      "x" : 200,
+      "y" : 234,
+      "isAbstract" : false
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ProductB1",
+      "visibility" : "PUBLIC",
+      "x" : 360,
+      "y" : 234,
+      "isAbstract" : false
+    }, {
+      "kind" : "box",
+      "type" : "CLASS",
+      "name" : "ProductB2",
+      "visibility" : "PUBLIC",
+      "x" : 520,
+      "y" : 234,
+      "isAbstract" : false
+    }, {
+      "kind" : "connection",
+      "type" : "DEPENDENCY",
+      "from" : "Client",
+      "to" : "Factory"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcreteFactory1",
+      "to" : "Factory"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ConcreteFactory2",
+      "to" : "Factory"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ProductA1",
+      "to" : "ProductA"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ProductA2",
+      "to" : "ProductA"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ProductB1",
+      "to" : "ProductB"
+    }, {
+      "kind" : "connection",
+      "type" : "GENERALIZATION",
+      "from" : "ProductB2",
+      "to" : "ProductB"
+    } ]
+  }
+}
