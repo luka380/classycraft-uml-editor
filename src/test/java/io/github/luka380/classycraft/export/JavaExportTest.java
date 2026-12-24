@@ -213,7 +213,8 @@ class JavaExportTest {
         "java.util.EnumSet<? extends String>", "java.util.EnumSet<int[]>",
         "java.util.concurrent.atomic.AtomicInteger<String>", "java.util.JumboEnumSet", "java.util.Map$Entry",
         "java.util.Map.Nothing", "java.util.HashMap.Node", "java.util.concurrent.StructuredTaskScope",
-        "java.lang.foreign.Arena", "java.util.EnumMap<Color>"})
+        "java.lang.foreign.Arena", "java.util.EnumMap<Color>", "org.w3c.dom.Nothing", "org.w3c.dom",
+        "jdk.internal.misc.Unsafe", "com.fasterxml.jackson.databind.ObjectMapper"})
     void typesOfJavaThatWouldNotCompileAreRefused(String type) {
         assertProblem("in x, ", umlClass("Shape", "-x: " + type), umlEnum("Color", "RED"));
     }
@@ -227,6 +228,14 @@ class JavaExportTest {
                 "-h: java.util.concurrent.DelayQueue<java.util.concurrent.RunnableScheduledFuture<String>>",
                 "-i: java.util.EnumMap", "-j: java.util.stream.BaseStream<String, Stream<String>>"));
         assertContains("shop/main/Shape.java", "import java.util.Map.Entry;", "EnumMap<Color, List<Shape>> c;");
+    }
+
+    /** Not every class of Java is in a package that starts with "java". */
+    @Test
+    void typesOfJavaInOtherPackages() throws Exception {
+        exportElements(umlClass("Shape", "-a: org.w3c.dom.Document", "-b: List<org.xml.sax.InputSource>",
+                "-c: org.ietf.jgss.Oid", "-d: com.sun.net.httpserver.HttpServer"));
+        assertContains("shop/main/Shape.java", "import org.w3c.dom.Document;", "List<InputSource> b;");
     }
 
     @Test

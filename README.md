@@ -145,7 +145,7 @@ GitHub Actions runs both.
 - An enum has values only. Fields and methods come from its connections.
 - Generalization works between elements of the same diagram. Other diagrams are reached through the types of
   attributes and parameters.
-- The Java export knows the classes of Java 21, but no other libraries.
+- The Java export knows all public classes of Java 21, but no other libraries.
 - Exported methods are empty: they return `null`, `0` or `false`.
 - There is no import from Java code.
 - Opening a project clears the undo history, and the folder chosen for a project is not saved in its file.

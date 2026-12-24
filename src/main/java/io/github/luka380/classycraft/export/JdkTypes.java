@@ -21,13 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
  * What the exporter knows about Java's own classes.
  *
- * <p>Type names come from project files, which are not trusted. A class is therefore only loaded if
- * the Java runtime image contains it, and only to look at it: none of its code runs.
+ * <p>Type names come from project files, which are not trusted. A class is therefore only loaded from
+ * the modules of Java itself, and only to look at it: none of its code runs.
  */
 final class JdkTypes {
 
@@ -56,9 +57,13 @@ final class JdkTypes {
             "java.net", "URI URL Socket ServerSocket InetAddress");
 
     /** Java 21 knows these packages and classes, but only compiles code with them after a special option. */
-    private static final List<String> PREVIEW = List.of("java.lang.ScopedValue", "java.lang.StringTemplate",
-            "java.lang.foreign", "java.lang.runtime.TemplateRuntime", "java.util.FormatProcessor",
+    private static final List<String> PREVIEW = List.of("com.sun.source.tree.AnyPatternTree",
+            "java.lang.ScopedValue", "java.lang.StringTemplate", "java.lang.foreign",
+            "java.lang.runtime.TemplateRuntime", "java.util.FormatProcessor",
             "java.util.concurrent.StructureViolationException", "java.util.concurrent.StructuredTaskScope");
+
+    /** This program is not a module, so all of them belong to Java. The compiler sees the same ones. */
+    private static final Set<Module> MODULES = ModuleLayer.boot().modules();
 
     private static final Map<String, String> FULL_NAMES = new HashMap<>();
 
@@ -80,28 +85,21 @@ final class JdkTypes {
      * Java, for example {@code java.util.Map.Entry}.
      */
     static Optional<Class<?>> find(String fullName) {
-        if (!fullName.startsWith("java.") && !fullName.startsWith("javax.")
-                || PREVIEW.stream().anyMatch(p -> (fullName + ".").startsWith(p + "."))) {
+        if (PREVIEW.stream().anyMatch(p -> (fullName + ".").startsWith(p + "."))) {
             return Optional.empty();
         }
         for (int dot = fullName.lastIndexOf('.'); dot > 0; dot = fullName.lastIndexOf('.', dot - 1)) {
             String packageName = fullName.substring(0, dot);
             String className = fullName.substring(dot + 1).replace('.', '$');
-            String file = packageName.replace('.', '/') + "/" + className + ".class";
-            if (modulesOf(packageName).stream().anyMatch(module -> Files.exists(module.resolve(file)))) {
-                return load(packageName + "." + className)
-                        .filter(c -> isUsable(c) && fullName.equals(c.getCanonicalName()));
+            Class<?> found = MODULES.stream().filter(m -> m.getPackages().contains(packageName))
+                    .map(m -> Class.forName(m, packageName + "." + className))
+                    .filter(Objects::nonNull).findFirst().orElse(null);
+            if (found != null) {
+                return isUsable(found) && fullName.equals(found.getCanonicalName()) ? Optional.of(found)
+                        : Optional.empty();
             }
         }
         return Optional.empty();
-    }
-
-    private static Optional<Class<?>> load(String binaryName) {
-        try {
-            return Optional.of(Class.forName(binaryName, false, ClassLoader.getPlatformClassLoader()));
-        } catch (ClassNotFoundException e) {
-            return Optional.empty();
-        }
     }
 
     private static boolean isUsable(Class<?> type) {
