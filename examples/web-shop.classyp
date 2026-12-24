@@ -1,0 +1,474 @@
+{
+  "format" : "classycraft-project",
+  "version" : 1,
+  "project" : {
+    "name" : "Web shop",
+    "author" : "Luka Savic and Marija Simić",
+    "children" : [ {
+      "kind" : "package",
+      "name" : "shop",
+      "children" : [ {
+        "kind" : "diagram",
+        "name" : "Orders",
+        "description" : "Products, orders and how orders are stored",
+        "elements" : [ {
+          "kind" : "box",
+          "type" : "INTERFACE",
+          "name" : "Priced",
+          "visibility" : "PUBLIC",
+          "x" : 60,
+          "y" : 40,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#ecfdf5",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "getPrice",
+            "returnType" : "double",
+            "methodKind" : "ABSTRACT",
+            "parameters" : [ ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "INTERFACE",
+          "name" : "Repository",
+          "visibility" : "PUBLIC",
+          "typeParameters" : [ "T" ],
+          "x" : 640,
+          "y" : 30,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#ecfdf5",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "findById",
+            "returnType" : "Optional<T>",
+            "methodKind" : "ABSTRACT",
+            "parameters" : [ {
+              "name" : "id",
+              "type" : "long"
+            } ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "findAll",
+            "returnType" : "List<T>",
+            "methodKind" : "ABSTRACT",
+            "parameters" : [ ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "save",
+            "returnType" : "void",
+            "methodKind" : "ABSTRACT",
+            "parameters" : [ {
+              "name" : "entity",
+              "type" : "T"
+            } ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "CLASS",
+          "name" : "Product",
+          "visibility" : "PUBLIC",
+          "x" : 40,
+          "y" : 200,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#eff6ff",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "isAbstract" : true,
+          "attributes" : [ {
+            "visibility" : "PRIVATE",
+            "name" : "name",
+            "type" : "String",
+            "isStatic" : false
+          }, {
+            "visibility" : "PROTECTED",
+            "name" : "price",
+            "type" : "double",
+            "isStatic" : false
+          } ],
+          "constructors" : [ {
+            "visibility" : "PUBLIC",
+            "parameters" : [ {
+              "name" : "name",
+              "type" : "String"
+            }, {
+              "name" : "price",
+              "type" : "double"
+            } ]
+          } ],
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "getPrice",
+            "returnType" : "double",
+            "methodKind" : "NORMAL",
+            "parameters" : [ ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "describe",
+            "returnType" : "String",
+            "methodKind" : "ABSTRACT",
+            "parameters" : [ ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "CLASS",
+          "name" : "Book",
+          "visibility" : "PUBLIC",
+          "x" : 30,
+          "y" : 430,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#eff6ff",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "isAbstract" : false,
+          "attributes" : [ {
+            "visibility" : "PRIVATE",
+            "name" : "author",
+            "type" : "String",
+            "isStatic" : false
+          } ],
+          "constructors" : [ {
+            "visibility" : "PUBLIC",
+            "parameters" : [ {
+              "name" : "name",
+              "type" : "String"
+            }, {
+              "name" : "price",
+              "type" : "double"
+            } ]
+          } ],
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "describe",
+            "returnType" : "String",
+            "methodKind" : "NORMAL",
+            "parameters" : [ ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "CLASS",
+          "name" : "Game",
+          "visibility" : "PUBLIC",
+          "x" : 330,
+          "y" : 430,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#eff6ff",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "isAbstract" : false,
+          "attributes" : [ {
+            "visibility" : "PRIVATE",
+            "name" : "minimumAge",
+            "type" : "int",
+            "isStatic" : false
+          } ],
+          "constructors" : [ {
+            "visibility" : "PUBLIC",
+            "parameters" : [ {
+              "name" : "name",
+              "type" : "String"
+            }, {
+              "name" : "price",
+              "type" : "double"
+            } ]
+          } ],
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "describe",
+            "returnType" : "String",
+            "methodKind" : "NORMAL",
+            "parameters" : [ ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "CLASS",
+          "name" : "Order",
+          "visibility" : "PUBLIC",
+          "x" : 780,
+          "y" : 400,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#eff6ff",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "isAbstract" : false,
+          "attributes" : [ {
+            "visibility" : "PRIVATE",
+            "name" : "createdAt",
+            "type" : "LocalDateTime",
+            "isStatic" : false
+          } ],
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "addItem",
+            "returnType" : "void",
+            "methodKind" : "NORMAL",
+            "parameters" : [ {
+              "name" : "product",
+              "type" : "Product"
+            }, {
+              "name" : "quantity",
+              "type" : "int"
+            } ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "getTotal",
+            "returnType" : "double",
+            "methodKind" : "NORMAL",
+            "parameters" : [ ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "pay",
+            "returnType" : "boolean",
+            "methodKind" : "NORMAL",
+            "parameters" : [ {
+              "name" : "method",
+              "type" : "PaymentMethod"
+            } ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "CLASS",
+          "name" : "OrderItem",
+          "visibility" : "PUBLIC",
+          "x" : 480,
+          "y" : 240,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#eff6ff",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "isAbstract" : false,
+          "attributes" : [ {
+            "visibility" : "PRIVATE",
+            "name" : "quantity",
+            "type" : "int",
+            "isStatic" : false
+          } ],
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "getPrice",
+            "returnType" : "double",
+            "methodKind" : "NORMAL",
+            "parameters" : [ ]
+          } ]
+        }, {
+          "kind" : "box",
+          "type" : "ENUM",
+          "name" : "OrderStatus",
+          "visibility" : "PUBLIC",
+          "x" : 1230,
+          "y" : 390,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#fffbeb",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "values" : [ "OPEN", "PAID", "SENT", "CANCELLED" ]
+        }, {
+          "kind" : "box",
+          "type" : "CLASS",
+          "name" : "OrderRepository",
+          "visibility" : "PUBLIC",
+          "x" : 960,
+          "y" : 180,
+          "style" : {
+            "line" : "#1f2937",
+            "fill" : "#eff6ff",
+            "lineWidth" : 1,
+            "font" : "SansSerif",
+            "fontSize" : 13
+          },
+          "isAbstract" : false,
+          "attributes" : [ {
+            "visibility" : "PRIVATE",
+            "name" : "orders",
+            "type" : "Map<Long, Order>",
+            "isStatic" : false
+          } ],
+          "methods" : [ {
+            "visibility" : "PUBLIC",
+            "name" : "findById",
+            "returnType" : "Optional<Order>",
+            "methodKind" : "NORMAL",
+            "parameters" : [ {
+              "name" : "id",
+              "type" : "long"
+            } ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "findAll",
+            "returnType" : "List<Order>",
+            "methodKind" : "NORMAL",
+            "parameters" : [ ]
+          }, {
+            "visibility" : "PUBLIC",
+            "name" : "save",
+            "returnType" : "void",
+            "methodKind" : "NORMAL",
+            "parameters" : [ {
+              "name" : "entity",
+              "type" : "Order"
+            } ]
+          } ]
+        }, {
+          "kind" : "connection",
+          "type" : "GENERALIZATION",
+          "from" : "Product",
+          "to" : "Priced"
+        }, {
+          "kind" : "connection",
+          "type" : "GENERALIZATION",
+          "from" : "OrderItem",
+          "to" : "Priced"
+        }, {
+          "kind" : "connection",
+          "type" : "GENERALIZATION",
+          "from" : "Book",
+          "to" : "Product"
+        }, {
+          "kind" : "connection",
+          "type" : "GENERALIZATION",
+          "from" : "Game",
+          "to" : "Product"
+        }, {
+          "kind" : "connection",
+          "type" : "GENERALIZATION",
+          "from" : "OrderRepository",
+          "to" : "Repository",
+          "typeArguments" : [ "Order" ]
+        }, {
+          "kind" : "connection",
+          "type" : "COMPOSITION",
+          "from" : "Order",
+          "to" : "OrderItem",
+          "attribute" : "items",
+          "visibility" : "PRIVATE",
+          "multiplicity" : "MANY"
+        }, {
+          "kind" : "connection",
+          "type" : "AGGREGATION",
+          "from" : "OrderItem",
+          "to" : "Product",
+          "attribute" : "product",
+          "visibility" : "PRIVATE",
+          "multiplicity" : "ONE"
+        }, {
+          "kind" : "connection",
+          "type" : "AGGREGATION",
+          "from" : "Order",
+          "to" : "OrderStatus",
+          "attribute" : "status",
+          "visibility" : "PRIVATE",
+          "multiplicity" : "ONE"
+        }, {
+          "kind" : "connection",
+          "type" : "DEPENDENCY",
+          "from" : "OrderRepository",
+          "to" : "Order"
+        } ]
+      }, {
+        "kind" : "package",
+        "name" : "payment",
+        "children" : [ {
+          "kind" : "diagram",
+          "name" : "Methods",
+          "elements" : [ {
+            "kind" : "box",
+            "type" : "INTERFACE",
+            "name" : "PaymentMethod",
+            "visibility" : "PUBLIC",
+            "x" : 260,
+            "y" : 40,
+            "methods" : [ {
+              "visibility" : "PUBLIC",
+              "name" : "pay",
+              "returnType" : "boolean",
+              "methodKind" : "ABSTRACT",
+              "parameters" : [ {
+                "name" : "amount",
+                "type" : "double"
+              } ]
+            } ]
+          }, {
+            "kind" : "box",
+            "type" : "CLASS",
+            "name" : "CardPayment",
+            "visibility" : "PUBLIC",
+            "x" : 60,
+            "y" : 220,
+            "isAbstract" : false,
+            "attributes" : [ {
+              "visibility" : "PRIVATE",
+              "name" : "cardNumber",
+              "type" : "String",
+              "isStatic" : false
+            } ],
+            "methods" : [ {
+              "visibility" : "PUBLIC",
+              "name" : "pay",
+              "returnType" : "boolean",
+              "methodKind" : "NORMAL",
+              "parameters" : [ {
+                "name" : "amount",
+                "type" : "double"
+              } ]
+            } ]
+          }, {
+            "kind" : "box",
+            "type" : "CLASS",
+            "name" : "CashPayment",
+            "visibility" : "PUBLIC",
+            "x" : 420,
+            "y" : 220,
+            "isAbstract" : false,
+            "methods" : [ {
+              "visibility" : "PUBLIC",
+              "name" : "pay",
+              "returnType" : "boolean",
+              "methodKind" : "NORMAL",
+              "parameters" : [ {
+                "name" : "amount",
+                "type" : "double"
+              } ]
+            } ]
+          }, {
+            "kind" : "connection",
+            "type" : "GENERALIZATION",
+            "from" : "CardPayment",
+            "to" : "PaymentMethod"
+          }, {
+            "kind" : "connection",
+            "type" : "GENERALIZATION",
+            "from" : "CashPayment",
+            "to" : "PaymentMethod"
+          } ]
+        } ]
+      } ]
+    } ]
+  }
+}
