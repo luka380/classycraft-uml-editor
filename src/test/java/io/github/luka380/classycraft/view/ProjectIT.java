@@ -255,6 +255,20 @@ class ProjectIT {
     }
 
     @Test
+    void aDamagedTemplateDoesNotBlockTheGallery() throws Exception {
+        Path templates = Files.createDirectories(home.resolve("settings/templates"));
+        user.framework.getTemplateGallery().save("Good", diagram("d", umlClass("Added", "-x: int")));
+        Files.writeString(templates.resolve("Bad.classyt"), Files.readString(templates.resolve("Good.classyt"))
+                .replaceFirst("\"attributes\" : \\[", "$0 null, "));
+        user.ctrl(KeyEvent.VK_T);
+        assertTrue(((JTextArea) user.get("template-problem")).getText().contains("an attribute is missing"));
+        user.key(KeyEvent.VK_DOWN);
+        user.waitFor("the preview", () -> !user.isVisible("template-problem"));
+        user.ok();
+        waitForStatus("Template Good added");
+    }
+
+    @Test
     void withoutAPrinterThereIsAnExplanation() {
         user.ctrl(KeyEvent.VK_P);
         assertTrue(messageInFront().contains("printer"));

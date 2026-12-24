@@ -5,7 +5,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Which boxes can be connected, and how. The rules are those of Java. */
 public final class ConnectionRules {
@@ -91,6 +93,9 @@ public final class ConnectionRules {
     }
 
     private static boolean reaches(Interclass start, Interclass target, List<Connection> connections) {
+        Map<Interclass, List<Interclass>> parents = connections.stream().filter(Generalization.class::isInstance)
+                .collect(Collectors.groupingBy(Connection::getFrom,
+                        Collectors.mapping(Connection::getTo, Collectors.toList())));
         Set<Interclass> visited = new HashSet<>();
         Deque<Interclass> open = new ArrayDeque<>(List.of(start));
         while (!open.isEmpty()) {
@@ -99,8 +104,7 @@ public final class ConnectionRules {
                 return true;
             }
             if (visited.add(current)) {
-                connections.stream().filter(c -> c instanceof Generalization && c.getFrom() == current)
-                        .forEach(c -> open.push(c.getTo()));
+                parents.getOrDefault(current, List.of()).forEach(open::push);
             }
         }
         return false;

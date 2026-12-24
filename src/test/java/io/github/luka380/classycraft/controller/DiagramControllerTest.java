@@ -103,6 +103,16 @@ class DiagramControllerTest {
     }
 
     @Test
+    void copiesOfNamesThatDifferOnlyInCapitals() {
+        diagram.addChild(umlClass("Tag1"));
+        diagram.addChild(umlClass("tag2"));
+        List<DiagramElement> originals = diagram.getElements().subList(4, 6);
+        assertEquals(List.of("Tag3", "tag4"), app.diagrams.duplicate(diagram, originals).stream()
+                .map(DiagramElement::getName).toList());
+        assertEquals(List.of(), app.takeProblems());
+    }
+
+    @Test
     void theClipboardWorksBetweenDiagrams() {
         Diagram other = diagram("Other");
         shop.addChild(other);

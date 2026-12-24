@@ -151,6 +151,9 @@ public class Serializer {
             return builder.get();
         } catch (ValidationException e) {
             throw new FileFormatException("The file has content that ClassyCraft does not allow. " + e.getMessage());
+        } catch (RuntimeException e) {
+            // The checks above know the usual damage. Whatever else a file contains, it must not stop the program.
+            throw new FileFormatException("The file is damaged or was not made by ClassyCraft.");
         }
     }
 }

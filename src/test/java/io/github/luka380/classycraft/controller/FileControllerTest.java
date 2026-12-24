@@ -252,6 +252,21 @@ class FileControllerTest {
         assertEquals(1, app.takeProblems().size());
     }
 
+    /** Many systems allow 255 bytes in a file name, and such a letter needs two or three. */
+    @Test
+    void longNamesGiveFileNamesThatWork() throws IOException {
+        app.settings.setFolder(home);
+        for (String letter : List.of("Č", "店", "x", "<")) {
+            String name = letter.repeat(100);
+            app.dialogs.edit((Path suggestion) -> { });
+            assertTrue(app.files.saveAs(project(name)), letter);
+            app.dialogs.answer(name);
+            app.files.saveAsTemplate(diagram);
+            assertTrue(app.gallery.exists(name), letter);
+        }
+        assertEquals(List.of(), app.takeProblems());
+    }
+
     @Test
     void pictures() {
         app.dialogs.answer(home.resolve("order"));

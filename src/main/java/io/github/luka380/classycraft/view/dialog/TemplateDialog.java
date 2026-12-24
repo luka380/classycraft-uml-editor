@@ -9,6 +9,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.Window;
 import java.awt.geom.Rectangle2D;
 import java.io.IOException;
@@ -20,6 +21,7 @@ import javax.swing.JButton;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 
 /** The template gallery with a preview of the selected template. */
@@ -96,22 +98,31 @@ class TemplateDialog extends FormDialog<Template> {
         private static final int MARGIN = 14;
 
         private DiagramScene scene;
-        private String problem = "";
+        private final JTextArea problem = named(new JTextArea(), "template-problem");
 
         Preview() {
+            super(new BorderLayout());
             setPreferredSize(new Dimension(480, 340));
             setBackground(Color.WHITE);
             setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+            problem.setEditable(false);
+            problem.setLineWrap(true);
+            problem.setWrapStyleWord(true);
+            problem.setMargin(new Insets(MARGIN, MARGIN, MARGIN, MARGIN));
+            add(problem, BorderLayout.CENTER);
         }
 
         void showScene(DiagramScene newScene) {
             scene = newScene;
+            problem.setVisible(false);
             repaint();
         }
 
         void showProblem(String text) {
             scene = null;
-            problem = text;
+            problem.setText(text);
+            problem.setVisible(true);
+            revalidate();
             repaint();
         }
 
@@ -119,7 +130,6 @@ class TemplateDialog extends FormDialog<Template> {
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
             if (scene == null) {
-                graphics.drawString(problem, MARGIN, 2 * MARGIN);
                 return;
             }
             Rectangle2D bounds = scene.getBounds();

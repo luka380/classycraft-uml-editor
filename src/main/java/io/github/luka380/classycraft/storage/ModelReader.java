@@ -47,17 +47,17 @@ final class ModelReader {
 
     Project toProject(ProjectData data) {
         Project project = new Project(data.name(), data.author());
-        data.children().forEach(child -> addNode(project, child));
+        all(data.children(), "an entry of " + project.getName()).forEach(child -> addNode(project, child));
         return project;
     }
 
     /** Each node is added before its children, so that the limit on the depth stops hostile files early. */
     private void addNode(ClassyNodeComposite parent, NodeData data) {
-        switch (require(data, "an entry of " + parent.getName())) {
+        switch (data) {
             case PackageData packageData -> {
                 PackageNode node = new PackageNode(packageData.name());
                 parent.addChild(node);
-                packageData.children().forEach(child -> addNode(node, child));
+                all(packageData.children(), "an entry of " + node.getName()).forEach(child -> addNode(node, child));
             }
             case DiagramData diagramData -> parent.addChild(toDiagram(diagramData));
         }
@@ -67,8 +67,8 @@ final class ModelReader {
         Diagram diagram = new Diagram(data.name());
         diagram.setDescription(data.description());
         Map<String, Interclass> boxes = new HashMap<>();
-        for (ElementData element : data.elements()) {
-            if (require(element, "an element") instanceof BoxData box) {
+        for (ElementData element : all(data.elements(), "an element of " + diagram.getName())) {
+            if (element instanceof BoxData box) {
                 Interclass interclass = toInterclass(box);
                 boxes.put(interclass.getName(), interclass);
             }
@@ -92,31 +92,31 @@ final class ModelReader {
     private Interclass toInterclass(BoxData data) {
         Interclass box = factory.createInterclass(require(data.type(), "the type of a box"), data.name(),
                 new Position(orZero(data.x()), orZero(data.y())));
-        box.setVisibility(require(data.visibility(), "a visibility"));
+        box.setVisibility(require(data.visibility(), "the visibility of " + box.getName()));
         box.setDescription(data.description());
-        box.setTypeParameters(data.typeParameters());
+        box.setTypeParameters(all(data.typeParameters(), "a type parameter"));
         box.setSize(new Size(orZero(data.width()), orZero(data.height())));
         box.setRotation(orZero(data.rotation()));
         box.setStyle(style(data.style()));
         boolean isAbstract = Boolean.TRUE.equals(data.isAbstract());
-        List<Method> methods = data.methods().stream().map(ModelReader::method).toList();
+        List<Method> methods = all(data.methods(), "a method").stream().map(ModelReader::method).toList();
         switch (box) {
             case UmlClass umlClass -> umlClass.setMembers(isAbstract, attributes(data), constructors(data), methods);
             case UmlInterface umlInterface -> umlInterface.setMethods(methods);
-            case UmlEnum umlEnum -> umlEnum.setValues(data.values());
+            case UmlEnum umlEnum -> umlEnum.setValues(all(data.values(), "a value"));
             default -> throw new IllegalStateException("Unknown element " + box.getKind());
         }
         return box;
     }
 
     private static List<Attribute> attributes(BoxData data) {
-        return data.attributes().stream().map(a -> new Attribute(require(a.visibility(), "a visibility"),
-                a.name(), JavaType.parse(a.type()), a.isStatic())).toList();
+        return all(data.attributes(), "an attribute").stream().map(a -> new Attribute(
+                require(a.visibility(), "a visibility"), a.name(), JavaType.parse(a.type()), a.isStatic())).toList();
     }
 
     private static List<Constructor> constructors(BoxData data) {
-        return data.constructors().stream().map(c -> new Constructor(require(c.visibility(), "a visibility"),
-                parameters(c.parameters()))).toList();
+        return all(data.constructors(), "a constructor").stream().map(c -> new Constructor(
+                require(c.visibility(), "a visibility"), parameters(c.parameters()))).toList();
     }
 
     private static Method method(MethodData data) {
@@ -126,7 +126,7 @@ final class ModelReader {
     }
 
     private static List<Parameter> parameters(List<ParameterData> data) {
-        return data.stream().map(p -> new Parameter(p.name(), JavaType.parse(p.type()))).toList();
+        return all(data, "a parameter").stream().map(p -> new Parameter(p.name(), JavaType.parse(p.type()))).toList();
     }
 
     private Connection toConnection(ConnectionData data, Map<String, Interclass> boxes) {
@@ -135,7 +135,7 @@ final class ModelReader {
         connection.setName(data.label());
         connection.setDescription(data.description());
         connection.setStyle(style(data.style()));
-        connection.setTypeArguments(JavaType.parseList(String.join(", ", data.typeArguments())));
+        connection.setTypeArguments(JavaType.parseList(String.join(", ", all(data.typeArguments(), "a type argument"))));
         if (connection instanceof Association association) {
             association.setAttribute(require(data.visibility(), "a visibility"), data.attribute(),
                     require(data.multiplicity(), "a multiplicity"));
@@ -165,9 +165,15 @@ final class ModelReader {
 
     private static <T> T require(T value, String what) {
         if (value == null) {
-            throw new ValidationException("The file does not say " + what + ".");
+            throw new ValidationException("In one place, " + what + " is missing.");
         }
         return value;
+    }
+
+    /** A list from a file can contain {@code null}. */
+    private static <T> List<T> all(List<T> values, String what) {
+        values.forEach(value -> require(value, what));
+        return values;
     }
 
     private static int orZero(Integer value) {

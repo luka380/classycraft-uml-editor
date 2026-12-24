@@ -28,7 +28,7 @@ public final class AtomicFile {
         }
         Files.createDirectories(target.getParent());
         // Files.createTempFile would make a file that only its owner can read, also after the move.
-        Path temporary = target.resolveSibling("." + target.getFileName() + "." + UUID.randomUUID() + ".tmp");
+        Path temporary = target.resolveSibling(".classycraft-" + UUID.randomUUID() + ".tmp");
         try {
             try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE_NEW,
                     StandardOpenOption.WRITE)) {

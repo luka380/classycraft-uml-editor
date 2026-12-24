@@ -200,7 +200,7 @@ class EditorIT {
         user.fill("name", "Order Item");
         user.click("ok");
         user.waitFor("the new message",
-                () -> ((JTextArea) user.get("error")).getText().contains("not a valid Java name"));
+                () -> ((JTextArea) user.get("error")).getText().contains("not a valid Java class name"));
         user.fill("name", "OrderItem");
         user.ok();
         assertEquals(new Position(600, 400), box("OrderItem").getPosition());

@@ -31,7 +31,7 @@ public final class Names {
         requireText(trimmed, what + " name", Limits.NAME_LENGTH);
         if (!SourceVersion.isIdentifier(trimmed) || SourceVersion.isKeyword(trimmed, SourceVersion.RELEASE_21)
                 || trimmed.codePoints().anyMatch(Character::isIdentifierIgnorable)) {
-            throw new ValidationException("\"" + trimmed + "\" is not a valid Java name for a " + what + ".");
+            throw new ValidationException("\"" + trimmed + "\" is not a valid Java " + what + " name.");
         }
         return trimmed;
     }
@@ -39,7 +39,7 @@ public final class Names {
     public static String requireTypeName(String name, String what) {
         String identifier = requireIdentifier(name, what);
         if (RESERVED_TYPE_NAMES.contains(identifier)) {
-            throw new ValidationException("Java does not allow \"" + identifier + "\" as the name of a " + what + ".");
+            throw new ValidationException("Java does not allow the " + what + " name \"" + identifier + "\".");
         }
         return identifier;
     }
@@ -47,7 +47,7 @@ public final class Names {
     /** Free text such as a description. Line breaks are allowed, other control characters are not. */
     public static String requireDescription(String text) {
         String value = text == null ? "" : text.strip().replace("\r\n", "\n").replace('\r', '\n');
-        requireText(value.replace("\n", "").replace("\t", ""), "description", Limits.DESCRIPTION_LENGTH);
+        requireText(value.replace('\n', ' ').replace('\t', ' '), "description", Limits.DESCRIPTION_LENGTH);
         return value;
     }
 

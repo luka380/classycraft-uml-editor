@@ -49,7 +49,7 @@ public abstract class Interclass extends DiagramElement {
     /** A class in a file of its own is public or visible in its package; Java knows nothing else. */
     public void setVisibility(Visibility visibility) {
         if (visibility != Visibility.PUBLIC && visibility != Visibility.PACKAGE) {
-            throw new ValidationException("A " + getKind() + " can only have public or package visibility.");
+            throw new ValidationException("The visibility of " + getName() + " can only be public or package.");
         }
         this.visibility = visibility;
         publishChange();

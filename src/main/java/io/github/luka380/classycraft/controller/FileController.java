@@ -15,6 +15,7 @@ import io.github.luka380.classycraft.repository.Names;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.repository.ProjectExplorer;
 import io.github.luka380.classycraft.repository.element.DiagramElement;
+import io.github.luka380.classycraft.storage.FileNames;
 import io.github.luka380.classycraft.storage.Fingerprint;
 import io.github.luka380.classycraft.storage.Serializer;
 import io.github.luka380.classycraft.storage.Settings;
@@ -116,7 +117,7 @@ public class FileController extends Controller {
     public boolean saveAs(Project project) {
         Path folder = project.getFolder().orElseGet(settings::getFolder);
         Path suggestion = project.getFile().orElseGet(
-                () -> folder.resolve(toFileName(project.getName()) + "." + Serializer.PROJECT_EXTENSION));
+                () -> folder.resolve(FileNames.of(project.getName()) + "." + Serializer.PROJECT_EXTENSION));
         Optional<Path> chosen = dialogs.chooseProjectToSave(suggestion)
                 .map(f -> withExtension(f, List.of(Serializer.PROJECT_EXTENSION)));
         if (chosen.isEmpty()) {
@@ -218,7 +219,7 @@ public class FileController extends Controller {
         if (isEmpty(diagram)) {
             return;
         }
-        Path suggestion = folderOf(diagram.getProject()).resolve(toFileName(diagram.getName()) + ".png");
+        Path suggestion = folderOf(diagram.getProject()).resolve(FileNames.of(diagram.getName()) + ".png");
         List<ImageFormat> formats = List.of(ImageFormat.values());
         dialogs.chooseImageToSave(suggestion, formats)
                 .map(f -> withExtension(f, formats.stream().flatMap(i -> i.getExtensions().stream()).toList()))
@@ -358,10 +359,6 @@ public class FileController extends Controller {
         String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
         return extensions.stream().anyMatch(e -> name.endsWith("." + e)) ? file
                 : file.resolveSibling(file.getFileName() + "." + extensions.getFirst());
-    }
-
-    private static String toFileName(String name) {
-        return name.replaceAll("[^\\p{L}\\p{N} _-]", "_");
     }
 
     /** Java often reports only the file name; this adds what is wrong with it. */

@@ -28,7 +28,8 @@ public abstract class ClassyNodeComposite extends ClassyNode {
 
     public void addChild(ClassyNode child, int index) {
         if (!accepts(child)) {
-            throw new ValidationException("A " + child.getKind() + " cannot be placed in a " + getKind() + ".");
+            throw new ValidationException("The " + getKind() + " " + getName() + " cannot contain the " + child.getKind() + " " + child.getName()
+                    + ".");
         }
         if (child.getParent() != null) {
             throw new IllegalStateException(child.getName() + " already has a parent");
@@ -75,11 +76,15 @@ public abstract class ClassyNodeComposite extends ClassyNode {
         String base = wish.replaceFirst("\\d+$", "");
         base = base.isEmpty() ? wish : base;
         String candidate = wish;
-        for (int number = 2; !isNameFree(candidate, null) || reserved.contains(candidate); number++) {
+        for (int number = 2; !isNameFree(candidate, null) || isReserved(candidate, reserved); number++) {
             String suffix = String.valueOf(number);
             candidate = base.substring(0, Math.min(base.length(), Limits.NAME_LENGTH - suffix.length())) + suffix;
         }
         return candidate;
+    }
+
+    private static boolean isReserved(String name, Set<String> reserved) {
+        return reserved.stream().anyMatch(name::equalsIgnoreCase);
     }
 
     /** This node and everything below it, parents first. */

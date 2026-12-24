@@ -16,6 +16,7 @@ import io.github.luka380.classycraft.repository.element.UmlClass;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -42,6 +43,8 @@ class NodeTest {
         assertEquals("orders", orders.requireFreeName(" orders "), "a node may keep its own name");
         assertEquals("orders2", project.findFreeName("orders"));
         assertEquals("free", project.findFreeName("free"));
+        assertEquals("Order2", project.findFreeName("Order3", Set.of("order3")),
+                "capital letters make no difference");
     }
 
     @ParameterizedTest
@@ -49,6 +52,16 @@ class NodeTest {
     void badNamesAreRefused(String name) {
         assertThrows(ValidationException.class, () -> new Project(name, "me"));
         assertThrows(ValidationException.class, () -> new PackageNode("p").setName(name));
+    }
+
+    /** Whatever the user can enter, a file can hold. */
+    @Test
+    void lineBreaksCountAsLetters() {
+        assertThrows(ValidationException.class, () -> new Diagram("d").setDescription("a" + "\n".repeat(12_000) + "b"));
+        String longest = "a\n".repeat(999) + "ab";
+        Diagram diagram = new Diagram("d");
+        diagram.setDescription(longest);
+        assertEquals(longest, diagram.getDescription());
     }
 
     @Test

@@ -79,7 +79,7 @@ abstract class FormDialog<T> extends JDialog {
 
     private static Optional<JTextComponent> findTextField(Container container) {
         for (Component component : container.getComponents()) {
-            if (component instanceof JTextComponent text) {
+            if (component instanceof JTextComponent text && text.isEditable()) {
                 return Optional.of(text);
             }
             if (component instanceof Container inner) {

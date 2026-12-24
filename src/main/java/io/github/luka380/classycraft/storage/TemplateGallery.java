@@ -88,9 +88,7 @@ public class TemplateGallery {
         Files.deleteIfExists(template.file());
     }
 
-    /** Only harmless characters go into the file name, so a name can never lead to another folder. */
     private Path fileFor(String name) {
-        String safe = Names.requireName(name).replaceAll("[^\\p{L}\\p{N} _-]", "_");
-        return folder.resolve(safe + "." + Serializer.TEMPLATE_EXTENSION);
+        return folder.resolve(FileNames.of(Names.requireName(name)) + "." + Serializer.TEMPLATE_EXTENSION);
     }
 }
