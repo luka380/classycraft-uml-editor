@@ -38,8 +38,12 @@ final class Menus {
     /** @param tools the actions of the tool palette */
     JMenuBar createMenuBar(Function<Tool, Action> tools) {
         JMenuBar bar = new JMenuBar();
-        bar.add(menu("File", ActionId.NEW_PROJECT, ActionId.OPEN, LINE, ActionId.SAVE, ActionId.SAVE_AS, LINE,
-                ActionId.EXPORT_IMAGE, ActionId.EXPORT_JAVA, ActionId.PRINT, LINE, ActionId.EXIT));
+        JMenu file = menu("File", ActionId.NEW_PROJECT, ActionId.OPEN, LINE, ActionId.SAVE, ActionId.SAVE_AS, LINE,
+                ActionId.EXPORT_IMAGE, ActionId.EXPORT_JAVA, ActionId.PRINT);
+        if (!SystemIntegration.hasQuitMenu()) {
+            fill(file::add, file::addSeparator, LINE, ActionId.EXIT);
+        }
+        bar.add(file);
         bar.add(menu("Edit", ActionId.UNDO, ActionId.REDO, LINE, ActionId.CUT, ActionId.COPY, ActionId.PASTE,
                 ActionId.DUPLICATE, ActionId.DELETE, LINE, ActionId.SELECT_ALL, LINE, ActionId.EDIT_ELEMENT,
                 ActionId.EDIT_STYLE));

@@ -24,11 +24,9 @@ import io.github.luka380.classycraft.view.dialog.SwingDialogs;
 import io.github.luka380.classycraft.view.tree.ClassyTreeImplementation;
 import io.github.luka380.classycraft.view.tree.ClassyTreeView;
 import java.awt.BorderLayout;
-import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
-import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
@@ -39,9 +37,12 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.KeyStroke;
+import javax.swing.MenuElement;
+import javax.swing.MenuSelectionManager;
 import javax.swing.SwingConstants;
 
 /** The main window. It creates the controllers, because they need a window for their dialogs. */
@@ -111,7 +112,7 @@ public class MainFrame extends JFrame implements Navigator {
                 exit();
             }
         });
-        connectToSystemMenu();
+        SystemIntegration.connect(this::exit, dialogs::showAbout, Icons.APPLICATION.images().getLast());
     }
 
     /** The window never starts larger than the screen. */
@@ -122,31 +123,34 @@ public class MainFrame extends JFrame implements Navigator {
     }
 
     private void setKeys(ClassyTreeView treeView) {
-        getRootPane().registerKeyboardAction(e -> stateManager.setTool(Tool.SELECT),
-                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
+        getRootPane().registerKeyboardAction(e -> escape(), KeyStroke.getKeyStroke("ESCAPE"),
+                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        // The keyboards of a Mac call this key "delete". While the user types, the text field uses it.
+        KeyStroke backspace = KeyStroke.getKeyStroke("BACK_SPACE");
+        getRootPane().registerKeyboardAction(actions.get(ActionId.DELETE), backspace,
+                JComponent.WHEN_IN_FOCUSED_WINDOW);
         // The tree has no use for these keys; the diagram has.
         Menus.passToMenus(treeView, Stream.of("ctrl", "meta").flatMap(modifier ->
                 Stream.of("C", "V", "X", "A").map(key -> modifier + " " + key)));
         treeView.getInputMap().put(KeyStroke.getKeyStroke("DELETE"), ActionId.REMOVE);
+        treeView.getInputMap().put(backspace, ActionId.REMOVE);
         treeView.getActionMap().put(ActionId.REMOVE, actions.get(ActionId.REMOVE));
         treeView.registerKeyboardAction(e -> context.getSelectedNode().ifPresent(this::open), "open",
                 KeyStroke.getKeyStroke("ENTER"), JComponent.WHEN_FOCUSED);
     }
 
-    /** On a Mac, "Quit" and "About" are in a menu of the system and must not go past the program. */
-    private void connectToSystemMenu() {
-        if (!Desktop.isDesktopSupported()) {
-            return;
-        }
-        Desktop desktop = Desktop.getDesktop();
-        if (desktop.isSupported(Desktop.Action.APP_QUIT_HANDLER)) {
-            desktop.setQuitHandler((event, response) -> {
-                response.cancelQuit();
-                exit();
-            });
-        }
-        if (desktop.isSupported(Desktop.Action.APP_ABOUT)) {
-            desktop.setAboutHandler(event -> dialogs.showAbout());
+    /** This binding hides the one that Swing has for open menus, so it must close them itself. */
+    private void escape() {
+        MenuSelectionManager menus = MenuSelectionManager.defaultManager();
+        List<MenuElement> open = List.of(menus.getSelectedPath());
+        List<MenuElement> popups = open.stream().filter(JPopupMenu.class::isInstance).toList();
+        if (popups.size() > 1) {
+            // Only the submenu closes.
+            menus.setSelectedPath(open.subList(0, open.indexOf(popups.getLast())).toArray(MenuElement[]::new));
+        } else if (!open.isEmpty()) {
+            menus.clearSelectedPath();
+        } else {
+            stateManager.setTool(Tool.SELECT);
         }
     }
 

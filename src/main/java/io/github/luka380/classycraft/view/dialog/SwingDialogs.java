@@ -12,12 +12,11 @@ import io.github.luka380.classycraft.storage.TemplateGallery.Template;
 import io.github.luka380.classycraft.view.Icons;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Window;
+import java.awt.Frame;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -30,11 +29,15 @@ public class SwingDialogs implements Dialogs {
     private static final int MESSAGE_COLUMNS = 48;
     private static final int MAX_MESSAGE_ROWS = 16;
 
-    private final Window owner;
+    private final Frame owner;
+    private final FileChooser files;
     private final ElementFactory factory;
 
-    public SwingDialogs(Window owner, ElementFactory factory) {
+    public SwingDialogs(Frame owner, ElementFactory factory) {
         this.owner = owner;
+        // People on a Mac expect its own windows for files.
+        files = System.getProperty("os.name").startsWith("Mac") ? new SystemFileChooser(owner)
+                : new SwingFileChooser(owner);
         this.factory = factory;
     }
 
@@ -85,59 +88,24 @@ public class SwingDialogs implements Dialogs {
 
     @Override
     public Optional<Path> chooseProjectToOpen(Path folder) {
-        JFileChooser chooser = chooser("Open project", folder);
-        chooser.setFileFilter(projectFilter());
-        return result(chooser, chooser.showOpenDialog(owner));
+        return files.chooseToOpen("Open project", folder, projectFilter());
     }
 
     @Override
     public Optional<Path> chooseProjectToSave(Path suggestion) {
-        return chooseToSave("Save project", suggestion, List.of(projectFilter()));
+        return files.chooseToSave("Save project", suggestion, List.of(projectFilter()));
     }
 
     @Override
     public Optional<Path> chooseImageToSave(Path suggestion, List<ImageFormat> formats) {
-        return chooseToSave("Export picture", suggestion, formats.stream()
+        return files.chooseToSave("Export picture", suggestion, formats.stream()
                 .map(f -> new FileNameExtensionFilter(f + " picture", f.getExtensions().toArray(String[]::new)))
                 .toList());
     }
 
-    /** If the user picked a type but typed no ending, the ending of that type is added. */
-    private Optional<Path> chooseToSave(String title, Path suggestion, List<FileNameExtensionFilter> filters) {
-        JFileChooser chooser = chooser(title, suggestion.getParent());
-        filters.forEach(chooser::addChoosableFileFilter);
-        chooser.setFileFilter(filters.getFirst());
-        chooser.setAcceptAllFileFilterUsed(false);
-        chooser.setSelectedFile(suggestion.toFile());
-        return result(chooser, chooser.showSaveDialog(owner)).map(file -> {
-            FileNameExtensionFilter filter = (FileNameExtensionFilter) chooser.getFileFilter();
-            boolean hasEnding = filters.stream().anyMatch(f -> f.accept(file.toFile())) && !file.toFile().isDirectory();
-            boolean isSuggestion = file.getFileName().equals(suggestion.getFileName());
-            String ending = "." + filter.getExtensions()[0];
-            if (isSuggestion && !filter.accept(file.toFile())) {
-                return file.resolveSibling(file.getFileName().toString().replaceFirst("\\.\\w+$", "") + ending);
-            }
-            return hasEnding ? file : file.resolveSibling(file.getFileName() + ending);
-        });
-    }
-
     @Override
     public Optional<Path> chooseFolder(String title, Path folder) {
-        JFileChooser chooser = chooser(title, folder);
-        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        chooser.setSelectedFile(folder.toFile());
-        return result(chooser, chooser.showDialog(owner, "Choose"));
-    }
-
-    private static JFileChooser chooser(String title, Path folder) {
-        JFileChooser chooser = new JFileChooser(folder == null ? null : folder.toFile());
-        chooser.setDialogTitle(title);
-        return chooser;
-    }
-
-    private static Optional<Path> result(JFileChooser chooser, int answer) {
-        return answer == JFileChooser.APPROVE_OPTION ? Optional.of(chooser.getSelectedFile().toPath())
-                : Optional.empty();
+        return files.chooseFolder(title, folder);
     }
 
     private static FileNameExtensionFilter projectFilter() {

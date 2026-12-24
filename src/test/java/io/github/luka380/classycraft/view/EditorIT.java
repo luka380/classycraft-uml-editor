@@ -367,6 +367,50 @@ class EditorIT {
         assertEquals(List.of("Order", "Base"), diagram.getInterclasses().stream().map(Interclass::getName).toList());
     }
 
+    @Test
+    void escapeClosesMenusBeforeItChangesTheTool() throws Exception {
+        startWithDiagram();
+        user.click("tool-class");
+        user.click("menu-Edit");
+        user.get("item-SELECT_ALL");
+        user.key(KeyEvent.VK_ESCAPE);
+        user.waitFor("the menu to close", () -> !user.isVisible("item-SELECT_ALL"));
+        user.moveTo(box("Item"));
+        user.rightClick();
+        user.click("menu-Arrange");
+        user.get("item-ALIGN_LEFT");
+        user.key(KeyEvent.VK_ESCAPE);
+        user.waitFor("the submenu to close", () -> !user.isVisible("item-ALIGN_LEFT"));
+        assertTrue(user.isVisible("item-CUT"));
+        user.key(KeyEvent.VK_ESCAPE);
+        user.waitFor("the context menu to close", () -> !user.isVisible("item-CUT"));
+        user.moveTo(700, 450);
+        user.click();
+        user.close(user.get("cancel"));
+        user.key(KeyEvent.VK_ESCAPE);
+        user.click();
+        assertFalse(user.isVisible("cancel"), "without a menu, Escape goes back to the select tool");
+    }
+
+    @Test
+    void backspaceDeletesLikeDelete() throws Exception {
+        startWithDiagram();
+        user.click(box("Item"));
+        user.key(KeyEvent.VK_BACK_SPACE);
+        assertEquals(List.of("Order", "Base"), diagram.getInterclasses().stream().map(Interclass::getName).toList());
+        user.click(box("Order"));
+        user.clickTree("Main");
+        user.key(KeyEvent.VK_F2);
+        user.key(KeyEvent.VK_BACK_SPACE);
+        user.key(KeyEvent.VK_BACK_SPACE);
+        user.type("New");
+        user.key(KeyEvent.VK_ENTER);
+        assertEquals("New", diagram.getName());
+        assertEquals(2, diagram.getInterclasses().size(), "in a text field the key only deletes letters");
+        user.key(KeyEvent.VK_BACK_SPACE);
+        user.waitFor("the diagram to go", () -> diagram.getParent() == null);
+    }
+
     /** Swing components have keys of their own, which would never arrive at the menu bar. */
     @Test
     void noComponentKeepsAShortcutForItself() throws Exception {

@@ -74,9 +74,9 @@ public class Project extends ClassyNodeComposite {
 
     /** @param contentFingerprint stands for the content of the file as it was read or written */
     public void markSaved(Path savedFile, String contentFingerprint) {
-        file = savedFile;
+        file = savedFile.toAbsolutePath();
         fingerprint = contentFingerprint;
-        folder = savedFile.toAbsolutePath().getParent();
+        folder = file.getParent();
         savedState = state;
         publishChange();
     }
