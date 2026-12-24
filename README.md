@@ -32,7 +32,8 @@ java -jar target/classycraft.jar examples/web-shop.classyp
 ## What it can do
 
 **Projects.** Several projects can be open at once. A project contains packages, packages contain diagrams
-and other packages. Everything can be renamed, described and removed in the tree.
+and other packages. Everything can be renamed, described and removed in the tree. Saving and exporting work on
+the project in the title of the window, which is the one you last selected or changed.
 
 **Diagrams.**
 - Classes, abstract classes, interfaces and enums with attributes, constructors, methods and type parameters.
@@ -49,10 +50,13 @@ visible, that diagram is opened.
 
 **Export.** PNG, JPEG or GIF, printing, and Java code. The code has packages, imports, fields, constructors,
 inheritance and stubs for inherited abstract methods. If the diagram has a problem that would not compile, all
-problems are listed and nothing is written.
+problems are listed and nothing is written. A new export replaces only files that are still as the last one wrote
+them. If you have filled in a class, your file stays and the new code is put next to it, in a file that ends in
+`.new`.
 
 **Files.** Projects are JSON files (`.classyp`). A file is written completely before it replaces the old one,
-and a damaged file gives a message without touching the open projects.
+and a damaged file gives a message without touching the open projects. ClassyCraft asks before it replaces a file
+that another program has changed in the meantime.
 
 | | |
 |---|---|
@@ -64,13 +68,14 @@ and a damaged file gives a message without touching the open projects.
 |---|---|---|---|
 | Ctrl+N, O, S | New, open, save | Ctrl+Z, Y | Undo, redo |
 | Ctrl+Shift+S | Save as | Ctrl+X, C, V, D | Cut, copy, paste, duplicate |
-| Ctrl+E, J, P | Picture, Java code, print | Ctrl+A, Delete | Select all, delete |
+| Ctrl+E, J, P | Picture, Java code, print | Ctrl+A, Delete or Backspace | Select all, delete |
 | Ctrl+Shift+P, D | Add package, diagram | F2, F4, F7 | Rename, edit element, colours and font |
 | Ctrl+T | Insert a template | Ctrl+R | Rotate by 90° |
 | Ctrl+Shift+L | Arrange the diagram | Ctrl+ =, -, 0, 9 | Zoom in, out, actual size, fit |
-| Escape | Cancel a drag, back to the select tool | F1 | About |
+| Escape | Close a menu, cancel a drag, back to the select tool | F1 | About |
 
-On a Mac, use Cmd instead of Ctrl.
+On a Mac, use Cmd instead of Ctrl. The F keys may need the Fn key there, but everything they do is also in the
+menus.
 
 ## Settings
 
@@ -109,8 +114,8 @@ It was made for a course on software design, so the patterns are used on purpose
 | Template method | `InterclassPainter`, `FormDialog` |
 | Mediator | `PackageView`: between tabs, tools and states |
 
-A project file can only contain the records listed in `storage/FileFormat`. It cannot name a Java class to
-load, and everything in it passes the same checks as input from the user.
+A project file can only contain the records listed in `storage/FileFormat`. It cannot make the program run other
+code, and everything in it passes the same checks as input from the user.
 
 ## Tests
 
@@ -121,10 +126,11 @@ load, and everything in it passes the same checks as input from the user.
 This runs the tests that need no screen. Among them:
 - random sequences of changes are undone step by step to the start and done again to the end;
 - 600 random projects are exported and compiled with the real Java compiler;
-- damaged and hostile files must give a message and nothing else.
+- thousands of files are damaged at random; each one must give a message or a project that works.
 
 The GUI tests start the real window and use the real mouse and keyboard. They run in a container with a virtual
-screen, so they do not disturb your desktop. This needs Docker and runs all other tests too:
+screen, so they do not disturb your desktop. A second, small screen shows that every dialog fits on 800 x 600.
+This needs Docker and runs all other tests too:
 
 ```sh
 gui-tests/run-in-docker.sh
@@ -139,11 +145,13 @@ GitHub Actions runs both.
 - An enum has values only. Fields and methods come from its connections.
 - Generalization works between elements of the same diagram. Other diagrams are reached through the types of
   attributes and parameters.
+- The Java export knows the classes of Java 21, but no other libraries.
 - Exported methods are empty: they return `null`, `0` or `false`.
 - There is no import from Java code.
 - Opening a project clears the undo history, and the folder chosen for a project is not saved in its file.
 - Files from the first version of ClassyCraft cannot be opened.
-- The window was tested on Linux. It should work on Windows and macOS, but has no automatic tests there.
+- The window was tested on Linux. It should work on Windows and macOS, but nobody has tested it there yet. This
+  includes the parts that are different on a Mac: its file windows, its application menu and the icon in the Dock.
 
 ## Credits
 
