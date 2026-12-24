@@ -95,6 +95,10 @@
                 <configuration>
                     <!-- These tests never open a window; see the "gui" profile for those that do. -->
                     <argLine>-Djava.awt.headless=true</argLine>
+                    <systemPropertyVariables>
+                        <!-- Whatever a test forgets, it must not write to the real home folder. -->
+                        <user.home>${project.build.directory}/test-home</user.home>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
             <plugin>
@@ -154,7 +158,7 @@
 
     <profiles>
         <profile>
-            <!-- GUI tests move the mouse and type. Run them on a virtual screen: scripts/gui-tests.sh -->
+            <!-- GUI tests move the mouse and type. Run them on a virtual screen: gui-tests/run-in-docker.sh -->
             <id>gui</id>
             <build>
                 <plugins>

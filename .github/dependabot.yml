@@ -8,6 +8,10 @@ updates:
       maven:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # The project stays on Jackson 2.21, which has long-term support, and takes only its patches.
+      - dependency-name: "com.fasterxml.jackson.core:*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /
