@@ -117,10 +117,12 @@ final class Menus {
         bar.setFloatable(false);
         List<List<ActionId>> groups = List.of(
                 List.of(ActionId.NEW_PROJECT, ActionId.OPEN, ActionId.SAVE),
-                List.of(ActionId.ADD_PACKAGE, ActionId.ADD_DIAGRAM, ActionId.LOAD_TEMPLATE),
+                List.of(ActionId.ADD_PACKAGE, ActionId.ADD_DIAGRAM, ActionId.RENAME, ActionId.EDIT_AUTHOR,
+                        ActionId.REMOVE),
                 List.of(ActionId.UNDO, ActionId.REDO),
-                List.of(ActionId.CUT, ActionId.COPY, ActionId.PASTE, ActionId.EDIT_STYLE, ActionId.ROTATE,
-                        ActionId.ARRANGE),
+                List.of(ActionId.CUT, ActionId.COPY, ActionId.PASTE),
+                List.of(ActionId.EDIT_ELEMENT, ActionId.EDIT_STYLE, ActionId.ROTATE, ActionId.ARRANGE,
+                        ActionId.LOAD_TEMPLATE),
                 List.of(ActionId.ZOOM_OUT, ActionId.ZOOM_RESET, ActionId.ZOOM_IN, ActionId.ZOOM_FIT),
                 List.of(ActionId.EXPORT_IMAGE, ActionId.EXPORT_JAVA, ActionId.PRINT));
         for (List<ActionId> group : groups) {

@@ -95,6 +95,24 @@ class ProjectIT {
     }
 
     @Test
+    void theToolbarChangesTheTree() {
+        user.clickTree("Shop");
+        user.click("button-EDIT_AUTHOR");
+        user.fill("text", "Marija");
+        user.ok();
+        assertTrue(label("open-subtitle").contains("Author: Marija"), "the right side observes the project");
+        user.clickTree("orders");
+        user.click("button-RENAME");
+        user.fill("text", "sales");
+        user.ok();
+        assertEquals("sales", label("open-title"));
+        user.click("button-REMOVE");
+        user.waitFor("the package to go", () -> project.getChildren().size() == 1);
+        user.click("button-UNDO");
+        user.waitFor("the package to return", () -> project.getChildren().size() == 2);
+    }
+
+    @Test
     void renamingInTheTree() {
         user.clickTree("Second");
         user.key(KeyEvent.VK_F2);
