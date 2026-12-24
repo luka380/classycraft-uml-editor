@@ -193,6 +193,11 @@ final class User implements AutoCloseable {
         click();
     }
 
+    void click(Component component, Point point) {
+        moveTo(component, point);
+        click();
+    }
+
     void click(String name) {
         click(get(name));
     }

@@ -67,6 +67,7 @@ class ActionManagerTest {
             @Override
             public void select(ClassyNode node) {
                 shown.add(node);
+                context.setSelectedNode(node);
             }
 
             @Override
@@ -225,6 +226,22 @@ class ActionManagerTest {
         assertEquals("Redo \"Rename Order\"", actions.get(ActionId.REDO).getValue(Action.NAME));
         assertEquals(1, shown.size());
         assertEquals(List.of("Undone: Rename Order"), app.takeNotifications());
+    }
+
+    @Test
+    void savingWorksOnTheProjectThatWasChangedLast() {
+        Project other = project("Other");
+        app.with(other);
+        other.markSaved(home.resolve("other.classyp"), "");
+        project.markSaved(home.resolve("p.classyp"), "");
+        openDiagram();
+        context.setSelectedNode(other);
+        select(order);
+        run(ActionId.ROTATE);
+        assertEquals(List.of(diagram), shown, "the tree must show which project is current");
+        run(ActionId.SAVE);
+        assertFalse(project.isChanged());
+        assertEquals(List.of("Project P saved to " + home.resolve("p.classyp") + "."), app.takeNotifications());
     }
 
     @Test

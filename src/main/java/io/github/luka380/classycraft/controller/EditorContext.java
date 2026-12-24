@@ -46,7 +46,10 @@ public class EditorContext extends Publisher<EditorContext> {
         return getEditor().map(DiagramEditor::getDiagram);
     }
 
-    /** The project of the selected node; without one, the project that is open on the right. */
+    /**
+     * The current project, which the title of the window names: the one of the selected node or,
+     * without one, the one that is open on the right. The selection follows the work of the user.
+     */
     public Optional<Project> getProject() {
         return getSelectedNode().flatMap(ClassyNode::getProject)
                 .or(() -> getOpenNode().flatMap(ClassyNode::getProject));

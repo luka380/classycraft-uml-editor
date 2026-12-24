@@ -84,7 +84,8 @@ public class MainFrame extends JFrame implements Navigator {
         tree = new ClassyTreeImplementation(context, projects, this::open);
         ClassyTreeView treeView = tree.generateTree(explorer);
         tree.setMenu(menus.createTreeMenu());
-        packageView = new PackageView(explorer, context, stateManager, diagrams, actions, menus.createDiagramMenu());
+        packageView = new PackageView(explorer, context, stateManager, diagrams, actions, menus.createDiagramMenu(),
+                this);
 
         ToolPalette palette = new ToolPalette(stateManager);
         palette.setOrientation(SwingConstants.VERTICAL);

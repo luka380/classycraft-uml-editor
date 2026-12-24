@@ -67,7 +67,10 @@ public class ActionManager {
         add(ActionId.ABOUT, () -> true, showAbout);
         add(ActionId.EXIT, () -> true, exit);
         context.addSubscriber(c -> refresh());
-        commandManager.addSubscriber(c -> refresh());
+        commandManager.addSubscriber(command -> {
+            command.ifPresent(this::follow);
+            refresh();
+        });
         refresh();
     }
 
@@ -82,6 +85,14 @@ public class ActionManager {
                 + commandManager.getUndoDescription().map(d -> " \"" + d + "\"").orElse(""));
         get(ActionId.REDO).putValue(Action.NAME, "Redo"
                 + commandManager.getRedoDescription().map(d -> " \"" + d + "\"").orElse(""));
+    }
+
+    /** Saving and exporting work on the current project, so a change makes its project the current one. */
+    private void follow(Command command) {
+        Project project = command.getProject();
+        if (project.getParent() != null && context.getProject().orElse(null) != project) {
+            navigator.select(command.getPlace() instanceof ProjectExplorer ? project : command.getPlace());
+        }
     }
 
     private void add(ActionId id, BooleanSupplier available, Runnable work) {

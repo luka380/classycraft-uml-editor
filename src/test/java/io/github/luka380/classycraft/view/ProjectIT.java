@@ -14,6 +14,7 @@ import io.github.luka380.classycraft.repository.PackageNode;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.storage.Serializer;
 import java.awt.EventQueue;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.nio.file.Files;
@@ -24,6 +25,7 @@ import javax.imageio.ImageIO;
 import javax.swing.JLabel;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
+import javax.swing.JTree;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -187,6 +189,38 @@ class ProjectIT {
         typePath(home.resolve("other.classyp"));
         user.waitFor("the second project", () -> user.explorer().getProjects().size() == 2);
         assertEquals("p", label("open-title"));
+    }
+
+    @Test
+    void theTreeFollowsTheDiagramInFront() throws Exception {
+        Path otherFile = home.resolve("other.classyp");
+        new Serializer().saveProject(project("Other", pack("p", diagram("d"))), otherFile);
+        user.ctrl(KeyEvent.VK_O);
+        typePath(otherFile);
+        user.waitFor("the second project", () -> user.explorer().getProjects().size() == 2);
+        user.doubleClickTree("orders");
+        assertEquals("orders", selectedInTree());
+        user.click(user.get("diagram-tabs"), new Point(100, 15));
+        user.waitFor("the second tab", () -> selectedInTree().equals("Second"));
+        user.doubleClickTree("Main");
+        user.clickTree("Other");
+        assertEquals("Other - ClassyCraft", user.frame().getTitle());
+        user.moveTo(140, 100);
+        user.press();
+        user.moveTo(240, 200);
+        user.release();
+        assertEquals("Main", selectedInTree());
+        user.ctrl(KeyEvent.VK_S);
+        waitForStatus("Project Shop saved");
+        assertFalse(project.isChanged());
+        user.clickTree("Other");
+        user.ctrl(KeyEvent.VK_S);
+        waitForStatus("Project Other has no changes to save.");
+    }
+
+    private String selectedInTree() {
+        JTree tree = (JTree) user.get("tree");
+        return User.onEdt(() -> tree.getLastSelectedPathComponent().toString());
     }
 
     @Test

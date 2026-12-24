@@ -2,6 +2,7 @@ package io.github.luka380.classycraft.view;
 
 import io.github.luka380.classycraft.action.ActionId;
 import io.github.luka380.classycraft.action.ActionManager;
+import io.github.luka380.classycraft.action.Navigator;
 import io.github.luka380.classycraft.controller.DiagramController;
 import io.github.luka380.classycraft.controller.EditorContext;
 import io.github.luka380.classycraft.repository.ClassyNode;
@@ -47,6 +48,9 @@ public class PackageView extends JPanel implements DiagramView.Listener {
     private final DiagramController controller;
     private final ActionManager actions;
     private final JPopupMenu menu;
+    private final Navigator navigator;
+    /** True while the tabs change because of something other than a click on a tab. */
+    private boolean updating;
 
     private final JLabel title = new JLabel();
     private final JLabel subtitle = new JLabel();
@@ -56,15 +60,19 @@ public class PackageView extends JPanel implements DiagramView.Listener {
     private final JPanel buttons = new JPanel(new FlowLayout());
     private final JTabbedPane tabs = new JTabbedPane();
 
-    /** @param menu the context menu for the diagrams */
+    /**
+     * @param menu      the context menu for the diagrams
+     * @param navigator lets the tree follow when the user turns to another diagram
+     */
     PackageView(ProjectExplorer explorer, EditorContext context, StateManager stateManager,
-                DiagramController controller, ActionManager actions, JPopupMenu menu) {
+                DiagramController controller, ActionManager actions, JPopupMenu menu, Navigator navigator) {
         super(new BorderLayout());
         this.context = context;
         this.stateManager = stateManager;
         this.controller = controller;
         this.actions = actions;
         this.menu = menu;
+        this.navigator = navigator;
 
         title.setName("open-title");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 15f));
@@ -82,7 +90,7 @@ public class PackageView extends JPanel implements DiagramView.Listener {
         add(header, BorderLayout.NORTH);
         add(content, BorderLayout.CENTER);
 
-        explorer.addSubscriber(this::update);
+        explorer.addSubscriber(event -> withoutFollowing(() -> update(event)));
         showNode(null);
     }
 
@@ -103,6 +111,17 @@ public class PackageView extends JPanel implements DiagramView.Listener {
 
     /** Opens a node: a diagram with its tab, an element with the tab of its diagram. */
     void showNode(ClassyNode node) {
+        withoutFollowing(() -> show(node));
+    }
+
+    private void withoutFollowing(Runnable change) {
+        boolean before = updating;
+        updating = true;
+        change.run();
+        updating = before;
+    }
+
+    private void show(ClassyNode node) {
         ClassyNode place = node;
         while (place != null && !(place instanceof PackageNode) && !(place instanceof Project)) {
             place = place.getParent();
@@ -153,7 +172,22 @@ public class PackageView extends JPanel implements DiagramView.Listener {
 
     private void tabChanged() {
         stateManager.cancel();
-        context.setEditor((DiagramView) tabs.getSelectedComponent());
+        DiagramView view = (DiagramView) tabs.getSelectedComponent();
+        context.setEditor(view);
+        if (!updating) {
+            follow(view);
+        }
+    }
+
+    /** Selects the diagram in the tree, unless it or something in it is selected already. */
+    private void follow(DiagramView view) {
+        ClassyNode node = context.getSelectedNode().orElse(null);
+        while (node != null && node != view.getDiagram()) {
+            node = node.getParent();
+        }
+        if (node == null) {
+            navigator.select(view.getDiagram());
+        }
     }
 
     private void update(NodeEvent event) {
@@ -235,6 +269,7 @@ public class PackageView extends JPanel implements DiagramView.Listener {
 
     @Override
     public void mousePressed(DiagramView view, MouseInput input) {
+        follow(view);
         stateManager.getCurrentState().mousePressed(input, view);
     }
 
