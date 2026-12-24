@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      maven:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: docker
+    directory: /gui-tests
+    schedule:
+      interval: monthly
+    ignore:
+      # The project stays on Java 21, which has long-term support.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
