@@ -20,11 +20,9 @@ import java.util.function.Consumer;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JScrollPane;
-import javax.swing.JSpinner;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.SpinnerNumberModel;
 
 /** The editor for a class, an interface or an enum: everything about it in two tabs. */
 class InterclassDialog extends FormDialog<Interclass> {
@@ -37,9 +35,9 @@ class InterclassDialog extends FormDialog<Interclass> {
     private final JCheckBox isAbstract = named(new JCheckBox("abstract"), "abstract");
     private final JTextArea description;
     private final StylePanel style;
-    private final JSpinner width;
-    private final JSpinner height;
-    private final JSpinner rotation;
+    private final NumberField width;
+    private final NumberField height;
+    private final NumberField rotation;
     private ListEditor<Attribute> attributes;
     private ListEditor<Constructor> constructors;
     private ListEditor<Method> methods;
@@ -57,13 +55,9 @@ class InterclassDialog extends FormDialog<Interclass> {
         description.setLineWrap(true);
         description.setWrapStyleWord(true);
         style = new StylePanel(original.getStyle(), true);
-        width = spinner(original.getSize().width(), Limits.SIZE, "width");
-        height = spinner(original.getSize().height(), Limits.SIZE, "height");
-        rotation = spinner(original.getRotation(), 359, "rotation");
-    }
-
-    private static JSpinner spinner(int value, int maximum, String name) {
-        return named(new JSpinner(new SpinnerNumberModel(value, 0, maximum, 1)), name);
+        width = new NumberField("width", original.getSize().width(), 0, Limits.SIZE);
+        height = new NumberField("height", original.getSize().height(), 0, Limits.SIZE);
+        rotation = new NumberField("rotation", original.getRotation(), 0, 359);
     }
 
     Optional<Interclass> ask() {
@@ -96,8 +90,8 @@ class InterclassDialog extends FormDialog<Interclass> {
         FormPanel look = style.addRow("Least width:", width).addRow("Least height:", height)
                 .addRow("Rotation in degrees:", rotation).addRow("Description:", new JScrollPane(description)).fill();
         JTabbedPane tabs = named(new JTabbedPane(), "editor-tabs");
-        tabs.addTab("Members", members);
-        tabs.addTab("Look and description", look);
+        tabs.addTab("Members", members.scrolling());
+        tabs.addTab("Look and description", look.scrolling());
         return ask(tabs);
     }
 
@@ -113,8 +107,8 @@ class InterclassDialog extends FormDialog<Interclass> {
         result.setVisibility((Visibility) visibility.getSelectedItem());
         result.setDescription(description.getText());
         result.setStyle(style.read());
-        result.setSize(new Size((int) width.getValue(), (int) height.getValue()));
-        result.setRotation((int) rotation.getValue());
+        result.setSize(new Size(width.read(), height.read()));
+        result.setRotation(rotation.read());
         List<String> parameters = Arrays.stream(typeParameters.getText().split(",")).map(String::strip)
                 .filter(p -> !p.isEmpty()).toList();
         switch (result) {

@@ -12,25 +12,21 @@ import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
-import javax.swing.JSpinner;
-import javax.swing.SpinnerNumberModel;
 
 /** The fields for colours, line and font. */
 class StylePanel extends FormPanel {
 
     private final ColorButton line;
     private final ColorButton fill;
-    private final JSpinner width;
+    private final NumberField width;
     private final JComboBox<String> font;
-    private final JSpinner size;
+    private final NumberField size;
 
     StylePanel(ElementStyle style, boolean hasFill) {
         line = new ColorButton("line-color", style.lineColor());
         fill = new ColorButton("fill-color", style.fillColor());
-        width = FormDialog.named(new JSpinner(new SpinnerNumberModel(style.lineWidth(), 1,
-                ElementStyle.MAX_LINE_WIDTH, 1)), "line-width");
-        size = FormDialog.named(new JSpinner(new SpinnerNumberModel(style.fontSize(), ElementStyle.MIN_FONT_SIZE,
-                ElementStyle.MAX_FONT_SIZE, 1)), "font-size");
+        width = new NumberField("line-width", style.lineWidth(), 1, ElementStyle.MAX_LINE_WIDTH);
+        size = new NumberField("font-size", style.fontSize(), ElementStyle.MIN_FONT_SIZE, ElementStyle.MAX_FONT_SIZE);
         // The font of the element comes first, because this computer may not have it.
         font = FormDialog.named(new JComboBox<>(Stream.concat(
                 Stream.of(style.fontFamily(), Font.SANS_SERIF, Font.SERIF, Font.MONOSPACED),
@@ -44,8 +40,8 @@ class StylePanel extends FormPanel {
     }
 
     ElementStyle read() {
-        return new ElementStyle(line.color, fill.color, (int) width.getValue(), (String) font.getSelectedItem(),
-                (int) size.getValue());
+        return new ElementStyle(line.color, fill.color, width.read(), (String) font.getSelectedItem(),
+                size.read());
     }
 
     /** Shows a colour and lets the user choose another one. */

@@ -7,8 +7,12 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Insets;
+import java.awt.KeyboardFocusManager;
+import java.awt.Rectangle;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeListener;
 import java.util.Optional;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -17,7 +21,10 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.JViewport;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.text.JTextComponent;
 
 /**
@@ -27,6 +34,7 @@ import javax.swing.text.JTextComponent;
 abstract class FormDialog<T> extends JDialog {
 
     private static final int MESSAGE_WIDTH = 380;
+    private static final int LEAST_HEIGHT = 200;
 
     private final JTextArea error = new JTextArea();
     private final Consumer<T> check;
@@ -41,6 +49,10 @@ abstract class FormDialog<T> extends JDialog {
 
     /** Reads the fields. A {@link ValidationException} tells the user what to correct. */
     protected abstract T read();
+
+    Optional<T> ask(FormPanel form) {
+        return ask(form.scrolling());
+    }
 
     /** Shows the window and waits until it is closed. */
     Optional<T> ask(JComponent content) {
@@ -69,12 +81,41 @@ abstract class FormDialog<T> extends JDialog {
         getRootPane().registerKeyboardAction(e -> dispose(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         pack();
-        setMinimumSize(new Dimension(Math.max(getWidth(), MESSAGE_WIDTH), getHeight()));
+        fitIntoScreen(Math.max(getWidth(), MESSAGE_WIDTH), getHeight());
+        setMinimumSize(new Dimension(MESSAGE_WIDTH, Math.min(getHeight(), LEAST_HEIGHT)));
         setLocationRelativeTo(getOwner());
+        KeyboardFocusManager focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+        PropertyChangeListener scroller = e -> showField(e.getNewValue());
+        focus.addPropertyChangeListener("focusOwner", scroller);
         // Without this, the tabs of a dialog would get the keyboard first.
         findTextField(content).ifPresent(Component::requestFocusInWindow);
         setVisible(true);
+        focus.removePropertyChangeListener("focusOwner", scroller);
         return Optional.ofNullable(result);
+    }
+
+    /** Whoever moves through the fields with the keyboard must see where they are. */
+    private void showField(Object focused) {
+        if (focused instanceof JComponent field && SwingUtilities.isDescendingFrom(field, this)) {
+            // A list or a text area has a scroll pane of its own, which must come into view as a whole.
+            JComponent wanted = field.getParent() instanceof JViewport own ? (JComponent) own.getParent() : field;
+            wanted.scrollRectToVisible(new Rectangle(wanted.getSize()));
+        }
+    }
+
+    /** What does not fit scrolls; the buttons at the bottom always stay visible. */
+    private void fitIntoScreen(int width, int height) {
+        Rectangle screen = getGraphicsConfiguration().getBounds();
+        Insets edges = getToolkit().getScreenInsets(getGraphicsConfiguration());
+        screen = new Rectangle(screen.x + edges.left, screen.y + edges.top,
+                screen.width - edges.left - edges.right, screen.height - edges.top - edges.bottom);
+        // A scroll bar appears then, and it must not cover the fields.
+        int bar = height > screen.height ? UIManager.getInt("ScrollBar.width") : 0;
+        setSize(Math.min(width + bar, screen.width), Math.min(height, screen.height));
+        if (isShowing()) {
+            setLocation(Math.clamp(getX(), screen.x, screen.x + screen.width - getWidth()),
+                    Math.clamp(getY(), screen.y, screen.y + screen.height - getHeight()));
+        }
     }
 
     private static Optional<JTextComponent> findTextField(Container container) {
@@ -114,7 +155,7 @@ abstract class FormDialog<T> extends JDialog {
             error.setText(e.getMessage());
             error.setVisible(true);
             error.setSize(getContentPane().getWidth(), Short.MAX_VALUE);
-            setSize(getWidth(), Math.max(getHeight(), getPreferredSize().height));
+            fitIntoScreen(getWidth(), Math.max(getHeight(), getPreferredSize().height));
             validate();
         }
     }

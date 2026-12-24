@@ -1,15 +1,21 @@
 package io.github.luka380.classycraft.view.dialog;
 
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.Scrollable;
 
-/** Rows of a label and a field below each other. */
-class FormPanel extends JPanel {
+/** Rows of a label and a field below each other. If the window is too small for them, they scroll. */
+class FormPanel extends JPanel implements Scrollable {
+
+    private static final int SCROLL_STEP = 20;
 
     private int row;
 
@@ -40,6 +46,39 @@ class FormPanel extends JPanel {
     /** Pushes the rows to the top. */
     FormPanel fill() {
         return addWide(new JPanel(null), 1);
+    }
+
+    JScrollPane scrolling() {
+        JScrollPane pane = new JScrollPane(this, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        pane.setBorder(BorderFactory.createEmptyBorder());
+        return pane;
+    }
+
+    @Override
+    public Dimension getPreferredScrollableViewportSize() {
+        return getPreferredSize();
+    }
+
+    @Override
+    public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+        return SCROLL_STEP;
+    }
+
+    @Override
+    public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+        return Math.max(SCROLL_STEP, visible.height - SCROLL_STEP);
+    }
+
+    @Override
+    public boolean getScrollableTracksViewportWidth() {
+        return true;
+    }
+
+    /** With enough room, the form fills the window, so that lists can grow. */
+    @Override
+    public boolean getScrollableTracksViewportHeight() {
+        return getParent().getHeight() >= getPreferredSize().height;
     }
 
     private GridBagConstraints constraints(int column, double weightX, double weightY) {

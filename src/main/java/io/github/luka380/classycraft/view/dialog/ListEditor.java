@@ -16,6 +16,7 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 
 /** A list whose entries can be added, edited, removed and moved. */
 class ListEditor<T> extends JPanel {
@@ -59,6 +60,12 @@ class ListEditor<T> extends JPanel {
         side.add(buttons, BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(list);
         scroll.setPreferredSize(new Dimension(380, 110));
+        scroll.addMouseWheelListener(event -> {
+            if (!scroll.getVerticalScrollBar().isVisible()) {
+                // A short list has no use for the wheel, but the form around it can have one.
+                getParent().dispatchEvent(SwingUtilities.convertMouseEvent(scroll, event, getParent()));
+            }
+        });
         add(scroll, BorderLayout.CENTER);
         add(side, BorderLayout.EAST);
         refresh();
