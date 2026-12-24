@@ -1,0 +1,158 @@
+package io.github.luka380.classycraft.export;
+
+import io.github.luka380.classycraft.storage.Fingerprint;
+import java.io.IOException;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Changes several files of a folder together: either everything happens or nothing. The new files
+ * are first written completely to a folder of their own. Old files are moved out of the way and
+ * only deleted at the very end, so that every step can be taken back.
+ */
+final class FolderUpdate {
+
+    /** Something that takes back one step. */
+    private interface Step {
+
+        void run() throws IOException;
+    }
+
+    private final Path folder;
+    private final Map<String, byte[]> written = new LinkedHashMap<>();
+    private final Map<String, String> removed = new LinkedHashMap<>();
+    private final Deque<Step> undo = new ArrayDeque<>();
+
+    FolderUpdate(Path folder) {
+        this.folder = folder;
+    }
+
+    /** @param path the place below the folder; what is there must be removed in the same update */
+    void write(String path, byte[] content) {
+        written.put(path, content);
+    }
+
+    /** @param fingerprint the content that the file must still have */
+    void remove(String path, String fingerprint) {
+        removed.put(path, fingerprint);
+    }
+
+    boolean removes(String path) {
+        return removed.containsKey(path);
+    }
+
+    void run() throws IOException {
+        if (written.isEmpty() && removed.isEmpty()) {
+            return;
+        }
+        Path work = folder.resolve(".classycraft-" + UUID.randomUUID());
+        try {
+            createFolder(work);
+            List<Path> fresh = writeNewFiles(work);
+            moveOldFilesAway(work);
+            int number = 0;
+            for (String path : written.keySet()) {
+                place(fresh.get(number++), folder.resolve(path));
+            }
+        } catch (IOException | RuntimeException e) {
+            takeBack(e, work);
+            throw e;
+        }
+        cleanUp(work);
+    }
+
+    private List<Path> writeNewFiles(Path work) throws IOException {
+        List<Path> fresh = new ArrayList<>();
+        for (byte[] content : written.values()) {
+            Path file = work.resolve("new" + fresh.size());
+            undo.push(() -> Files.deleteIfExists(file));
+            Files.write(file, content);
+            fresh.add(file);
+        }
+        return fresh;
+    }
+
+    private void moveOldFilesAway(Path work) throws IOException {
+        int number = 0;
+        for (Map.Entry<String, String> old : removed.entrySet()) {
+            Path file = folder.resolve(old.getKey());
+            if (!Fingerprint.of(file).equals(old.getValue())) {
+                throw new IOException(file + " was changed during the export.");
+            }
+            Path safe = work.resolve("old" + number++);
+            Files.move(file, safe);
+            undo.push(() -> Files.move(safe, file));
+        }
+    }
+
+    private void place(Path file, Path target) throws IOException {
+        createFolder(target.getParent());
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException(target + " appeared during the export.");
+        }
+        Files.move(file, target);
+        undo.push(() -> Files.delete(target));
+    }
+
+    private void createFolder(Path wanted) throws IOException {
+        if (Files.isDirectory(wanted)) {
+            return;
+        }
+        if (Files.exists(wanted, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException(wanted + " is a file, but the export needs a folder with this name.");
+        }
+        createFolder(wanted.toAbsolutePath().getParent());
+        Files.createDirectory(wanted);
+        undo.push(() -> Files.delete(wanted));
+    }
+
+    private void takeBack(Exception reason, Path work) throws IOException {
+        boolean complete = true;
+        for (Step step : undo) {
+            try {
+                step.run();
+            } catch (IOException e) {
+                reason.addSuppressed(e);
+                complete = false;
+            }
+        }
+        if (!complete) {
+            throw new IOException(reason.getMessage() + "\nNot everything could be put back. The old files are in "
+                    + work + ".", reason);
+        }
+    }
+
+    /** The export has worked. If something small cannot be tidied up, that is no reason to complain. */
+    private void cleanUp(Path work) {
+        try {
+            for (int i = 0; i < removed.size(); i++) {
+                Files.delete(work.resolve("old" + i));
+            }
+            Files.delete(work);
+            for (String path : removed.keySet()) {
+                deleteEmptyFolders(folder.resolve(path).getParent());
+            }
+        } catch (IOException e) {
+            // Intentionally ignored, see above.
+        }
+    }
+
+    private void deleteEmptyFolders(Path start) throws IOException {
+        try {
+            for (Path place = start; !place.equals(folder) && Files.isDirectory(place); place = place.getParent()) {
+                Files.delete(place);
+            }
+        } catch (DirectoryNotEmptyException e) {
+            // Other files are still in it.
+        }
+    }
+}

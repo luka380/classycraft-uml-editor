@@ -30,7 +30,9 @@ class RandomExportTest {
             Project project = new RandomModels(seed).project();
             removeProblems(project);
             Path target = folder.resolve("p" + seed);
-            classes += new JavaExporter().export(project, target);
+            JavaExporter.Plan plan = new JavaExporter().prepare(project, target);
+            plan.run();
+            classes += plan.getCount();
             Path sources = JavaExporter.folderFor(project, target);
             if (Files.exists(sources)) {
                 String errors = Compiler.compile(sources, folder.resolve("c" + seed));

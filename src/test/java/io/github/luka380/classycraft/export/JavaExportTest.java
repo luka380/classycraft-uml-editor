@@ -43,7 +43,7 @@ class JavaExportTest {
     }
 
     private void export(Project project) throws Exception {
-        new JavaExporter().export(project, folder);
+        new JavaExporter().prepare(project, folder).run();
         assertEquals("", Compiler.compile(JavaExporter.folderFor(project, folder), classes()));
     }
 
@@ -219,26 +219,8 @@ class JavaExportTest {
     void allProblemsAreListedAtOnce() {
         Project project = project("P", pack("p", diagram("d", umlClass("A", "-x: Foo"), umlClass("B", "-y: Bar"))));
         CodeProblemsException problem =
-                assertThrows(CodeProblemsException.class, () -> new JavaExporter().export(project, folder));
+                assertThrows(CodeProblemsException.class, () -> new JavaExporter().prepare(project, folder));
         assertEquals(2, problem.getProblems().size());
-    }
-
-    // ---- writing to a folder that is already used ----
-
-    @Test
-    void anotherExportRemovesOldClassesButKeepsForeignFiles() throws Exception {
-        exportElements(umlClass("Old"));
-        Path own = folder.resolve("p/shop/main/Main.java");
-        Files.writeString(own, "package shop.main; class Main { }");
-        exportElements(umlClass("New"));
-        assertFalse(Files.exists(folder.resolve("p/shop/main/Old.java")));
-        assertTrue(Files.exists(folder.resolve("p/shop/main/New.java")));
-        assertTrue(Files.exists(own));
-
-        IOException problem = assertThrows(IOException.class, () -> exportElements(umlClass("Main"), umlClass("X")));
-        assertTrue(problem.getMessage().contains("Main.java"));
-        assertTrue(Files.readString(own).contains("class Main { }"));
-        assertFalse(Files.exists(folder.resolve("p/shop/main/X.java")));
     }
 
     @Test

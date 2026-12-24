@@ -29,12 +29,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.stream.Collectors;
 
 /** Everything that reads or writes files: projects, templates, pictures, code and paper. */
 public class FileController extends Controller {
 
     private static final int TEMPLATE_GAP = 60;
+    private static final int SHOWN_FILES = 8;
 
     private final ProjectExplorer explorer;
     private final Dialogs dialogs;
@@ -236,14 +237,14 @@ public class FileController extends Controller {
         if (target.isEmpty()) {
             return;
         }
-        Path folder = JavaExporter.folderFor(project, target.get());
         try {
-            if (isFilled(folder) && !dialogs.confirm("Export Java code", folder + " already exists.\n"
-                    + "Files from an earlier export will be replaced. Other files stay as they are.", "Export")) {
+            JavaExporter.Plan plan = new JavaExporter().prepare(project, target.get());
+            if (Files.exists(plan.getFolder())
+                    && !dialogs.confirm("Export Java code", describe(plan), "Export")) {
                 return;
             }
-            int count = new JavaExporter().export(project, target.get());
-            report(SystemEvent.CODE_EXPORTED, count, folder);
+            plan.run();
+            report(SystemEvent.CODE_EXPORTED, plan.getCount(), plan.getFolder());
         } catch (CodeProblemsException e) {
             report(SystemEvent.DIAGRAM_HAS_PROBLEMS, e.getMessage());
         } catch (IOException e) {
@@ -306,13 +307,18 @@ public class FileController extends Controller {
         }
     }
 
-    private static boolean isFilled(Path folder) throws IOException {
-        if (!Files.isDirectory(folder)) {
-            return false;
+    /** Says what the export replaces and names every file that it does not touch although it is in the way. */
+    private static String describe(JavaExporter.Plan plan) {
+        String text = plan.getFolder() + " already exists.\n\nThe files of the last export are replaced. "
+                + "Everything else stays as it is.";
+        List<String> kept = plan.getKept();
+        if (!kept.isEmpty()) {
+            text += "\n\nThese files stay too, because you have changed them or they are not from ClassyCraft:\n"
+                    + kept.stream().limit(SHOWN_FILES).collect(Collectors.joining("\n"))
+                    + (kept.size() > SHOWN_FILES ? "\n... and " + (kept.size() - SHOWN_FILES) + " more" : "");
         }
-        try (Stream<Path> files = Files.list(folder)) {
-            return files.findAny().isPresent();
-        }
+        return plan.writesNextToFiles() ? text + "\n\nThe new code is written next to them, in files that end in .new."
+                : text;
     }
 
     private static boolean isFileOf(Project project, Path file) {

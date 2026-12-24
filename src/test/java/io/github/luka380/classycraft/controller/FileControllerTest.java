@@ -265,13 +265,18 @@ class FileControllerTest {
     }
 
     @Test
-    void javaCode() {
+    void javaCode() throws IOException {
         app.dialogs.answer(home);
         app.files.exportJava(project);
         assertTrue(Files.exists(home.resolve("web_shop/shop/main/Order.java")));
         app.dialogs.answer(home, FakeDialogs.CANCEL);
         app.files.exportJava(project);
         assertEquals("Export Java code", app.dialogs.questions.getLast());
+        assertFalse(app.dialogs.texts.getLast().contains("Order.java"));
+        Files.writeString(home.resolve("web_shop/shop/main/Order.java"), "mine");
+        app.dialogs.answer(home, FakeDialogs.CANCEL);
+        app.files.exportJava(project);
+        assertTrue(app.dialogs.texts.getLast().contains("shop/main/Order.java"), "changed files are named");
         assertEquals(1, app.takeNotifications().size());
         diagram.addChild(umlClass("Bill", "-x: Unknown"));
         app.dialogs.answer(home, true);
