@@ -41,6 +41,7 @@ the project in the title of the window, which is the one you last selected or ch
   circle of parents, are refused with the reason.
 - Click, Ctrl+click and lasso selection; move, resize, rotate, align, distribute and automatic arrangement.
 - Cut, copy, paste and duplicate, also between diagrams; colours, line width, font and size.
+- A class that is renamed gets its new name in every attribute, parameter and method that uses it.
 - Zoom with Ctrl and the wheel, and zoom to fit.
 
 **Undo and redo** for every change to a project, up to 500 steps. If the change is in a diagram that is not
@@ -52,7 +53,7 @@ visible, that diagram is opened.
 inheritance and stubs for inherited abstract methods. If the diagram has a problem that would not compile, all
 problems are listed and nothing is written. A new export replaces only files that are still as the last one wrote
 them. If you have filled in a class, your file stays and the new code is put next to it, in a file that ends in
-`.new`.
+`.new`. The export does not follow links, so it cannot change files outside its folder.
 
 **Files.** Projects are JSON files (`.classyp`). A file is written completely before it replaces the old one,
 and a damaged file gives a message without touching the open projects. ClassyCraft asks before it replaces a file
