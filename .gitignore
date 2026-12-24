@@ -1,11 +1,5 @@
-/shelf/
-/.idea/workspace.xml
-/httpRequests/
-/target
-/out
+/target/
 /.idea/
-/.idea
-/log.txt
-/dataSources/
-/dataSources.local.xml
-/src/main/resources/images/
+*.iml
+/.vscode/
+.DS_Store
