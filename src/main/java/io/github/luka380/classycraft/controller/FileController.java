@@ -172,7 +172,8 @@ public class FileController extends Controller {
     }
 
     private void deleteTemplate(Template template) {
-        if (!dialogs.confirm("Delete template", "Delete the template \"" + template.name() + "\" for good?", "Delete")) {
+        if (!dialogs.confirm("Delete template",
+                "Delete the template \"" + template.name() + "\" for good?", "Delete")) {
             return;
         }
         try {
@@ -236,7 +237,9 @@ public class FileController extends Controller {
                 report(SystemEvent.DIAGRAM_PRINTED, diagram.getName());
             }
         } catch (PrinterException e) {
-            report(SystemEvent.PRINTING_FAILED, e.getMessage());
+            // Java often gives no reason, for example when the print command of the system is missing.
+            report(SystemEvent.PRINTING_FAILED,
+                    e.getMessage() == null ? "The printer did not accept the job." : e.getMessage());
         }
     }
 

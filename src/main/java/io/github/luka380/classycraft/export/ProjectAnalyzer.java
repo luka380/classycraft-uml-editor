@@ -320,7 +320,8 @@ final class ProjectAnalyzer {
             if (superclass != null) {
                 inherit(superclass, fromClass);
             } else {
-                BuiltInMethods.of(source.getType(), resolver.fullNameOf(source)).forEach(s -> fromClass.put(s.key(), s));
+                BuiltInMethods.of(source.getType(), resolver.fullNameOf(source))
+                        .forEach(s -> fromClass.put(s.key(), s));
             }
             for (Supertype parent : interfaces) {
                 Map<String, Signature> inherited = new LinkedHashMap<>();

@@ -30,6 +30,7 @@ public class TestApp {
 
         public boolean available = true;
         public boolean broken;
+        public String reason = "Out of paper";
         public final List<String> jobs = new ArrayList<>();
 
         @Override
@@ -40,7 +41,7 @@ public class TestApp {
         @Override
         public boolean print(String jobName, DiagramPage page) throws PrinterException {
             if (broken) {
-                throw new PrinterException("Out of paper");
+                throw new PrinterException(reason);
             }
             return jobs.add(jobName);
         }

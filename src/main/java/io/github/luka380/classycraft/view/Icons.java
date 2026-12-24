@@ -59,21 +59,26 @@ public enum Icons {
     TEMPLATE(p -> p.draw(rectangle(3, 4, 18, 16)).draw(rectangle(6, 7, 5, 4)).draw(rectangle(13, 13, 5, 4))
             .line(8.5, 11, 8.5, 15, 13, 15)),
     SAVE_TEMPLATE(p -> p.draw(rectangle(3, 8, 18, 12)).line(12, 2.5, 12, 14.5).line(8.5, 11, 12, 14.5, 15.5, 11)),
-    IMAGE(p -> p.draw(round(3, 4, 18, 16, 2)).draw(circle(8.5, 9, 1.8)).line(3.5, 18, 9.5, 12.5, 13, 16, 16, 13, 20.5, 17)),
+    IMAGE(p -> p.draw(round(3, 4, 18, 16, 2)).draw(circle(8.5, 9, 1.8))
+            .line(3.5, 18, 9.5, 12.5, 13, 16, 16, 13, 20.5, 17)),
     JAVA(p -> p.line(8, 7, 3, 12, 8, 17).line(16, 7, 21, 12, 16, 17).line(13.5, 5, 10.5, 19)),
-    PRINT(p -> p.draw(rectangle(7, 3, 10, 5)).draw(round(3, 8, 18, 9, 2)).fill(rectangle(7, 14, 10, 7), color(0xFFFFFF))
+    PRINT(p -> p.draw(rectangle(7, 3, 10, 5)).draw(round(3, 8, 18, 9, 2))
+            .fill(rectangle(7, 14, 10, 7), color(0xFFFFFF))
             .draw(rectangle(7, 14, 10, 7))),
     EXIT(p -> p.line(13, 4, 4, 4, 4, 20, 13, 20).line(9, 12, 20.5, 12).line(16, 7.5, 20.5, 12, 16, 16.5)),
     RENAME(p -> p.line(12, 4, 12, 20).line(9.5, 4, 14.5, 4).line(9.5, 20, 14.5, 20).line(9, 8, 3, 8, 3, 16, 9, 16)
             .line(15, 8, 21, 8, 21, 16, 15, 16)),
-    AUTHOR(p -> p.draw(circle(12, 8, 4)).draw(new Arc2D.Double(4, 14, 16, 14, 0, 180, Arc2D.OPEN)).line(4, 21, 20, 21)),
+    AUTHOR(p -> p.draw(circle(12, 8, 4)).draw(new Arc2D.Double(4, 14, 16, 14, 0, 180, Arc2D.OPEN))
+            .line(4, 21, 20, 21)),
     FOLDER(p -> p.draw(folder())),
     DESCRIPTION(p -> p.draw(page()).line(8, 11, 16, 11).line(8, 14, 16, 14).line(8, 17, 13, 17)),
     DELETE(p -> p.line(4, 7, 20, 7).line(9, 7, 9, 4, 15, 4, 15, 7).line(6, 7, 7, 20.5, 17, 20.5, 18, 7)
             .line(10, 11, 10, 17).line(14, 11, 14, 17)),
-    UNDO(p -> p.line(8.5, 4, 4, 8.5, 8.5, 13).line(4, 8.5, 15, 8.5).draw(new Arc2D.Double(9.5, 8.5, 11, 11, -90, 180, Arc2D.OPEN))
+    UNDO(p -> p.line(8.5, 4, 4, 8.5, 8.5, 13).line(4, 8.5, 15, 8.5)
+            .draw(new Arc2D.Double(9.5, 8.5, 11, 11, -90, 180, Arc2D.OPEN))
             .line(15, 19.5, 9, 19.5)),
-    REDO(p -> p.line(15.5, 4, 20, 8.5, 15.5, 13).line(20, 8.5, 9, 8.5).draw(new Arc2D.Double(3.5, 8.5, 11, 11, 90, 180, Arc2D.OPEN))
+    REDO(p -> p.line(15.5, 4, 20, 8.5, 15.5, 13).line(20, 8.5, 9, 8.5)
+            .draw(new Arc2D.Double(3.5, 8.5, 11, 11, 90, 180, Arc2D.OPEN))
             .line(9, 19.5, 15, 19.5)),
     CUT(p -> p.draw(circle(6.5, 17.5, 3)).draw(circle(17.5, 17.5, 3)).line(8, 15, 17, 3).line(16, 15, 7, 3)),
     COPY(p -> p.draw(round(8, 8, 12, 13, 2)).line(16, 5, 16, 3, 4, 3, 4, 16, 5.5, 16)),
@@ -82,16 +87,19 @@ public enum Icons {
     DUPLICATE(p -> p.draw(rectangle(3, 3, 11, 11)).draw(rectangle(10, 10, 11, 11)).line(15.5, 13, 15.5, 18)
             .line(13, 15.5, 18, 15.5)),
     EDIT(p -> p.draw(polygon(4, 20, 5, 15.5, 16, 4.5, 19.5, 8, 8.5, 19)).line(13.5, 7, 17, 10.5)),
-    STYLE(p -> p.draw(circle(12, 12, 9)).fill(circle(8, 9.5, 1.6), color(0xDC2626)).fill(circle(13, 7.5, 1.6), color(0x059669))
+    STYLE(p -> p.draw(circle(12, 12, 9)).fill(circle(8, 9.5, 1.6), color(0xDC2626))
+            .fill(circle(13, 7.5, 1.6), color(0x059669))
             .fill(circle(16.5, 11.5, 1.6), color(0x2563EB)).fill(circle(9, 15, 1.6), color(0xD97706))),
     SELECT(p -> p.draw(polygon(6, 3, 6, 18.5, 10, 14.8, 12.6, 20.8, 15.2, 19.6, 12.7, 13.8, 18, 13.5))),
-    MOVE(p -> p.line(12, 3, 12, 21).line(3, 12, 21, 12).line(9.5, 5.5, 12, 3, 14.5, 5.5).line(9.5, 18.5, 12, 21, 14.5, 18.5)
+    MOVE(p -> p.line(12, 3, 12, 21).line(3, 12, 21, 12).line(9.5, 5.5, 12, 3, 14.5, 5.5)
+            .line(9.5, 18.5, 12, 21, 14.5, 18.5)
             .line(5.5, 9.5, 3, 12, 5.5, 14.5).line(18.5, 9.5, 21, 12, 18.5, 14.5)),
     ZOOM(p -> p.magnifier()),
     ZOOM_IN(p -> p.magnifier().line(10, 7, 10, 13).line(7, 10, 13, 10)),
     ZOOM_OUT(p -> p.magnifier().line(7, 10, 13, 10)),
     ZOOM_RESET(p -> p.text("1:1", 10)),
-    ZOOM_FIT(p -> p.line(3, 8, 3, 3, 8, 3).line(16, 3, 21, 3, 21, 8).line(21, 16, 21, 21, 16, 21).line(8, 21, 3, 21, 3, 16)
+    ZOOM_FIT(p -> p.line(3, 8, 3, 3, 8, 3).line(16, 3, 21, 3, 21, 8).line(21, 16, 21, 21, 16, 21)
+            .line(8, 21, 3, 21, 3, 16)
             .draw(rectangle(7.5, 8.5, 9, 7))),
     ROTATE(p -> p.draw(new Arc2D.Double(4, 4, 16, 16, 100, 260, Arc2D.OPEN)).line(8, 1.8, 11.5, 4.2, 9, 7.8)),
     ARRANGE(p -> p.draw(rectangle(8, 3, 8, 5)).draw(rectangle(2.5, 16, 6, 5)).draw(rectangle(9, 16, 6, 5))

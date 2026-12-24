@@ -44,7 +44,7 @@ public enum ActionId {
     SELECT_ALL("Select all", "Select every element of this diagram", null, KeyEvent.VK_A),
     EDIT_ELEMENT("Edit element...", "Change the selected element", Icons.EDIT, KeyStroke.getKeyStroke("F4")),
     EDIT_STYLE("Colours and font...", "Change the look of the selected elements", Icons.STYLE,
-            KeyStroke.getKeyStroke("F6")),
+            KeyStroke.getKeyStroke("F7")),
 
     ALIGN_LEFT("Align left edges", "Line up the left edges of the selected elements", null),
     ALIGN_CENTER("Align centres horizontally", "Line up the selected elements in a column", null),
@@ -108,7 +108,7 @@ public enum ActionId {
         return icon;
     }
 
-    KeyStroke getKeyStroke() {
+    public KeyStroke getKeyStroke() {
         return keyStroke;
     }
 }

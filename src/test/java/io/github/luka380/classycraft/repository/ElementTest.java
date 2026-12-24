@@ -100,7 +100,7 @@ class ElementTest {
         assertEquals(List.of("T"), original.getTypeParameters());
         assertEquals("An order", original.getDescription());
         assertEquals(90, original.getRotation());
-        assertEquals(3, original.getContents().size());
+        assertEquals(1, original.getMethods().size());
     }
 
     // ---- which connections are allowed ----

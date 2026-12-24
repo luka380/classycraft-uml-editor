@@ -93,8 +93,7 @@ class NodeTest {
         PackageNode inner = pack("inner", diagram("d", order));
         Project project = project("P", pack("p", inner));
         assertSame(project, order.getProject().orElseThrow());
-        assertTrue(order.isInside(inner));
-        assertFalse(inner.isInside(order));
+        assertSame(inner, order.getDiagram().getParent());
         inner.getParent().removeChild(inner);
         assertNull(inner.getParent());
         assertTrue(order.getProject().isEmpty());

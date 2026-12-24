@@ -41,11 +41,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.LongStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class UndoRedoTest {
 
@@ -198,9 +199,13 @@ class UndoRedoTest {
         assertTrue(app.commands.undo().isEmpty());
     }
 
+    private static LongStream seeds() {
+        return LongStream.rangeClosed(1, Long.getLong("classycraft.randomSequences", 20));
+    }
+
     /** Any sequence of changes can be taken back step by step to the start, and done again to the end. */
     @ParameterizedTest
-    @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20})
+    @MethodSource("seeds")
     void randomSequences(long seed) {
         RandomModels random = new RandomModels(seed);
         app.with(random.project());
@@ -260,7 +265,8 @@ class UndoRedoTest {
             return;
         }
         List<DiagramElement> some = elements.stream().filter(e -> random.number(3) == 0).toList();
-        List<Interclass> boxes = some.stream().filter(Interclass.class::isInstance).map(Interclass.class::cast).toList();
+        List<Interclass> boxes = some.stream().filter(Interclass.class::isInstance)
+                .map(Interclass.class::cast).toList();
         DiagramElement one = random.pick(elements);
         switch (random.number(14)) {
             case 0 -> app.diagrams.delete(place, some);

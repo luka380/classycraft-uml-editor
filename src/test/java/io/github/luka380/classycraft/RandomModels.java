@@ -36,7 +36,8 @@ public final class RandomModels {
     private static final List<String> CLASS_NAMES = List.of("Order", "Customer", "Item", "Shop", "Status", "Node",
             "Visitor", "Box", "List", "Date", "Event", "String", "Object", "Override", "Repository", "Task");
     private static final List<String> METHOD_NAMES =
-            List.of("run", "find", "size", "toString", "equals", "hashCode", "name", "close", "accept", "compareTo", "clone");
+            List.of("run", "find", "size", "toString", "equals", "hashCode", "name", "close", "accept",
+                    "compareTo", "clone");
     private static final List<String> PARAMETERS = List.of("a", "b", "c");
 
     private final Random random;
@@ -135,7 +136,8 @@ public final class RandomModels {
                     ConnectionType.GENERALIZATION, ConnectionType.AGGREGATION, ConnectionType.COMPOSITION,
                     ConnectionType.DEPENDENCY)), pick(boxes), pick(boxes));
             if (!connection.getTo().getTypeParameters().isEmpty() && random.nextInt(4) > 0) {
-                connection.setTypeArguments(List.of(JavaType.parse(pick(List.of("String", "Integer", "List<String>")))));
+                String argument = pick(List.of("String", "Integer", "List<String>"));
+                connection.setTypeArguments(List.of(JavaType.parse(argument)));
             }
             if (connection instanceof Association association) {
                 association.setAttribute(pick(List.of(Visibility.values())), "field" + random.nextInt(5),

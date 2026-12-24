@@ -2,7 +2,6 @@ package io.github.luka380.classycraft.repository.element;
 
 import io.github.luka380.classycraft.repository.ValidationException;
 import java.util.List;
-import java.util.stream.Stream;
 
 /** A class with attributes, constructors and methods. */
 public class UmlClass extends Interclass {
@@ -35,12 +34,6 @@ public class UmlClass extends Interclass {
 
     public List<Method> getMethods() {
         return methods;
-    }
-
-    /** All members in the order in which they are drawn. */
-    public List<ClassContent> getContents() {
-        return Stream.<List<? extends ClassContent>>of(attributes, constructors, methods)
-                .<ClassContent>flatMap(List::stream).toList();
     }
 
     /** Sets everything that must fit together at once. */

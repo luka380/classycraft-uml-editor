@@ -10,7 +10,7 @@
       "type" : "INTERFACE",
       "name" : "Publisher",
       "visibility" : "PUBLIC",
-      "x" : 349,
+      "x" : 479,
       "y" : 40,
       "methods" : [ {
         "visibility" : "PUBLIC",
@@ -62,7 +62,7 @@
       "type" : "CLASS",
       "name" : "ConcretePublisher",
       "visibility" : "PUBLIC",
-      "x" : 349,
+      "x" : 479,
       "y" : 244,
       "isAbstract" : false,
       "methods" : [ {

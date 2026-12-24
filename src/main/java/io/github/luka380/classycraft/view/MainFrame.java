@@ -14,6 +14,7 @@ import io.github.luka380.classycraft.message.MessageGenerator;
 import io.github.luka380.classycraft.message.MessageType;
 import io.github.luka380.classycraft.message.SystemEvent;
 import io.github.luka380.classycraft.repository.ClassyNode;
+import io.github.luka380.classycraft.repository.PackageNode;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.repository.ProjectExplorer;
 import io.github.luka380.classycraft.repository.element.DiagramElement;
@@ -167,6 +168,9 @@ public class MainFrame extends JFrame implements Navigator {
         }
         tree.select(node);
         packageView.showNode(node);
+        if (node instanceof PackageNode packageNode && packageNode.getDiagrams().isEmpty()) {
+            messages.generate(SystemEvent.PACKAGE_HAS_NO_DIAGRAMS, node.getName());
+        }
         if (node instanceof DiagramElement element) {
             context.getEditor().ifPresent(editor -> editor.getSelection().set(List.of(element)));
         }

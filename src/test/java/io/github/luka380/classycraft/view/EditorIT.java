@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.luka380.classycraft.action.ActionId;
 import io.github.luka380.classycraft.repository.Diagram;
 import io.github.luka380.classycraft.repository.Project;
 import io.github.luka380.classycraft.repository.element.Association;
@@ -25,12 +26,15 @@ import io.github.luka380.classycraft.repository.element.UmlEnum;
 import io.github.luka380.classycraft.repository.element.UmlInterface;
 import io.github.luka380.classycraft.storage.Serializer;
 import io.github.luka380.classycraft.storage.Snapshot;
+import java.awt.Component;
 import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
+import javax.swing.JComponent;
 import javax.swing.JTextArea;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -151,8 +155,9 @@ class EditorIT {
         user.ok();
         user.ok();
         UmlClass order = (UmlClass) box("Order");
-        assertEquals("[- tags: Map<String, List<Integer>>, + «create» (total: double), + pay(): boolean]",
-                order.getContents().toString());
+        assertEquals("[- tags: Map<String, List<Integer>>]", order.getAttributes().toString());
+        assertEquals("[+ «create» (total: double)]", order.getConstructors().toString());
+        assertEquals("[+ pay(): boolean]", order.getMethods().toString());
         assertEquals(new Position(100, 100), order.getPosition());
     }
 
@@ -360,6 +365,46 @@ class EditorIT {
         user.rightClick();
         user.click("item-DELETE");
         assertEquals(List.of("Order", "Base"), diagram.getInterclasses().stream().map(Interclass::getName).toList());
+    }
+
+    /** Swing components have keys of their own, which would never arrive at the menu bar. */
+    @Test
+    void noComponentKeepsAShortcutForItself() throws Exception {
+        startWithDiagram();
+        Set<String> wanted = Set.of("DELETE in tree", "RENAME in tree");
+        Set<String> found = new TreeSet<>();
+        for (String name : List.of("canvas", "tree")) {
+            JComponent focused = (JComponent) user.get(name);
+            for (ActionId id : ActionId.values()) {
+                if (id.getKeyStroke() == null) {
+                    continue;
+                }
+                for (Component c = focused; c instanceof JComponent part; c = c.getParent()) {
+                    int condition = c == focused ? JComponent.WHEN_FOCUSED
+                            : JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT;
+                    Object key = part.getInputMap(condition).get(id.getKeyStroke());
+                    if (key != null && part.getActionMap().get(key) != null) {
+                        found.add(id + " in " + name);
+                    }
+                }
+            }
+        }
+        assertEquals(wanted, found);
+    }
+
+    @Test
+    void coloursAndFont() throws Exception {
+        startWithDiagram();
+        user.click(box("Order"));
+        user.key(KeyEvent.VK_F7);
+        user.fill("line-width", "4");
+        user.click("fill-color");
+        user.waitFor("the colour window", () -> user.dialog().orElseThrow().getTitle().equals("Choose a colour"));
+        user.close(user.button("Cancel"));
+        user.ok();
+        assertEquals(4, box("Order").getStyle().lineWidth());
+        user.click("button-UNDO");
+        assertEquals(1, box("Order").getStyle().lineWidth());
     }
 
     @Test

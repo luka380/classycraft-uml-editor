@@ -60,7 +60,8 @@ class SerializerTest {
 
     @Test
     void lettersOfAllLanguagesSurvive() throws IOException {
-        Project project = project("Продавница šćž 店 \"<html>\"", pack("p", diagram("d", umlClass("Поруџбина", "-цена: int"))));
+        Project project = project("Продавница šćž 店 \"<html>\"",
+                pack("p", diagram("d", umlClass("Поруџбина", "-цена: int"))));
         Path file = folder.resolve("p.classyp");
         serializer.saveProject(project, file);
         assertEquals(Snapshot.of(project), Snapshot.of(serializer.openProject(file)));
@@ -76,13 +77,18 @@ class SerializerTest {
     }
 
     private static String box(String name, String more) {
-        return "{\"kind\":\"box\",\"type\":\"CLASS\",\"name\":\"" + name + "\",\"visibility\":\"PUBLIC\",\"x\":1,\"y\":1"
-                + more + "}";
+        return "{\"kind\":\"box\",\"type\":\"CLASS\",\"name\":\"" + name
+                + "\",\"visibility\":\"PUBLIC\",\"x\":1,\"y\":1" + more + "}";
     }
 
     private static String connection(String type, String from, String to, String more) {
         return "{\"kind\":\"connection\",\"type\":\"" + type + "\",\"from\":\"" + from + "\",\"to\":\"" + to + "\""
                 + more + "}";
+    }
+
+    private static String style(String line, int fontSize) {
+        return ",\"style\":{\"line\":\"" + line + "\",\"fill\":\"#ffffff\",\"lineWidth\":1,"
+                + "\"font\":\"Serif\",\"fontSize\":" + fontSize + "}";
     }
 
     static Stream<Arguments> badFiles() {
@@ -106,33 +112,35 @@ class SerializerTest {
                 Arguments.of("@class", good.replace("\"kind\":\"box\"", "\"@class\":\"" + trap + "\"")),
                 Arguments.of("a class name next to kind", good.replace("\"kind\":\"box\"",
                         "\"kind\":\"box\",\"@class\":\"" + trap + "\"")),
-                Arguments.of("a class name in an array", good.replace("{\"kind\":\"box\"", "[\"" + trap + "\",{}],{\"kind\":\"box\"")),
+                Arguments.of("a class name in an array", good
+                        .replace("{\"kind\":\"box\"", "[\"" + trap + "\",{}],{\"kind\":\"box\"")),
                 Arguments.of("two classes with one name", projectWith(box("A", "") + "," + box("A", ""))),
                 Arguments.of("a box without a name", projectWith(box("A", "").replace("\"name\":\"A\",", ""))),
                 Arguments.of("a name that is no Java name", projectWith(box("A { static { } }", ""))),
                 Arguments.of("code in a type", projectWith(box("A",
-                        ",\"attributes\":[{\"visibility\":\"PRIVATE\",\"name\":\"x\",\"type\":\"int x; static { } int\",\"isStatic\":false}]"))),
+                        ",\"attributes\":[{\"visibility\":\"PRIVATE\",\"name\":\"x\","
+                        + "\"type\":\"int x; static { } int\",\"isStatic\":false}]"))),
                 Arguments.of("a control character", good.replace("\"name\":\"d\"", "\"name\":\"d\\u0000\"")),
                 Arguments.of("a wrong enum value", good.replace("CLASS", "TABLE")),
                 Arguments.of("a number as enum value", good.replace("\"CLASS\"", "0")),
-                Arguments.of("a colour that is none", projectWith(box("A",
-                        ",\"style\":{\"line\":\"red\",\"fill\":\"#ffffff\",\"lineWidth\":1,\"font\":\"Serif\",\"fontSize\":12}"))),
-                Arguments.of("a huge font", projectWith(box("A",
-                        ",\"style\":{\"line\":\"#000000\",\"fill\":\"#ffffff\",\"lineWidth\":1,\"font\":\"Serif\",\"fontSize\":99999}"))),
+                Arguments.of("a colour that is none", projectWith(box("A", style("red", 12)))),
+                Arguments.of("a huge font", projectWith(box("A", style("#000000", 99999)))),
                 Arguments.of("a number that is too large", good.replace("\"x\":1", "\"x\":99999999999999999999")),
                 Arguments.of("a connection to nothing",
                         projectWith(box("A", "") + "," + connection("DEPENDENCY", "A", "B", ""))),
                 Arguments.of("a class that is its own parent",
                         projectWith(box("A", "") + "," + connection("GENERALIZATION", "A", "A", ""))),
                 Arguments.of("a circle of parents", projectWith(box("A", "") + "," + box("B", "") + ","
-                        + connection("GENERALIZATION", "A", "B", "") + "," + connection("GENERALIZATION", "B", "A", ""))),
+                        + connection("GENERALIZATION", "A", "B", "") + ","
+                        + connection("GENERALIZATION", "B", "A", ""))),
                 Arguments.of("an association without attribute", projectWith(box("A", "") + "," + box("B", "") + ","
                         + connection("AGGREGATION", "A", "B", ""))),
                 Arguments.of("very deep nesting", "{\"format\":" + "[".repeat(100_000)),
                 Arguments.of("packages in packages without end", "{\"format\":\"classycraft-project\",\"version\":1,"
                         + "\"project\":{\"name\":\"P\",\"author\":\"A\",\"children\":["
                         + "{\"kind\":\"package\",\"name\":\"p\",\"children\":[".repeat(300) + "]}".repeat(300) + "]}}"),
-                Arguments.of("a very long name", good.replace("\"name\":\"P\"", "\"name\":\"" + "x".repeat(5_000_000) + "\"")));
+                Arguments.of("a very long name", good.replace("\"name\":\"P\"",
+                        "\"name\":\"" + "x".repeat(5_000_000) + "\"")));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -152,9 +160,9 @@ class SerializerTest {
     @Test
     void theSameFileWithoutTheFaultIsAccepted() throws IOException {
         Path file = folder.resolve("good.classyp");
-        Files.writeString(file, projectWith(box("A", "") + "," + box("B", "") + ","
+        Files.writeString(file, projectWith(box("A", style("#00ff00", 12)) + "," + box("B", "") + ","
                 + connection("GENERALIZATION", "A", "B", "") + "," + connection("DEPENDENCY", "A", "B", "")));
-        assertEquals(6, serializer.openProject(file).stream().count() - 1);
+        assertEquals(6, serializer.openProject(file).stream().skip(1).count());
     }
 
     /** Whatever happens to a file on its way, the answer is a project or a message, never a crash. */

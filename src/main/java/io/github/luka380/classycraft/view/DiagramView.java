@@ -232,7 +232,8 @@ public class DiagramView extends JPanel implements DiagramEditor {
         Rectangle2D content = scene.getBounds();
         double space = MARGIN / 2;
         Rectangle2D wanted = new Rectangle2D.Double(extra.getX(), extra.getY(), extra.getWidth(), extra.getHeight());
-        wanted.add(Math.max(content.getMaxX() + space, wanted.getX()), Math.max(content.getMaxY() + space, wanted.getY()));
+        wanted.add(Math.max(content.getMaxX() + space, wanted.getX()),
+                Math.max(content.getMaxY() + space, wanted.getY()));
         // Lines may stick out a little at the edge of the surface; that is no reason to scroll.
         double tolerance = extra.isEmpty() ? MARGIN : 1;
         if (content.getX() - space < wanted.getX() - tolerance) {

@@ -193,12 +193,15 @@ class FileControllerTest {
         assertEquals(List.of("Main"), app.printer.jobs);
         app.printer.broken = true;
         app.files.print(diagram);
+        app.printer.reason = null;
+        app.files.print(diagram);
         app.printer.available = false;
         app.files.print(diagram);
         app.files.print(diagram("empty"));
         List<String> problems = app.takeProblems();
         assertTrue(problems.get(0).contains("Out of paper"));
-        assertEquals("No printer is installed on this computer.", problems.get(1));
-        assertEquals(3, problems.size());
+        assertTrue(problems.get(1).contains("did not accept"));
+        assertEquals("No printer is installed on this computer.", problems.get(2));
+        assertEquals(4, problems.size());
     }
 }

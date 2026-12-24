@@ -23,10 +23,6 @@ public abstract class ElementPainter {
         this.element = element;
     }
 
-    public DiagramElement getElement() {
-        return element;
-    }
-
     public abstract void paint(Graphics2D g);
 
     /** Draws the mark of a selected element. */

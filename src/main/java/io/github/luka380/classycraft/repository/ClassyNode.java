@@ -52,15 +52,6 @@ public abstract class ClassyNode extends Publisher<NodeEvent> {
         return Optional.empty();
     }
 
-    public boolean isInside(ClassyNode ancestor) {
-        for (ClassyNode node = this; node != null; node = node.parent) {
-            if (node == ancestor) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** Whether two siblings of this kind may not share a name. */
     protected boolean needsUniqueName() {
         return true;
